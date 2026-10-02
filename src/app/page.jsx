@@ -2,16 +2,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Input, Spin } from 'antd';
+import { Spin } from 'antd';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'motion/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import {
-  Search,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   X,
   LogOut,
   Settings,
@@ -19,7 +20,14 @@ import {
   Menu,
 } from 'lucide-react';
 import styles from './page.module.css';
-import { fetchTopAlbums, searchAlbums, searchTracks, extractTopArtists, fillMissingArtwork } from './lib/musicApi';
+import {
+  fetchTopAlbums,
+  fetchNewReleases,
+  searchAlbums,
+  searchTracks,
+  extractTopArtists,
+  fillMissingArtwork,
+} from './lib/musicApi';
 import { useAuth } from './context/AuthContext';
 import TrackResultRow from './components/TrackResultRow';
 import AvatarFrame from './components/AvatarFrame';
@@ -35,8 +43,6 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger, SplitText);
 }
 
-const VinylScene = dynamic(() => import('./components/VinylScene'), { ssr: false });
-
 function timeAgo(timestamp) {
   if (!timestamp?.seconds) return '';
   const diffMs = Date.now() - timestamp.seconds * 1000;
@@ -50,10 +56,54 @@ function timeAgo(timestamp) {
 
 const ACTIVITY_HUES = ['#c9432b', '#8a9a5b', '#3fa796', '#5c564a'];
 
-const HERO_STEPS = [
-  { num: '01', label: 'Registre', desc: 'Todo álbum que você ouvir, guardado no seu histórico.' },
-  { num: '02', label: 'Avalie', desc: 'Nota de 1 a 5 e uma resenha, se quiser escrever.' },
-  { num: '03', label: 'Compartilhe', desc: 'Listas, atividade recente, gente que ouve o que você ouve.' },
+// Quantas capas entram na colagem do hero — cada uma tem posição, tamanho e
+// inclinação próprios no CSS (.collageCover:nth-child).
+const COLLAGE_SLOTS = 12;
+
+const CHART_CACHE_KEY = 'riffnote:home-chart';
+
+function readChartCache() {
+  try {
+    const albums = JSON.parse(localStorage.getItem(CHART_CACHE_KEY));
+    return Array.isArray(albums) && albums.length > 0 ? albums : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function writeChartCache(albums) {
+  try {
+    localStorage.setItem(CHART_CACHE_KEY, JSON.stringify(albums));
+  } catch (err) {
+    // navegação privada / armazenamento cheio — a home só perde o atalho
+  }
+}
+
+const COLLECTIONS = [
+  {
+    key: 'releases',
+    href: '/albuns',
+    title: 'Descobertas da semana',
+    desc: 'Os lançamentos mais recentes, pra explorar e avaliar enquanto ainda estão fresquinhos.',
+  },
+  {
+    key: 'discover',
+    href: '/descobrir',
+    title: 'Modo Descobrir',
+    desc: 'Um álbum por vez: arrasta pra direita pra curtir, pra esquerda pra pular.',
+  },
+  {
+    key: 'community',
+    href: '/comunidade',
+    title: 'Comunidade',
+    desc: 'Converse, tire dúvidas, jogue e monte tier lists com outras pessoas do Riffnote.',
+  },
+  {
+    key: 'news',
+    href: '/noticias',
+    title: 'Notícias',
+    desc: 'O que está rolando no mundo da música agora.',
+  },
 ];
 
 function RatingDots({ value, max = 5 }) {
@@ -93,6 +143,72 @@ function AlbumCard({ album }) {
   );
 }
 
+function AlbumCarousel({ albums }) {
+  const rowRef = useRef(null);
+
+  function scrollByPage(direction) {
+    const row = rowRef.current;
+    if (!row) return;
+    row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: 'smooth' });
+  }
+
+  return (
+    <div className={styles.carousel}>
+      <button
+        type="button"
+        className={`${styles.carouselArrow} ${styles.carouselArrowLeft}`}
+        onClick={() => scrollByPage(-1)}
+        aria-label="Álbuns anteriores"
+      >
+        <ChevronLeft size={26} />
+      </button>
+      <div className={styles.carouselRow} ref={rowRef}>
+        {albums.map((album) => (
+          <Link href={`/album/${album.id}`} key={album.id} className={styles.carouselCard}>
+            <div className={styles.carouselCover}>
+              {album.artwork ? (
+                <img src={album.artwork} alt={`Capa de ${album.title}`} loading="lazy" />
+              ) : (
+                <div className={styles.albumCoverFallback}>{album.title}</div>
+              )}
+            </div>
+            <div className={styles.carouselTitle}>{album.title}</div>
+            <div className={styles.carouselArtist}>por {album.artist}</div>
+          </Link>
+        ))}
+      </div>
+      <button
+        type="button"
+        className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
+        onClick={() => scrollByPage(1)}
+        aria-label="Próximos álbuns"
+      >
+        <ChevronRight size={26} />
+      </button>
+    </div>
+  );
+}
+
+function CollectionCard({ collection, covers }) {
+  return (
+    <Link href={collection.href} className={styles.collectionCard}>
+      <div className={styles.collectionFan}>
+        {Array.from({ length: 4 }).map((_, i) =>
+          covers[i]?.artwork ? (
+            <img key={covers[i].id} src={covers[i].artwork} alt="" loading="lazy" className={styles.collectionCover} />
+          ) : (
+            <div key={`empty-${i}`} className={styles.collectionCover} />
+          )
+        )}
+      </div>
+      <div className={styles.collectionBody}>
+        <div className={styles.collectionTitle}>{collection.title}</div>
+        <p className={styles.collectionDesc}>{collection.desc}</p>
+      </div>
+    </Link>
+  );
+}
+
 export default function Home() {
   const { user, logOut } = useAuth();
   const router = useRouter();
@@ -109,6 +225,7 @@ export default function Home() {
   const [followingCount, setFollowingCount] = useState(null);
   const pageRef = useRef(null);
   const titleRef = useRef(null);
+  const resultsRef = useRef(null);
 
   const [avatarFrame, setAvatarFrame] = useState('none');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -125,7 +242,9 @@ export default function Home() {
 
   const [query, setQuery] = useState('');
   const [trendingAlbums, setTrendingAlbums] = useState([]);
+  const [newReleases, setNewReleases] = useState([]);
   const [topArtists, setTopArtists] = useState([]);
+  const [featuredId, setFeaturedId] = useState(null);
   const [loadingTrending, setLoadingTrending] = useState(true);
 
   const [searchResults, setSearchResults] = useState(null);
@@ -135,25 +254,47 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false;
 
+    function showAlbums(albums) {
+      setTrendingAlbums(albums);
+      const artists = extractTopArtists(albums, 6);
+      fillMissingArtwork(artists).then((filled) => {
+        if (!cancelled) setTopArtists(filled);
+      });
+    }
+
     async function loadTrending() {
-      setLoadingTrending(true);
+      // Pinta na hora o último chart visto neste navegador e atualiza por
+      // trás — o chart da Apple pode levar segundos pra responder.
+      const cached = readChartCache();
+      if (cached) {
+        showAlbums(cached);
+        setLoadingTrending(false);
+      } else {
+        setLoadingTrending(true);
+      }
+
       try {
-        const albums = await fetchTopAlbums({ limit: 12 });
+        const albums = await fetchTopAlbums({ limit: 24 });
         if (cancelled) return;
-        setTrendingAlbums(albums);
-        const artists = extractTopArtists(albums, 6);
-        fillMissingArtwork(artists).then((filled) => {
-          if (!cancelled) setTopArtists(filled);
-        });
+        if (albums.length === 0) throw new Error('chart vazio');
+        writeChartCache(albums);
+        const unchanged =
+          cached?.length === albums.length && cached.every((album, i) => album.id === albums[i].id);
+        if (!unchanged) showAlbums(albums);
       } catch (err) {
         if (cancelled) return;
-        toast.error('Não consegui carregar os álbuns em alta agora.');
+        if (!cached) toast.error('Não consegui carregar os álbuns em alta agora.');
       } finally {
         if (!cancelled) setLoadingTrending(false);
       }
     }
 
     loadTrending();
+    fetchNewReleases({ limit: 8 })
+      .then((albums) => {
+        if (!cancelled) setNewReleases(albums);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -191,6 +332,24 @@ export default function Home() {
   };
 
   const showingSearch = searchResults !== null;
+
+  // O hero ficou alto (colagem + busca), então os resultados nascem fora da
+  // tela — rola até eles assim que a busca volta.
+  useEffect(() => {
+    if (searchResults === null) return;
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [searchResults]);
+
+  const collageAlbums = trendingAlbums.slice(0, COLLAGE_SLOTS);
+  const featured = collageAlbums.find((album) => album.id === featuredId) || collageAlbums[0] || null;
+  const featuredRank = featured ? collageAlbums.indexOf(featured) + 1 : null;
+
+  const collectionCovers = {
+    releases: newReleases.length >= 4 ? newReleases.slice(0, 4) : trendingAlbums.slice(4, 8),
+    discover: trendingAlbums.slice(12, 16),
+    community: trendingAlbums.slice(16, 20),
+    news: trendingAlbums.slice(20, 24),
+  };
 
   useEffect(() => {
     function handleMouseMove(e) {
@@ -326,30 +485,15 @@ export default function Home() {
 
     const ctx = gsap.context(() => {
       if (titleRef.current) {
-        titleSplit = SplitText.create(titleRef.current, { type: 'chars' });
+        titleSplit = SplitText.create(titleRef.current, { type: 'words' });
       }
 
       const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      heroTl.from('[data-reveal="sleeve"]', { opacity: 0, scale: 0.94, duration: 0.7 }, 0);
-      heroTl.from('[data-reveal="eyebrow"]', { opacity: 0, y: 14, duration: 0.5 }, 0.1);
+      heroTl.from('[data-reveal="center"]', { opacity: 0, scale: 0.9, duration: 0.7 }, 0.15);
       if (titleSplit) {
-        heroTl.from(
-          titleSplit.chars,
-          {
-            opacity: 0,
-            y: 36,
-            rotateX: -70,
-            filter: 'blur(6px)',
-            transformPerspective: 500,
-            duration: 0.65,
-            stagger: 0.014,
-          },
-          '-=0.3'
-        );
+        heroTl.from(titleSplit.words, { opacity: 0, y: 18, duration: 0.5, stagger: 0.04 }, 0.3);
       }
-      heroTl.from('[data-reveal="sub"]', { opacity: 0, y: 14, duration: 0.5 }, '-=0.4');
       heroTl.from('[data-reveal="search"]', { opacity: 0, y: 14, duration: 0.5 }, '-=0.3');
-      heroTl.from('[data-reveal="track"]', { opacity: 0, y: 10, duration: 0.4, stagger: 0.08 }, '-=0.25');
 
       gsap.utils.toArray('[data-reveal-section]').forEach((el) => {
         gsap.from(el, {
@@ -390,51 +534,25 @@ export default function Home() {
     };
   }, [showingSearch]);
 
-  // Extraído numa variável porque precisa aparecer em dois lugares possíveis:
-  // logo abaixo do Hero quando tem busca ativa, ou no lugar de sempre
-  // ("Em alta essa semana") quando não tem — nunca os dois ao mesmo tempo.
   const resultsSection = (
-    <section className={styles.section} data-reveal-section>
+    <section className={`${styles.section} ${styles.resultsSection}`} ref={resultsRef} data-reveal-section>
       <div className={styles.sectionHead}>
         <div>
-          <span className={styles.sectionEyebrow}>{showingSearch ? 'busca' : 'chart Apple Music'}</span>
-          <h2 className={styles.sectionTitle} data-split-title>
-            {showingSearch ? `"${query}"` : 'Em alta essa semana'}
-          </h2>
+          <span className={styles.sectionEyebrow}>busca</span>
+          <h2 className={styles.sectionTitle}>{`"${query}"`}</h2>
         </div>
-        {showingSearch ? (
-          <button type="button" className={styles.sectionLink} onClick={clearSearch}>
-            limpar <X size={13} />
-          </button>
-        ) : (
-          <Link href="/albuns" className={styles.sectionLink}>
-            ver todos os álbuns
-          </Link>
-        )}
+        <button type="button" className={styles.sectionLink} onClick={clearSearch}>
+          limpar <X size={13} />
+        </button>
       </div>
 
-      {loadingTrending && !showingSearch ? (
-        <div className={styles.loadingRow}>
-          <Spin /> <span>carregando o chart…</span>
-        </div>
-      ) : (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={showingSearch ? `search-${query}` : 'trending'}
-            className={styles.albumGrid}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-          >
-            {(showingSearch ? searchResults : trendingAlbums.slice(0, 6)).map((album) => (
-              <AlbumCard key={album.id} album={album} />
-            ))}
-          </motion.div>
-        </AnimatePresence>
-      )}
+      <div className={styles.albumGrid}>
+        {(searchResults || []).map((album) => (
+          <AlbumCard key={album.id} album={album} />
+        ))}
+      </div>
 
-      {showingSearch && trackResults.length > 0 && (
+      {trackResults.length > 0 && (
         <div className={styles.trackResultsBlock}>
           <span className={styles.trackResultsLabel}>Músicas</span>
           <div className={styles.trackResultsList}>
@@ -533,50 +651,128 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Hero — capa de disco + liner notes */}
+      {/* Hero — colagem de capas do chart com um álbum em destaque no centro */}
       <section className={styles.hero}>
-        <div className={styles.sleeve} data-reveal="sleeve">
-          <VinylScene />
-          <span className={styles.sleeveCatalog}>RN · 001 · SIDE A</span>
+        <div className={styles.collage}>
+          {Array.from({ length: COLLAGE_SLOTS }).map((_, i) => {
+            const album = collageAlbums[i];
+            if (!album) {
+              return <div key={`slot-${i}`} className={`${styles.collageCover} ${styles.collageCoverEmpty}`} />;
+            }
+            return (
+              <Link
+                key={album.id}
+                href={`/album/${album.id}`}
+                className={styles.collageCover}
+                aria-label={`${album.title}, de ${album.artist}`}
+                onMouseEnter={() => setFeaturedId(album.id)}
+                onFocus={() => setFeaturedId(album.id)}
+                onMouseLeave={() => setFeaturedId(null)}
+                onBlur={() => setFeaturedId(null)}
+              >
+                {album.artwork ? (
+                  <img src={album.artwork} alt="" />
+                ) : (
+                  <span className={styles.albumCoverFallback}>{album.title}</span>
+                )}
+              </Link>
+            );
+          })}
+
+          <Link
+            href={featured ? `/album/${featured.id}` : '/albuns'}
+            className={styles.collageCenter}
+            data-reveal="center"
+          >
+            <motion.div
+              key={featured?.id || 'empty'}
+              className={styles.collageCenterInner}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
+              <span className={styles.collageCenterEyebrow}>
+                {featured ? `nº ${featuredRank} · em alta` : 'chart da semana'}
+              </span>
+              <span className={styles.collageCenterTitle}>{featured ? featured.title : 'Álbuns em alta'}</span>
+              {featured && <span className={styles.collageCenterArtist}>{featured.artist}</span>}
+              <span className={styles.collageCenterLink}>
+                {featured ? 'ver álbum' : 'ver todos'} <ChevronRight size={12} />
+              </span>
+            </motion.div>
+          </Link>
         </div>
 
-        <div className={styles.linerNotes}>
-          <span className={styles.eyebrow} data-reveal="eyebrow">modelo RN-001 — diário de escuta pessoal</span>
-          <h1 className={styles.heroTitle} ref={titleRef}>
-            Toda música <em>guardada</em>. Toda nota <em>registrada</em>.
-          </h1>
-          <p className={styles.heroSub} data-reveal="sub">
-            Riffnote é onde você anota o que ouviu — como um diário de cinema,
-            só que pra o que toca no seu fone.
-          </p>
+        <h1 className={styles.heroTagline} ref={titleRef}>
+          Toda música <em>guardada</em>. Toda nota <em>registrada</em>.
+        </h1>
 
-          <div className={styles.searchWrap} data-reveal="search">
-            <Input
-              size="large"
-              placeholder="Busque um álbum, artista ou música…"
-              prefix={<Search size={17} color="#5c564a" />}
-              suffix={searching ? <Spin size="small" /> : null}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onPressEnter={handleSearch}
-            />
-          </div>
-
-          <div className={styles.heroTracklist}>
-            {HERO_STEPS.map((step) => (
-              <div key={step.num} className={styles.heroTrack} data-reveal="track">
-                <span className={styles.heroTrackNum}>{step.num}</span>
-                <span className={styles.heroTrackLabel}>{step.label}</span>
-                <span className={styles.heroTrackDesc}>{step.desc}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <form
+          className={styles.searchForm}
+          data-reveal="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSearch();
+          }}
+        >
+          <input
+            type="search"
+            className={styles.searchInput}
+            placeholder="Busque um álbum, artista ou música…"
+            aria-label="Buscar álbum, artista ou música"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button type="submit" className={styles.searchSubmit} disabled={searching} aria-label="Buscar">
+            {searching ? <Spin size="small" /> : <ArrowRight size={18} />}
+          </button>
+        </form>
       </section>
 
-      {/* Resultados de busca aparecem logo abaixo do Hero — antes de qualquer
-          feed (Last.fm, atividade de amigos), senão fica escondido lá embaixo */}
       {showingSearch && resultsSection}
+
+      {/* Em alta — carrossel de ponta a ponta */}
+      <section className={styles.sectionWide} data-reveal-section>
+        <div className={styles.sectionWideInner}>
+          <div className={styles.sectionHead}>
+            <div>
+              <span className={styles.sectionEyebrow}>chart Apple Music</span>
+              <h2 className={styles.sectionTitle} data-split-title>Em alta essa semana</h2>
+            </div>
+            <Link href="/albuns" className={styles.sectionLink}>
+              ver todos <ChevronRight size={13} />
+            </Link>
+          </div>
+        </div>
+
+        {loadingTrending ? (
+          <div className={styles.sectionWideInner}>
+            <div className={styles.loadingRow}>
+              <Spin /> <span>carregando o chart…</span>
+            </div>
+          </div>
+        ) : (
+          <AlbumCarousel albums={trendingAlbums} />
+        )}
+      </section>
+
+      {/* Coleções — atalhos pras outras áreas, com as capas em leque */}
+      <section className={styles.section} data-reveal-section>
+        <div className={styles.sectionHead}>
+          <div>
+            <span className={styles.sectionEyebrow}>por onde começar</span>
+            <h2 className={styles.sectionTitle} data-split-title>Explore o Riffnote</h2>
+          </div>
+          <Link href="/albuns" className={styles.sectionLink}>
+            ver todos <ChevronRight size={13} />
+          </Link>
+        </div>
+        <div className={styles.collectionGrid}>
+          {COLLECTIONS.map((collection) => (
+            <CollectionCard key={collection.key} collection={collection} covers={collectionCovers[collection.key]} />
+          ))}
+        </div>
+      </section>
 
       {/* O que você andou ouvindo (Last.fm) — sozinha, largura toda */}
       {user && lastfmUsername && (
@@ -713,9 +909,6 @@ export default function Home() {
         )}
       </section>
 
-      {/* Em alta / Resultados de busca — no lugar original, só quando não tem busca ativa */}
-      {!showingSearch && resultsSection}
-
       {/* Artistas */}
       {!showingSearch && (
         <section className={styles.section} data-reveal-section>
@@ -748,8 +941,44 @@ export default function Home() {
       )}
 
       <footer className={styles.footer}>
-        <span>RIFFNOTE © 2026</span>
-        <span>feito por quem vive de fone no ouvido</span>
+        <div className={styles.footerInner}>
+          <div className={styles.footerLead}>
+            <div className={styles.footerTitle}>
+              {user ? 'O que você ouviu hoje?' : 'Comece seu diário de escuta'}
+            </div>
+            {user ? (
+              <Link href="/albuns" className={styles.primaryBtn}>
+                Avaliar um álbum
+              </Link>
+            ) : (
+              <Link href="/login?tab=signup" className={styles.primaryBtn}>
+                Criar conta
+              </Link>
+            )}
+          </div>
+          <div className={styles.footerCols}>
+            <div>
+              <span className={styles.footerLabel}>Explorar</span>
+              <div className={styles.footerLinks}>
+                <Link href="/albuns">Álbuns</Link>
+                <Link href="/artistas">Artistas</Link>
+                <Link href="/descobrir">Descobrir</Link>
+              </div>
+            </div>
+            <div>
+              <span className={styles.footerLabel}>Participar</span>
+              <div className={styles.footerLinks}>
+                <Link href="/usuarios">Pessoas</Link>
+                <Link href="/comunidade">Comunidade</Link>
+                <Link href="/noticias">Notícias</Link>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className={styles.footerLegal}>
+          <span>RIFFNOTE © 2026</span>
+          <span>feito por quem vive de fone no ouvido</span>
+        </div>
       </footer>
     </div>
   );
