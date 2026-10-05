@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Spin } from 'antd';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Clock, Star, ListMusic, User, Disc3, Activity, Bookmark } from 'lucide-react';
+import { ArrowLeft, Clock, Star, ListMusic, User, Disc3, Activity, Bookmark, MessageSquareQuote } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { followUser, unfollowUser, isFollowing } from '../../lib/social';
@@ -22,6 +22,7 @@ import FollowListModal from '../../components/FollowListModal';
 import AffinityBadge from '../../components/AffinityBadge';
 import ProfileCard from '../../components/profile/ProfileCard';
 import ProfileNav from '../../components/profile/ProfileNav';
+import ProfileReviews, { onlyReviews } from '../../components/profile/ProfileReviews';
 import shell from '../../components/profile/ProfileShell.module.css';
 import styles from '../page.module.css';
 
@@ -190,6 +191,7 @@ export default function PublicProfilePage() {
   const tabs = [
     { key: 'Perfil', label: 'Perfil', icon: User },
     { key: 'Sulco', label: 'Sulco', icon: Disc3 },
+    { key: 'Reviews', label: 'Reviews', icon: MessageSquareQuote, count: onlyReviews(ratedAlbums).length },
     { key: 'Atividade', label: 'Atividade', icon: Activity },
     { key: 'Listas', label: 'Listas', icon: ListMusic },
     { key: 'Listenlist', label: 'Listenlist', icon: Bookmark },
@@ -358,6 +360,10 @@ export default function PublicProfilePage() {
               </div>
             )}
           </>
+        )}
+
+        {activeTab === 'Reviews' && (
+          <ProfileReviews ratings={ratedAlbums} emptyText="Essa pessoa ainda não escreveu nenhuma review." />
         )}
 
         {activeTab === 'Atividade' && (

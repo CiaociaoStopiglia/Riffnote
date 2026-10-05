@@ -19,6 +19,7 @@ import {
   ScanLine,
   Activity,
   Compass,
+  MessageSquareQuote,
 } from 'lucide-react';
 import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { updateProfile as updateAuthProfile } from 'firebase/auth';
@@ -39,6 +40,7 @@ import TasteXray from '../components/TasteXray';
 import ProfileCard from '../components/profile/ProfileCard';
 import ProfileNav from '../components/profile/ProfileNav';
 import EditProfileModal from '../components/profile/EditProfileModal';
+import ProfileReviews, { onlyReviews } from '../components/profile/ProfileReviews';
 import shell from '../components/profile/ProfileShell.module.css';
 import styles from './page.module.css';
 
@@ -301,6 +303,7 @@ export default function ProfilePage() {
   const tabs = [
     { key: 'Perfil', label: 'Perfil', icon: User },
     { key: 'Sulco', label: 'Sulco', icon: Disc3 },
+    { key: 'Reviews', label: 'Reviews', icon: MessageSquareQuote, count: onlyReviews(ratedAlbums).length },
     { key: 'Raio-X', label: 'Raio-X', icon: ScanLine },
     { key: 'Atividade', label: 'Atividade', icon: Activity },
     { key: 'Listas', label: 'Listas', icon: ListMusic },
@@ -498,6 +501,10 @@ export default function ProfilePage() {
               </div>
             )}
           </>
+        )}
+
+        {activeTab === 'Reviews' && (
+          <ProfileReviews ratings={ratedAlbums} emptyText="Você ainda não escreveu nenhuma review. Avalie um álbum e conta o que achou!" />
         )}
 
         {activeTab === 'Raio-X' && <TasteXray albums={ratedAlbums} />}
