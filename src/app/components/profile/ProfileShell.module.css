@@ -82,6 +82,32 @@
   color: var(--ink);
 }
 
+/* Tema escolhido pela pessoa (ver lib/cardThemes.js). O style do card traz
+   --ct-from/--ct-to/--ct-ring/--ct-accent; aqui viram a paleta do card.
+   O seletor com .card.cardThemed * vence o html[data-theme='light'] * do
+   globals.css, então o card temático fica escuro até no modo claro. */
+.card.cardThemed,
+.card.cardThemed * {
+  --bg-surface: var(--ct-from);
+  --bg-surface-raised: color-mix(in srgb, var(--ct-from), #fff 9%);
+  --bg-void: color-mix(in srgb, var(--ct-to), #000 45%);
+  --line: color-mix(in srgb, var(--ct-ring) 40%, transparent);
+  --ink: #f3ede1;
+  --ink-muted: color-mix(in srgb, #f3ede1 64%, var(--ct-from));
+  --ink-faint: color-mix(in srgb, #f3ede1 40%, var(--ct-from));
+  --accent: var(--ct-accent);
+  --accent-soft: var(--ct-accent);
+  --ink-rgb: 243 237 225;
+  --void-rgb: 11 10 13;
+}
+
+.card.cardThemed {
+  background: linear-gradient(180deg, var(--ct-from) 0%, var(--ct-to) 100%);
+  border: 2px solid var(--ct-ring);
+  box-shadow: 0 14px 40px -18px color-mix(in srgb, var(--ct-ring) 70%, transparent);
+  color-scheme: dark;
+}
+
 .cardBanner {
   position: relative;
   height: 128px;
@@ -543,6 +569,113 @@
   font-size: 0.9rem;
 }
 
+/* ---------- escolha do tema do card (modal de editar) ---------- */
+
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.themeOption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Mini card: banner, avatar e duas linhas de texto */
+.themeSwatch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 2px solid var(--line);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.themeSwatchColored {
+  background: linear-gradient(180deg, var(--ct-from), var(--ct-to));
+  border-color: var(--ct-ring);
+}
+
+.themeSwatchBanner {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30%;
+  background: rgb(0 0 0 / 0.28);
+}
+
+.themeSwatchAvatar {
+  position: absolute;
+  top: 18%;
+  left: 12%;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ct-accent, var(--accent));
+  box-shadow: 0 0 0 2px var(--ct-from, var(--bg-surface));
+}
+
+.themeSwatchLine {
+  position: absolute;
+  left: 12%;
+  top: 56%;
+  width: 62%;
+  height: 7%;
+  border-radius: 999px;
+  background: rgb(243 237 225 / 0.75);
+}
+
+.themeSwatch:not(.themeSwatchColored) .themeSwatchLine {
+  background: var(--ink-muted);
+}
+
+.themeSwatchLineShort {
+  top: 70%;
+  width: 40%;
+  opacity: 0.5;
+}
+
+.themeSwatchCheck {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.themeOption:hover .themeSwatch {
+  transform: translateY(-2px);
+}
+
+.themeOptionActive .themeSwatch {
+  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--ink);
+}
+
+.themeName {
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.themeOptionActive .themeName {
+  color: var(--ink);
+}
+
 /* ---------- responsivo ---------- */
 
 @media (max-width: 1000px) {
@@ -584,6 +717,10 @@
 
   .formRow {
     grid-template-columns: 1fr;
+  }
+
+  .themeGrid {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 

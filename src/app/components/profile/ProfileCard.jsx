@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import AvatarFrame from '../AvatarFrame';
 import { optimizeCloudinaryUrl } from '../../lib/cloudinary';
+import { cardThemeStyle } from '../../lib/cardThemes';
 import { LINK_KINDS, buildLinkUrl, websiteLabel } from '../../lib/profileFields';
 import { BRAND_ICONS } from './BrandIcons';
 import VerifiedDisc from './VerifiedDisc';
@@ -52,6 +53,7 @@ export default function ProfileCard({
   const socials = LINK_KINDS.map((k) => ({ ...k, url: buildLinkUrl(k.key, links[k.key]) })).filter((k) => k.url);
   const website = buildLinkUrl('website', links.website);
   const hasConnections = website || socials.length > 0;
+  const themeStyle = cardThemeStyle(profile.cardTheme);
 
   function copyProfileLink() {
     const url = `${window.location.origin}/profile/${profile.uid}`;
@@ -71,7 +73,7 @@ export default function ProfileCard({
   ];
 
   return (
-    <section className={styles.card}>
+    <section className={`${styles.card} ${themeStyle ? styles.cardThemed : ''}`} style={themeStyle || undefined}>
       <div
         className={styles.cardBanner}
         style={profile.bannerURL ? { backgroundImage: `url(${optimizeCloudinaryUrl(profile.bannerURL)})` } : undefined}

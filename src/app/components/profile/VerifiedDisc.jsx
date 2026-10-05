@@ -18,7 +18,7 @@ export default function VerifiedDisc({ size = 22 }) {
     >
       <g className={styles.verifiedDiscSpin}>
         {/* disco */}
-        <circle cx="12" cy="12" r="11.25" fill="var(--accent)" />
+        <circle cx="12" cy="12" r="11.25" fill="#c9432b" />
         <circle cx="12" cy="12" r="11.25" fill="none" stroke="rgba(0,0,0,0.35)" strokeWidth="0.5" />
         {/* sulcos */}
         <circle cx="12" cy="12" r="9.4" fill="none" stroke="rgba(0,0,0,0.28)" strokeWidth="0.45" />

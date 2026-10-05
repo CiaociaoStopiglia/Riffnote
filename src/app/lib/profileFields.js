@@ -6,9 +6,11 @@
 //   links         -> { website, instagram, x, spotify, lastfm, youtube }
 //                    guarda o que a pessoa digitou (@user, user ou URL);
 //                    a URL final é montada na hora de exibir.
+//   cardTheme     -> id do tema do card (ver cardThemes.js)
 import { collection, doc, getDocs, limit, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { updateProfile as updateAuthProfile } from 'firebase/auth';
 import { auth, db } from './firebase';
+import { CARD_THEME_IDS, DEFAULT_CARD_THEME } from './cardThemes';
 
 export const FIELD_MAX = { displayName: 40, pronouns: 20, location: 40, favoriteGenre: 30, bio: 280 };
 export const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
@@ -87,6 +89,7 @@ export async function saveProfileFields(uid, values) {
     favoriteGenre: clean('favoriteGenre'),
     bio: (values.bio || '').slice(0, FIELD_MAX.bio),
     links,
+    cardTheme: CARD_THEME_IDS.includes(values.cardTheme) ? values.cardTheme : DEFAULT_CARD_THEME,
   };
   if (!data.displayName) throw new Error('O nome não pode ficar vazio.');
 

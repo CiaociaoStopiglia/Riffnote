@@ -4,7 +4,8 @@
 import { useEffect, useState } from 'react';
 import { Input, Modal } from 'antd';
 import toast from 'react-hot-toast';
-import { Globe } from 'lucide-react';
+import { Check, Globe } from 'lucide-react';
+import { CARD_THEMES, DEFAULT_CARD_THEME, cardThemeStyle } from '../../lib/cardThemes';
 import { FIELD_MAX, LINK_KINDS, saveProfileFields } from '../../lib/profileFields';
 import { BRAND_ICONS } from './BrandIcons';
 import styles from './ProfileShell.module.css';
@@ -18,6 +19,7 @@ function initialValues(profile) {
     favoriteGenre: profile.favoriteGenre || '',
     bio: profile.bio || '',
     links: { ...(profile.links || {}) },
+    cardTheme: profile.cardTheme || DEFAULT_CARD_THEME,
   };
 }
 
@@ -133,6 +135,38 @@ export default function EditProfileModal({ open, uid, profile, onClose, onSaved 
             placeholder="Conta um pouco sobre seus gostos musicais…"
           />
         </Field>
+
+        <div className={styles.formSection}>Tema do card</div>
+        <div className={styles.themeGrid}>
+          {CARD_THEMES.map((t) => {
+            const selected = values.cardTheme === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={selected}
+                className={`${styles.themeOption} ${selected ? styles.themeOptionActive : ''}`}
+                onClick={() => setValues((v) => ({ ...v, cardTheme: t.id }))}
+              >
+                <span
+                  className={`${styles.themeSwatch} ${t.from ? styles.themeSwatchColored : ''}`}
+                  style={cardThemeStyle(t.id) || undefined}
+                >
+                  <span className={styles.themeSwatchBanner} />
+                  <span className={styles.themeSwatchAvatar} />
+                  <span className={styles.themeSwatchLine} />
+                  <span className={`${styles.themeSwatchLine} ${styles.themeSwatchLineShort}`} />
+                  {selected && (
+                    <span className={styles.themeSwatchCheck}>
+                      <Check size={11} strokeWidth={3} />
+                    </span>
+                  )}
+                </span>
+                <span className={styles.themeName}>{t.name}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <div className={styles.formSection}>Conexões</div>
         <Field id="ep-website" label="Site">
