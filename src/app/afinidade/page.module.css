@@ -1,8 +1,8 @@
 /* src/app/afinidade/page.module.css */
 .page {
   min-height: 100vh;
-  background: #0b0a0d;
-  color: #ede6d6;
+  background: var(--bg-void);
+  color: var(--ink);
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   padding-bottom: 60px;
 }
@@ -14,8 +14,8 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: #0b0a0d;
-  color: #948c7b;
+  background: var(--bg-void);
+  color: var(--ink-muted);
   font-size: 0.88rem;
 }
 
@@ -24,13 +24,13 @@
   align-items: center;
   gap: 6px;
   margin: 20px 0 0 32px;
-  color: #948c7b;
+  color: var(--ink-muted);
   text-decoration: none;
   font-size: 0.85rem;
 }
 
 .backLink:hover {
-  color: #ede6d6;
+  color: var(--ink);
 }
 
 .header,
@@ -51,7 +51,7 @@
 }
 
 .sub {
-  color: #948c7b;
+  color: var(--ink-muted);
   font-size: 0.88rem;
   margin-top: 6px;
   line-height: 1.5;
@@ -69,9 +69,9 @@
   align-items: center;
   gap: 14px;
   padding: 14px;
-  border: 1px solid #2a2620;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #17151a;
+  background: var(--bg-surface);
   color: inherit;
   text-decoration: none;
   transition: border-color 0.15s;
@@ -86,7 +86,7 @@
   height: 48px;
   border-radius: 50%;
   overflow: hidden;
-  background: #2a2620;
+  background: var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -111,7 +111,7 @@
 
 .meta {
   font-size: 0.8rem;
-  color: #948c7b;
+  color: var(--ink-muted);
   margin-top: 2px;
 }
 
@@ -135,14 +135,14 @@
 .percent {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #ede6d6;
+  color: var(--ink);
 }
 
 .empty {
-  border: 1px dashed #2a2620;
+  border: 1px dashed var(--line);
   border-radius: 10px;
   padding: 40px 20px;
   text-align: center;
-  color: #5c564a;
+  color: var(--ink-faint);
   font-size: 0.88rem;
 }

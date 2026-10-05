@@ -43,7 +43,7 @@
   position: fixed;
   inset: -60px;
   pointer-events: none;
-  background-image: radial-gradient(rgba(237, 230, 214, 0.035) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(var(--ink-rgb) / 0.035) 1px, transparent 1px);
   background-size: 3px 3px;
   background-position: calc(var(--mx) * 22px) calc(var(--my) * 22px);
   transition: background-position 0.7s cubic-bezier(0.16, 1, 0.3, 1);
@@ -76,7 +76,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 18px 32px;
-  background: rgba(11, 10, 13, 0.86);
+  background: rgb(var(--void-rgb) / 0.86);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -134,7 +134,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: rgba(11, 10, 13, 0.96);
+  background: rgb(var(--void-rgb) / 0.96);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -252,7 +252,7 @@
   position: relative;
   z-index: 1;
   padding: 44px 32px 76px;
-  background: rgba(31, 28, 33, 0.55);
+  background: rgb(var(--raised-rgb) / 0.55);
   border-bottom: 1px solid var(--line);
 }
 
@@ -296,7 +296,7 @@
 
 .collageCoverEmpty {
   animation: none;
-  background: linear-gradient(150deg, #201a1c, #121013 130%);
+  background: linear-gradient(150deg, var(--bg-surface), var(--bg-void) 130%);
 }
 
 a.collageCover:hover,
@@ -432,7 +432,7 @@ a.collageCover:focus-visible {
   gap: 8px;
   padding: 6px 6px 6px 18px;
   border: 1px solid #3a352e;
-  background: rgba(11, 10, 13, 0.4);
+  background: rgb(var(--void-rgb) / 0.4);
   transition: border-color 0.15s ease;
 }
 
@@ -742,7 +742,7 @@ a.collageCover:focus-visible {
   width: var(--cover);
   height: var(--cover);
   object-fit: cover;
-  background: linear-gradient(150deg, #201a1c, #121013 130%);
+  background: linear-gradient(150deg, var(--bg-surface), var(--bg-void) 130%);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
   transform: rotate(var(--r));
   transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -891,7 +891,7 @@ a.collageCover:focus-visible {
   transform: translateY(-50%);
   border-radius: 50%;
   background: repeating-radial-gradient(circle at center, #050405 0px, #050405 2px, #100d10 3px, #100d10 5px);
-  box-shadow: 0 0 0 1px rgba(237, 230, 214, 0.06);
+  box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.06);
   z-index: 1;
   opacity: 0;
   transition: opacity 0.28s ease;
@@ -941,7 +941,7 @@ a.collageCover:focus-visible {
 .lastfmCoverFallback {
   width: 100%;
   height: 100%;
-  background: linear-gradient(150deg, #201a1c, #0e0c0e 130%);
+  background: linear-gradient(150deg, var(--bg-surface), var(--bg-void) 130%);
 }
 
 .lastfmNowPlaying {
@@ -951,7 +951,7 @@ a.collageCover:focus-visible {
   display: flex;
   align-items: center;
   gap: 5px;
-  background: rgba(11, 10, 13, 0.75);
+  background: rgb(var(--void-rgb) / 0.75);
   backdrop-filter: blur(4px);
   color: #ff4d3d;
   font-family: var(--font-mono);
@@ -980,7 +980,7 @@ a.collageCover:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(11, 10, 13, 0.72);
+  background: rgb(var(--void-rgb) / 0.72);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -1089,7 +1089,7 @@ a.collageCover:focus-visible {
   font-weight: 700;
   font-size: 0.9rem;
   color: var(--ink-muted);
-  background: linear-gradient(150deg, #201a1c, #0e0c0e 130%);
+  background: linear-gradient(150deg, var(--bg-surface), var(--bg-void) 130%);
 }
 
 .loadingRow {
@@ -1111,7 +1111,7 @@ a.collageCover:focus-visible {
   transform: translateY(-50%) translateX(0%);
   border-radius: 50%;
   background: repeating-radial-gradient(circle at center, #050405 0px, #050405 2px, #100d10 3px, #100d10 5px);
-  box-shadow: 0 0 0 1px rgba(237, 230, 214, 0.06);
+  box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.06);
   z-index: 1;
   opacity: 0;
   transition: opacity 0.28s ease;

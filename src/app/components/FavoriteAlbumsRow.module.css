@@ -90,9 +90,9 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(11, 10, 13, 0.8);
+  background: rgb(var(--void-rgb) / 0.8);
   border: none;
-  color: #f4efe6;
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -104,7 +104,7 @@
   position: absolute;
   bottom: 5px;
   left: 5px;
-  background: rgba(11, 10, 13, 0.75);
+  background: rgb(var(--void-rgb) / 0.75);
   color: var(--amber, #e8423c);
   font-size: 0.68rem;
   font-weight: 800;

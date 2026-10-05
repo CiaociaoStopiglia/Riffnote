@@ -14,7 +14,7 @@
   aspect-ratio: 1 / 1;
   border-radius: 8px;
   object-fit: cover;
-  background: #242028;
+  background: var(--bg-surface-raised);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
   transition: transform 0.2s ease;
 }
@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(11, 10, 13, 0.55);
+  background: rgb(var(--void-rgb) / 0.55);
   border-radius: 8px;
 }
 
@@ -45,7 +45,7 @@
 
 .artist {
   font-size: 0.78rem;
-  color: #a89f92;
+  color: var(--ink-muted);
   margin-top: 2px;
   overflow: hidden;
   text-overflow: ellipsis;

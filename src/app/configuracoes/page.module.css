@@ -285,13 +285,13 @@
 .bannerStylePreviewBottom {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 35%, rgba(11, 10, 13, 0.85) 100%);
+  background: linear-gradient(180deg, transparent 35%, rgb(var(--void-rgb) / 0.85) 100%);
 }
  
 .bannerStylePreviewSide {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(11, 10, 13, 0.85) 0%, transparent 65%);
+  background: linear-gradient(90deg, rgb(var(--void-rgb) / 0.85) 0%, transparent 65%);
 }
  
 .label {
@@ -492,4 +492,16 @@
   .backLink {
     margin-left: 20px;
   }
+}
+/* prévia do tema na seção Aparência */
+.themeSwatch {
+  position: absolute;
+  inset: 22% 18%;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.3rem;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
 }

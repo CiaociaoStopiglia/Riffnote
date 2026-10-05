@@ -12,9 +12,9 @@
   gap: 5px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid #2a2620;
-  background: #17151a;
-  color: #948c7b;
+  border: 1px solid var(--line);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
   font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -23,8 +23,8 @@
 }
 
 .chip:hover:not(:disabled) {
-  color: #ede6d6;
-  border-color: #5c564a;
+  color: var(--ink);
+  border-color: var(--ink-faint);
 }
 
 .chip:disabled {
@@ -35,7 +35,7 @@
 .chipActive {
   background: #c9432b;
   border-color: #c9432b;
-  color: #ede6d6;
+  color: var(--ink);
 }
 
 .count {

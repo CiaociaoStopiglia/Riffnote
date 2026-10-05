@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Spin } from 'antd';
 import toast from 'react-hot-toast';
-import { ArrowLeft, UserPlus, UserCheck, Clock, Star, ListMusic } from 'lucide-react';
+import { ArrowLeft, Clock, Star, ListMusic, User, Disc3, Activity, Bookmark } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { followUser, unfollowUser, isFollowing } from '../../lib/social';
@@ -15,16 +15,16 @@ import { listActivity } from '../../lib/activity';
 import { listUserLists } from '../../lib/lists';
 import { listListenlist } from '../../lib/listenlist';
 import { useAuth } from '../../context/AuthContext';
-import { getProfileBadge, isAdminEmail } from '../../lib/admin';
+import { getProfileBadge, isAdminEmail, isVerifiedEmail } from '../../lib/admin';
 import StarRating from '../../components/StarRating';
-import { optimizeCloudinaryUrl } from '../../lib/cloudinary';
 import FavoriteAlbumsRow from '../../components/FavoriteAlbumsRow';
-import AvatarFrame from '../../components/AvatarFrame';
 import FollowListModal from '../../components/FollowListModal';
 import AffinityBadge from '../../components/AffinityBadge';
+import ProfileCard from '../../components/profile/ProfileCard';
+import ProfileNav from '../../components/profile/ProfileNav';
+import shell from '../../components/profile/ProfileShell.module.css';
 import styles from '../page.module.css';
 
-const TABS = ['Perfil', 'Sulco', 'Atividade', 'Listas', 'Listenlist'];
 
 function timeAgo(timestamp) {
   if (!timestamp?.seconds) return '';
@@ -187,83 +187,34 @@ export default function PublicProfilePage() {
     );
   }
 
+  const tabs = [
+    { key: 'Perfil', label: 'Perfil', icon: User },
+    { key: 'Sulco', label: 'Sulco', icon: Disc3 },
+    { key: 'Atividade', label: 'Atividade', icon: Activity },
+    { key: 'Listas', label: 'Listas', icon: ListMusic },
+    { key: 'Listenlist', label: 'Listenlist', icon: Bookmark },
+  ];
+
   return (
     <div className={`${styles.page} ${isAdminEmail(profile.email) ? styles.adminBg : ''}`}>
-      <Link href="/" className={styles.backLink}>
-        <ArrowLeft size={16} /> voltar
-      </Link>
-
-      <div className={styles.bannerSection}>
-        <div
-          className={styles.banner}
-          style={profile.bannerURL ? { backgroundImage: `url(${optimizeCloudinaryUrl(profile.bannerURL)})` } : undefined}
-        >
-          <div
-            className={`${styles.bannerOverlay} ${
-              profile.bannerStyle === 'side' ? styles.bannerOverlaySide : styles.bannerOverlayBottom
-            }`}
+      <div className={shell.shell}>
+        <Link href="/" className={shell.backLink}>
+          <ArrowLeft size={16} /> voltar
+        </Link>
+        <div className={shell.left}>
+          <ProfileCard
+            profile={profile}
+            badge={profileBadge}
+            verified={isVerifiedEmail(profile?.email)}
+            following={following}
+            followBusy={followBusy}
+            onToggleFollow={handleToggleFollow}
+            onOpenFollowList={setFollowModal}
+            extraInfo={
+              currentUser ? <AffinityBadge currentUid={currentUser.uid} theirRatings={ratedAlbums} /> : null
+            }
           />
-        </div>
-
-        <div className={styles.avatarFloat}>
-          <AvatarFrame frame={profile.avatarFrame}>
-          <div className={styles.avatarWrap}>
-            <div className={styles.avatar}>
-              {profile.photoURL ? (
-                <img src={profile.photoURL} alt={profile.displayName} />
-              ) : (
-                (profile.displayName || '?').charAt(0).toUpperCase()
-              )}
-            </div>
-          </div>
-          </AvatarFrame>
-        </div>
-      </div>
-
-      <div className={styles.headerBar}>
-        <div className={styles.nameBlock}>
-          <div className={styles.nameRow}>
-            <div className={styles.displayName}>{profile.displayName || 'Sem nome'}</div>
-            {profileBadge && (
-              <span className={`${styles.profileBadge} ${profileBadge === 'ADM' ? styles.profileBadgeAdmin : styles.profileBadgeMember}`}>
-                {profileBadge}
-              </span>
-            )}
-          </div>
-          {currentUser && <AffinityBadge currentUid={currentUser.uid} theirRatings={ratedAlbums} />}
-        </div>
-
-        <div className={styles.statsBar}>
-          <div className={styles.statItem}>
-            <span className={styles.statNum}>{profile.ratingsCount || 0}</span>
-            <span className={styles.statLabel}>Álbuns</span>
-          </div>
-          <button
-            type="button"
-            className={`${styles.statItem} ${styles.clickable}`}
-            onClick={() => setFollowModal('following')}
-          >
-            <span className={styles.statNum}>{profile.followingCount || 0}</span>
-            <span className={styles.statLabel}>Seguindo</span>
-          </button>
-          <button
-            type="button"
-            className={`${styles.statItem} ${styles.clickable}`}
-            onClick={() => setFollowModal('followers')}
-          >
-            <span className={styles.statNum}>{profile.followersCount || 0}</span>
-            <span className={styles.statLabel}>Seguidores</span>
-          </button>
-
-          <button
-            type="button"
-            className={`${styles.followBtn} ${following ? styles.followBtnFollowing : styles.followBtnFollow}`}
-            onClick={handleToggleFollow}
-            disabled={followBusy}
-          >
-            {following ? <UserCheck size={15} /> : <UserPlus size={15} />}
-            {following ? 'Seguindo' : 'Seguir'}
-          </button>
+          <ProfileNav tabs={tabs} active={activeTab} onChange={setActiveTab} />
         </div>
 
         <FollowListModal
@@ -272,35 +223,18 @@ export default function PublicProfilePage() {
           uid={uid}
           onClose={() => setFollowModal(null)}
         />
-      </div>
 
-      <div className={styles.tabsBar}>
-        {TABS.map((tab) => (
-          <button
-            key={tab}
-            className={`${styles.tabItem} ${activeTab === tab ? styles.tabItemActive : ''}`}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.content}>
+        <main className={shell.main}>
+          <div className={activeTab === 'Perfil' ? '' : shell.panel}>
         {activeTab === 'Perfil' && (
           <>
-            {profile.bio && (
-              <div className={styles.bioSection}>
-                <span className={styles.bioLabel}>Biografia</span>
-                <p className={styles.bioText}>{profile.bio}</p>
+            {profile.favoriteAlbums?.length > 0 && (
+              <div className={shell.panel}>
+                <FavoriteAlbumsRow albums={profile.favoriteAlbums} editable={false} />
               </div>
             )}
 
-            <div className={styles.bioSection} style={{ marginTop: 28 }}>
-              <FavoriteAlbumsRow albums={profile.favoriteAlbums || []} editable={false} />
-            </div>
-
-            <div className={styles.bioSection} style={{ marginTop: 28 }}>
+            <div className={shell.panel}>
               <div className={styles.sectionRow}>
                 <span className={styles.bioLabel}>Álbuns avaliados</span>
                 {ratedAlbums.length > 0 && (
@@ -315,8 +249,8 @@ export default function PublicProfilePage() {
                 </div>
               ) : (
                 <div className={styles.ratedGridPreviewWrap}>
-                  <div className={styles.ratedGrid} style={{ marginTop: 14 }}>
-                    {ratedAlbums.slice(0, 5).map((item) => (
+                  <div className={`${styles.ratedGrid} ${styles.ratedGridFour}`} style={{ marginTop: 14 }}>
+                    {ratedAlbums.slice(0, 4).map((item) => (
                       <Link key={item.albumId} href={`/album/${item.albumId}`} className={styles.ratedCard}>
                         {item.artwork ? (
                           <img src={item.artwork} alt={item.albumTitle} className={styles.ratedCover} />
@@ -339,7 +273,7 @@ export default function PublicProfilePage() {
                 sem duplicar aqui. */}
 
             {/* Preview das listas */}
-            <div className={styles.bioSection} style={{ marginTop: 28 }}>
+            <div className={shell.panel}>
               <div className={styles.sectionRow}>
                 <span className={styles.bioLabel}>Listas</span>
                 {lists.length > 0 && (
@@ -543,6 +477,8 @@ export default function PublicProfilePage() {
             )}
           </>
         )}
+          </div>
+        </main>
       </div>
     </div>
   );

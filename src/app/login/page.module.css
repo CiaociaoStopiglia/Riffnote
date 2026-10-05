@@ -35,7 +35,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(244, 239, 230, 0.035) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(var(--ink-rgb) / 0.035) 1px, transparent 1px);
   background-size: 3px 3px;
   pointer-events: none;
 }

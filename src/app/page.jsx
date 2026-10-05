@@ -32,6 +32,7 @@ import { useAuth } from './context/AuthContext';
 import TrackResultRow from './components/TrackResultRow';
 import AvatarFrame from './components/AvatarFrame';
 import NotificationBell from './components/NotificationBell';
+import ThemeToggle from './components/ThemeToggle';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from './lib/firebase';
 import { useRouter } from 'next/navigation';
@@ -590,6 +591,7 @@ export default function Home() {
           {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
         <div className={styles.navActions}>
+          <ThemeToggle className={styles.ghostBtn} />
           {user ? (
             <>
               <NotificationBell uid={user.uid} />

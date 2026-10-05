@@ -14,7 +14,14 @@ import { changeEmail, changePassword } from '../lib/account';
 import { useAuth } from '../context/AuthContext';
 import AvatarFrame, { AVATAR_FRAMES } from '../components/AvatarFrame';
 import { generateGithubCardPreviewUrl, downloadGithubCard } from '../lib/githubCard';
+import { useTheme } from '../context/ThemeContext';
 import styles from './page.module.css';
+
+// Prévia de cada tema (cores fixas: representam o próprio tema).
+const THEME_OPTIONS = [
+  { id: 'dark', label: 'Escuro', bg: '#0b0a0d', card: '#1f1c21', ink: '#ede6d6' },
+  { id: 'light', label: 'Claro', bg: '#e9e3d7', card: '#f3eee5', ink: '#24201b' },
+];
 
 const PRONOUN_OPTIONS = [
   { value: '', label: 'Prefiro não dizer' },
@@ -58,6 +65,7 @@ function NavItem({ icon: Icon, label, active, onClick }) {
 export default function SettingsPage() {
   const router = useRouter();
   const { user, loadingUser } = useAuth();
+  const { theme, setTheme } = useTheme();
 
   const [section, setSection] = useState('perfil');
   const [loadingData, setLoadingData] = useState(true);
@@ -333,6 +341,31 @@ export default function SettingsPage() {
           {/* ---------------- PERFIL ---------------- */}
           {section === 'perfil' && (
             <>
+              <div className={styles.card}>
+                <div className={styles.cardTitle}>Aparência</div>
+                <div className={styles.cardSub}>
+                  Escolha entre o modo escuro e o modo claro. Fica salvo neste navegador.
+                </div>
+
+                <div className={styles.bannerStyleGrid}>
+                  {THEME_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`${styles.bannerStyleOption} ${theme === opt.id ? styles.bannerStyleOptionActive : ''}`}
+                      onClick={() => setTheme(opt.id)}
+                    >
+                      <div className={styles.bannerStylePreview} style={{ background: opt.bg }}>
+                        <div className={styles.themeSwatch} style={{ background: opt.card, color: opt.ink }}>
+                          Aa
+                        </div>
+                      </div>
+                      <span className={styles.frameLabel}>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className={styles.card}>
                 <div className={styles.cardTitle}>Moldura do avatar</div>
                 <div className={styles.cardSub}>

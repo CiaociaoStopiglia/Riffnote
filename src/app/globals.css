@@ -4,12 +4,81 @@
     box-sizing: border-box;
 }
 
+/* ============================================================
+   Tema. As páginas usam --bg-void, --ink etc.; aqui ficam os valores
+   de cada modo. O modo vem de <html data-theme="dark|light">, definido
+   antes da pintura por um script no layout (sem "piscar" o tema errado).
+   ============================================================ */
+:root {
+    --bg-void: #0b0a0d;
+    --bg-surface: #17151a;
+    --bg-surface-raised: #1f1c21;
+    --line: #2a2620;
+    --ink: #ede6d6;
+    --ink-muted: #948c7b;
+    --ink-faint: #5c564a;
+    --accent: #c9432b;
+    --accent-soft: #e06a4d;
+    --moss: #8a9a5b;
+    /* canais RGB pra transparências: rgb(var(--void-rgb) / 0.8) */
+    --void-rgb: 11 10 13;
+    --surface-rgb: 23 21 26;
+    --raised-rgb: 31 28 33;
+    --ink-rgb: 237 230 214;
+    color-scheme: dark;
+}
+
+/* Modo claro: papel quente, não branco puro (não "estoura" a vista).
+   O seletor com * vence as variáveis que cada página redefine no .page. */
+html[data-theme='light'],
+html[data-theme='light'] * {
+    --bg-void: #e9e3d7;
+    --bg-surface: #f3eee5;
+    --bg-surface-raised: #e2dacb;
+    --line: #d3c9b6;
+    --ink: #24201b;
+    --ink-muted: #6a6155;
+    --ink-faint: #958b7c;
+    --accent: #b83a22;
+    --accent-soft: #c9432b;
+    --moss: #6f7f43;
+    --void-rgb: 233 227 215;
+    --surface-rgb: 243 238 229;
+    --raised-rgb: 226 218 203;
+    --ink-rgb: 36 32 27;
+}
+
+html[data-theme='light'] {
+    color-scheme: light;
+}
+
+/* Trechos que são sempre escuros (ex.: a retrospectiva em stories). */
+html[data-theme='light'] [data-theme-lock='dark'],
+html[data-theme='light'] [data-theme-lock='dark'] * {
+    --bg-void: #0b0a0d;
+    --bg-surface: #17151a;
+    --bg-surface-raised: #1f1c21;
+    --line: #2a2620;
+    --ink: #ede6d6;
+    --ink-muted: #948c7b;
+    --ink-faint: #5c564a;
+    --accent: #c9432b;
+    --accent-soft: #e06a4d;
+    --moss: #8a9a5b;
+    --void-rgb: 11 10 13;
+    --surface-rgb: 23 21 26;
+    --raised-rgb: 31 28 33;
+    --ink-rgb: 237 230 214;
+    color-scheme: dark;
+}
+
 html,
 body {
     margin: 0;
     padding: 0;
-    /* Sem isso, o fundo do body fica branco (padrão do navegador) até a
-       página montar e pintar seu próprio fundo escuro — dá um flash branco
-       nítido a cada troca de rota. Mesmo tom de --bg-void usado nas páginas. */
-    background: #0b0a0d;
+    /* Sem isso, o fundo do body fica com a cor padrão do navegador até a
+       página montar e pintar o próprio fundo — dá um flash a cada troca de
+       rota. Mesmo tom de --bg-void usado nas páginas. */
+    background: var(--bg-void);
+    color: var(--ink);
 }

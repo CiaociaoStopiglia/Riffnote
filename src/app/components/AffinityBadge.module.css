@@ -5,11 +5,11 @@
   gap: 10px;
   margin-top: 8px;
   padding: 6px 12px 6px 8px;
-  border: 1px solid #2a2620;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: #17151a;
+  background: var(--bg-surface);
   font-size: 0.8rem;
-  color: #ede6d6;
+  color: var(--ink);
 }
 
 .percent {
@@ -20,7 +20,7 @@
 }
 
 .muted {
-  color: #948c7b;
+  color: var(--ink-muted);
   font-weight: 400;
 }
 

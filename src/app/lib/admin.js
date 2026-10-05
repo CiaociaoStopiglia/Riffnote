@@ -4,12 +4,20 @@
 export const ADMIN_EMAILS = ['joao.stopiglia4@gmail.com'];
 export const FIRST_MEMBER_EMAILS = ['gustavo.v.ferreira12@aluno.senai.br'];
 
+// Contas verificadas: ganham o selo ✓ ao lado do nome no perfil.
+// Pra verificar alguém, é só adicionar o e-mail aqui.
+export const VERIFIED_EMAILS = ['joao.stopiglia4@gmail.com', 'gustavo.v.ferreira12@aluno.senai.br'];
+
 export function isAdminEmail(email) {
   return !!email && ADMIN_EMAILS.includes(email);
 }
 
 export function isFirstMemberEmail(email) {
   return !!email && FIRST_MEMBER_EMAILS.includes(email);
+}
+
+export function isVerifiedEmail(email) {
+  return !!email && VERIFIED_EMAILS.includes(email);
 }
 
 export function getProfileBadge(email) {

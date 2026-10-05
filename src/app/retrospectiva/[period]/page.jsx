@@ -605,7 +605,7 @@ export default function RetrospectivaPage() {
 
   if (!valid) {
     return (
-      <div className={styles.loading}>
+      <div className={styles.loading} data-theme-lock="dark">
         <p>Essa retrospectiva não existe.</p>
         <Link href="/" className={styles.primaryAction}>
           Voltar ao Riffnote
@@ -616,7 +616,7 @@ export default function RetrospectivaPage() {
 
   if (error) {
     return (
-      <div className={styles.loading}>
+      <div className={styles.loading} data-theme-lock="dark">
         <p>{error}</p>
         <Link href="/" className={styles.primaryAction}>
           Voltar ao Riffnote
@@ -627,7 +627,7 @@ export default function RetrospectivaPage() {
 
   if (!stats) {
     return (
-      <div className={styles.loading}>
+      <div className={styles.loading} data-theme-lock="dark">
         <Vinyl className={styles.loadingDisc} label="" />
         <p>Montando sua retrospectiva de {label.month.toLowerCase()}…</p>
       </div>
@@ -639,7 +639,7 @@ export default function RetrospectivaPage() {
   const common = { stats, label, name, period };
 
   return (
-    <div className={styles.viewport}>
+    <div className={styles.viewport} data-theme-lock="dark">
       <div
         className={styles.frame}
         onPointerDown={handlePointerDown}

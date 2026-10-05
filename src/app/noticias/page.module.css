@@ -110,13 +110,13 @@
 .featuredImageFallback {
   position: absolute;
   inset: 0;
-  background: linear-gradient(150deg, #241b1c, #0e0c0e 140%);
+  background: linear-gradient(150deg, #241b1c, var(--bg-void) 140%);
 }
 
 .featuredScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(11, 10, 13, 0.95) 0%, rgba(11, 10, 13, 0.5) 45%, transparent 75%);
+  background: linear-gradient(0deg, rgb(var(--void-rgb) / 0.95) 0%, rgb(var(--void-rgb) / 0.5) 45%, transparent 75%);
 }
 
 .featuredContent {
@@ -202,13 +202,13 @@
 .thumbFallback {
   position: absolute;
   inset: 0;
-  background: linear-gradient(150deg, #241b1c, #0e0c0e 140%);
+  background: linear-gradient(150deg, #241b1c, var(--bg-void) 140%);
 }
 
 .cardScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(11, 10, 13, 0.97) 0%, rgba(11, 10, 13, 0.55) 50%, transparent 80%);
+  background: linear-gradient(0deg, rgb(var(--void-rgb) / 0.97) 0%, rgb(var(--void-rgb) / 0.55) 50%, transparent 80%);
 }
 
 .cardContent {

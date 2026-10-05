@@ -149,8 +149,8 @@
 }
 /* Retrospectiva mensal: disco girando no vermelho do selo */
 .avatarRetro {
-  background: radial-gradient(circle at 50% 50%, #ede6d6 0 3px, var(--accent, #c9432b) 4px 100%);
-  color: #0b0a0d;
+  background: radial-gradient(circle at 50% 50%, var(--ink) 0 3px, var(--accent, #c9432b) 4px 100%);
+  color: var(--bg-void);
 }
 
 .avatarRetro svg {

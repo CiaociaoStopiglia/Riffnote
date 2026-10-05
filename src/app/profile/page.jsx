@@ -1,12 +1,25 @@
 // src/app/profile/page.jsx
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Input, Spin } from 'antd';
+import { Spin } from 'antd';
 import toast from 'react-hot-toast';
-import { Camera, ArrowLeft, Save, Pencil, X, Plus, Clock, Star, Bookmark, ListMusic } from 'lucide-react';
+import {
+  ArrowLeft,
+  X,
+  Plus,
+  Clock,
+  Star,
+  Bookmark,
+  ListMusic,
+  User,
+  Disc3,
+  ScanLine,
+  Activity,
+  Compass,
+} from 'lucide-react';
 import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { updateProfile as updateAuthProfile } from 'firebase/auth';
 import { db, auth } from '../lib/firebase';
@@ -16,18 +29,20 @@ import { listActivity } from '../lib/activity';
 import { listListenlist, removeFromListenlist } from '../lib/listenlist';
 import { listUserLists, createList } from '../lib/lists';
 import { useAuth } from '../context/AuthContext';
-import { getProfileBadge, isAdminEmail } from '../lib/admin';
+import { getProfileBadge, isAdminEmail, isVerifiedEmail } from '../lib/admin';
 import StarRating from '../components/StarRating';
 import FavoriteAlbumsRow from '../components/FavoriteAlbumsRow';
 import { listDiscoverDecisions } from '../lib/discover';
 import AvatarFrame from '../components/AvatarFrame';
 import FollowListModal from '../components/FollowListModal';
 import TasteXray from '../components/TasteXray';
+import ProfileCard from '../components/profile/ProfileCard';
+import ProfileNav from '../components/profile/ProfileNav';
+import EditProfileModal from '../components/profile/EditProfileModal';
+import shell from '../components/profile/ProfileShell.module.css';
 import styles from './page.module.css';
 
-const BIO_MAX = 280;
 const MAX_IMAGE_MB = 6;
-const TABS = ['Perfil', 'Sulco', 'Raio-X', 'Atividade', 'Listas', 'Listenlist', 'Descobertas'];
 
 function timeAgo(timestamp) {
   if (!timestamp?.seconds) return '';
@@ -78,6 +93,8 @@ export default function ProfilePage() {
   const { user, loadingUser } = useAuth();
 
   const [profile, setProfile] = useState({
+    uid: '',
+    displayName: '',
     bio: '',
     photoURL: '',
     bannerURL: '',
@@ -90,8 +107,7 @@ export default function ProfilePage() {
   });
   const profileBadge = getProfileBadge(user?.email);
   const [loadingProfile, setLoadingProfile] = useState(true);
-  const [editingBio, setEditingBio] = useState(false);
-  const [savingBio, setSavingBio] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
 
@@ -111,9 +127,6 @@ export default function ProfilePage() {
   const [listenlist, setListenlist] = useState([]);
   const [loadingListenlist, setLoadingListenlist] = useState(false);
 
-  const avatarInputRef = useRef(null);
-  const bannerInputRef = useRef(null);
-
   useEffect(() => {
     if (!loadingUser && !user) {
       router.push('/login');
@@ -128,17 +141,15 @@ export default function ProfilePage() {
         const snap = await getDoc(doc(db, 'users', user.uid));
         if (snap.exists()) {
           const data = snap.data();
-          setProfile({
-            bio: data.bio || '',
+          setProfile((p) => ({
+            ...p,
+            ...data,
+            uid: user.uid,
+            displayName: data.displayName || user.displayName || '',
             photoURL: data.photoURL || user.photoURL || '',
             avatarFrame: data.avatarFrame || 'none',
-            bannerURL: data.bannerURL || '',
-            bannerStyle: data.bannerStyle || 'bottom',
-            followersCount: data.followersCount || 0,
-            followingCount: data.followingCount || 0,
-            ratingsCount: data.ratingsCount || 0,
             favoriteAlbums: data.favoriteAlbums || [],
-          });
+          }));
         }
       } catch (err) {
         toast.error('Não consegui carregar seu perfil.');
@@ -198,10 +209,8 @@ export default function ProfilePage() {
     return true;
   }
 
-  async function handleAvatarChange(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !validateFile(file)) return;
+  async function handleAvatarFile(file) {
+    if (!validateFile(file)) return;
 
     setUploadingAvatar(true);
     try {
@@ -217,10 +226,8 @@ export default function ProfilePage() {
     }
   }
 
-  async function handleBannerChange(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !validateFile(file)) return;
+  async function handleBannerFile(file) {
+    if (!validateFile(file)) return;
 
     const { wide } = await checkImageAspectRatio(file);
     if (!wide) {
@@ -240,19 +247,6 @@ export default function ProfilePage() {
       toast.error('Não consegui enviar o banner.');
     } finally {
       setUploadingBanner(false);
-    }
-  }
-
-  async function handleSaveBio() {
-    setSavingBio(true);
-    try {
-      await updateDoc(doc(db, 'users', user.uid), { bio: profile.bio, updatedAt: serverTimestamp() });
-      toast.success('Biografia salva.');
-      setEditingBio(false);
-    } catch (err) {
-      toast.error('Não consegui salvar a biografia.');
-    } finally {
-      setSavingBio(false);
     }
   }
 
@@ -304,162 +298,61 @@ export default function ProfilePage() {
     );
   }
 
+  const tabs = [
+    { key: 'Perfil', label: 'Perfil', icon: User },
+    { key: 'Sulco', label: 'Sulco', icon: Disc3 },
+    { key: 'Raio-X', label: 'Raio-X', icon: ScanLine },
+    { key: 'Atividade', label: 'Atividade', icon: Activity },
+    { key: 'Listas', label: 'Listas', icon: ListMusic },
+    { key: 'Listenlist', label: 'Listenlist', icon: Bookmark },
+    { key: 'Descobertas', label: 'Descobertas', icon: Compass },
+  ];
+
   return (
     <div className={`${styles.page} ${isAdminEmail(user.email) ? styles.adminBg : ''}`}>
-      <Link href="/" className={styles.backLink}>
-        <ArrowLeft size={16} /> voltar
-      </Link>
-
-      <div className={styles.bannerSection}>
-        <div
-          className={styles.banner}
-          style={profile.bannerURL ? { backgroundImage: `url(${optimizeCloudinaryUrl(profile.bannerURL)})` } : undefined}
-        >
-          <div
-            className={`${styles.bannerOverlay} ${
-              profile.bannerStyle === 'side' ? styles.bannerOverlaySide : styles.bannerOverlayBottom
-            }`}
+      <div className={shell.shell}>
+        <Link href="/" className={shell.backLink}>
+          <ArrowLeft size={16} /> voltar
+        </Link>
+        <div className={shell.left}>
+          <ProfileCard
+            profile={profile}
+            badge={profileBadge}
+            verified={isVerifiedEmail(user?.email)}
+            isOwner
+            onEdit={() => setEditOpen(true)}
+            onOpenFollowList={setFollowModal}
+            onAvatarFile={handleAvatarFile}
+            onBannerFile={handleBannerFile}
+            uploadingAvatar={uploadingAvatar}
+            uploadingBanner={uploadingBanner}
+            menuItems={[
+              { label: 'Configurações', href: '/configuracoes' },
+              ...(isAdminEmail(user.email) ? [{ label: 'Painel administrativo', href: '/admin' }] : []),
+            ]}
           />
-          <button
-            type="button"
-            className={styles.bannerEditBtn}
-            onClick={() => bannerInputRef.current?.click()}
-            disabled={uploadingBanner}
-          >
-            <Camera size={13} />
-            {uploadingBanner ? 'Enviando…' : 'Trocar banner'}
-          </button>
-          <input
-            ref={bannerInputRef}
-            type="file"
-            accept="image/*"
-            className={styles.hiddenInput}
-            onChange={handleBannerChange}
-          />
+          <ProfileNav tabs={tabs} active={activeTab} onChange={setActiveTab} />
         </div>
 
-        <div className={styles.avatarFloat}>
-          <AvatarFrame frame={profile.avatarFrame}>
-          <div className={styles.avatarWrap}>
-            <div className={styles.avatar}>
-              {profile.photoURL ? (
-                <img src={profile.photoURL} alt={user.displayName || 'Avatar'} />
-              ) : (
-                (user.displayName || user.email || '?').charAt(0).toUpperCase()
-              )}
-            </div>
-            <button
-              type="button"
-              className={styles.avatarEditBtn}
-              onClick={() => avatarInputRef.current?.click()}
-              disabled={uploadingAvatar}
-            >
-              <Camera size={14} />
-            </button>
-            <input
-              ref={avatarInputRef}
-              type="file"
-              accept="image/*"
-              className={styles.hiddenInput}
-              onChange={handleAvatarChange}
-            />
-          </div>
-          </AvatarFrame>
-        </div>
-      </div>
+        <FollowListModal
+          open={!!followModal}
+          mode={followModal}
+          uid={user.uid}
+          onClose={() => setFollowModal(null)}
+        />
+        <EditProfileModal
+          open={editOpen}
+          uid={user.uid}
+          profile={profile}
+          onClose={() => setEditOpen(false)}
+          onSaved={(saved) => setProfile((p) => ({ ...p, ...saved }))}
+        />
 
-      <div className={styles.headerBar}>
-        <div className={styles.nameBlock}>
-          <div className={styles.nameRow}>
-            <div className={styles.displayName}>{user.displayName || 'Sem nome'}</div>
-            {profileBadge && <span className={`${styles.profileBadge} ${profileBadge === 'ADM' ? styles.profileBadgeAdmin : styles.profileBadgeMember}`}>{profileBadge}</span>}
-          </div>
-          <div className={styles.handle}>{user.email}</div>
-          {isAdminEmail(user.email) && (
-            <Link href="/admin" className={styles.toggleLink}>
-              Abrir painel administrativo →
-            </Link>
-          )}
-        </div>
-
-        <div className={styles.statsBar}>
-          <div className={styles.statItem}>
-            <span className={styles.statNum}>{profile.ratingsCount || 0}</span>
-            <span className={styles.statLabel}>Álbuns</span>
-          </div>
-          <button
-            type="button"
-            className={`${styles.statItem} ${styles.clickable}`}
-            onClick={() => setFollowModal('following')}
-          >
-            <span className={styles.statNum}>{profile.followingCount}</span>
-            <span className={styles.statLabel}>Seguindo</span>
-          </button>
-          <button
-            type="button"
-            className={`${styles.statItem} ${styles.clickable}`}
-            onClick={() => setFollowModal('followers')}
-          >
-            <span className={styles.statNum}>{profile.followersCount}</span>
-            <span className={styles.statLabel}>Seguidores</span>
-          </button>
-        </div>
-      </div>
-
-      <FollowListModal
-        open={!!followModal}
-        mode={followModal}
-        uid={user.uid}
-        onClose={() => setFollowModal(null)}
-      />
-
-      <div className={styles.tabsBar}>
-        {TABS.map((tab) => (
-          <button
-            key={tab}
-            className={`${styles.tabItem} ${activeTab === tab ? styles.tabItemActive : ''}`}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab}
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.content}>
+        <main className={shell.main}>
+          <div className={activeTab === 'Perfil' ? '' : shell.panel}>
         {activeTab === 'Perfil' && (
           <>
-            <div className={styles.bioSection}>
-              <span className={styles.bioLabel}>Biografia</span>
-              {editingBio ? (
-                <>
-                  <Input.TextArea
-                    className={styles.bioTextarea}
-                    value={profile.bio}
-                    onChange={(e) => setProfile((p) => ({ ...p, bio: e.target.value.slice(0, BIO_MAX) }))}
-                    placeholder="Conta um pouco sobre seus gostos musicais…"
-                    autoSize={{ minRows: 3, maxRows: 6 }}
-                    maxLength={BIO_MAX}
-                    autoFocus
-                  />
-                  <div className={styles.bioFooter}>
-                    <span className={styles.charCount}>{profile.bio.length}/{BIO_MAX}</span>
-                    <button type="button" className={styles.saveBtn} onClick={handleSaveBio} disabled={savingBio}>
-                      <Save size={14} />
-                      {savingBio ? 'Salvando…' : 'Salvar'}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className={styles.bioText}>{profile.bio || 'Você ainda não escreveu nada sobre você.'}</p>
-                  <button type="button" className={styles.editBioBtn} onClick={() => setEditingBio(true)}>
-                    <Pencil size={12} /> Editar biografia
-                  </button>
-                </>
-              )}
-            </div>
-
-            <div className={styles.bioSection} style={{ marginTop: 28 }}>
+            <div className={shell.panel}>
               <FavoriteAlbumsRow
                 uid={user.uid}
                 albums={profile.favoriteAlbums}
@@ -468,7 +361,7 @@ export default function ProfilePage() {
               />
             </div>
 
-            <div className={styles.bioSection} style={{ marginTop: 28 }}>
+            <div className={shell.panel}>
               <div className={styles.sectionRow}>
                 <span className={styles.bioLabel}>Álbuns avaliados</span>
                 {ratedAlbums.length > 0 && (
@@ -483,8 +376,8 @@ export default function ProfilePage() {
                 </div>
               ) : (
                 <div className={styles.ratedGridPreviewWrap}>
-                  <div className={styles.ratedGrid} style={{ marginTop: 14 }}>
-                    {ratedAlbums.slice(0, 5).map((item) => (
+                  <div className={`${styles.ratedGrid} ${styles.ratedGridFour}`} style={{ marginTop: 14 }}>
+                    {ratedAlbums.slice(0, 4).map((item) => (
                       <div key={item.albumId} className={styles.ratedCardWrap}>
                         <button
                           type="button"
@@ -517,7 +410,7 @@ export default function ProfilePage() {
                 junto com a linha do tempo — sem duplicar aqui. */}
 
             {/* Preview das listas — a gestão completa fica na aba Listas */}
-            <div className={styles.bioSection} style={{ marginTop: 28 }}>
+            <div className={shell.panel}>
               <div className={styles.sectionRow}>
                 <span className={styles.bioLabel}>Listas</span>
                 {lists.length > 0 && (
@@ -822,6 +715,8 @@ export default function ProfilePage() {
             )}
           </>
         )}
+          </div>
+        </main>
       </div>
     </div>
   );

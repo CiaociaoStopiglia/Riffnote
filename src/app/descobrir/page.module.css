@@ -118,7 +118,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  background: rgba(11, 10, 13, 0);
+  background: rgb(var(--void-rgb) / 0);
   border: none;
   color: #fff;
   display: flex;
@@ -129,7 +129,7 @@
 }
 
 .playBtn:hover:not(:disabled) {
-  background: rgba(11, 10, 13, 0.35);
+  background: rgb(var(--void-rgb) / 0.35);
 }
 
 .playBtn:disabled {
@@ -142,7 +142,7 @@
 }
 
 .noPreviewText {
-  background: rgba(11, 10, 13, 0.75);
+  background: rgb(var(--void-rgb) / 0.75);
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 0.74rem;
