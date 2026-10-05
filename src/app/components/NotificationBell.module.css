@@ -147,3 +147,24 @@
   color: var(--ink-faint, #5c564a);
   margin-top: 3px;
 }
+/* Retrospectiva mensal: disco girando no vermelho do selo */
+.avatarRetro {
+  background: radial-gradient(circle at 50% 50%, #ede6d6 0 3px, var(--accent, #c9432b) 4px 100%);
+  color: #0b0a0d;
+}
+
+.avatarRetro svg {
+  animation: retroSpin 3s linear infinite;
+}
+
+@keyframes retroSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatarRetro svg {
+    animation: none;
+  }
+}

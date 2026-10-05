@@ -14,7 +14,9 @@ export async function GET(request) {
 
   const url = new URL('https://api.deezer.com/search/artist');
   url.searchParams.set('q', name);
-  url.searchParams.set('limit', '1');
+  // Padrão 1; a retrospectiva pede alguns pra escolher o homônimo certo.
+  const limit = Math.min(Math.max(Number(searchParams.get('limit')) || 1, 1), 10);
+  url.searchParams.set('limit', String(limit));
 
   try {
     const res = await fetch(url.toString(), { cache: 'no-store' });

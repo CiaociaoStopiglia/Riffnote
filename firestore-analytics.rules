@@ -33,3 +33,10 @@ match /analyticsVisitors/{visitorId} {
 match /{path=**}/ratings/{ratingId} {
   allow read: if isAdmin();
 }
+
+// Retrospectiva mensal: cada usuário grava os dias em que abriu o site
+// (users/{uid}/visits/{YYYY-MM} -> { days: { '05': true } }) e só ele lê.
+// Se as regras de users/{uid} já cobrem subcoleções com {document=**}, não precisa.
+match /users/{uid}/visits/{month} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+}
