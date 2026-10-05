@@ -5,12 +5,15 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Quote } from 'lucide-react';
 import StarRating from '../StarRating';
+import ReviewVoteButtons, { useReviewVotes } from '../ReviewVotes';
+import { reviewIdOf } from '../../lib/reviewVotes';
 import styles from './ProfileReviews.module.css';
 
 const SORTS = [
   { key: 'recent', label: 'Recentes' },
   { key: 'best', label: 'Maior nota' },
   { key: 'worst', label: 'Menor nota' },
+  { key: 'liked', label: 'Mais curtidas' },
 ];
 
 // Reviews acima disso aparecem cortadas, com "ler mais".
@@ -29,7 +32,7 @@ export function onlyReviews(ratings) {
   return (ratings || []).filter((r) => (r.review || '').trim());
 }
 
-function ReviewCard({ item }) {
+function ReviewCard({ item, votes, onVote, readOnly }) {
   const [expanded, setExpanded] = useState(false);
   const text = item.review.trim();
   const isLong = text.length > LONG_REVIEW;
@@ -73,6 +76,10 @@ function ReviewCard({ item }) {
             ))}
           </div>
         )}
+
+        <div className={styles.footer}>
+          <ReviewVoteButtons {...votes} onVote={onVote} readOnly={readOnly} />
+        </div>
       </div>
     </article>
   );
@@ -82,15 +89,25 @@ function ReviewCard({ item }) {
  * Aba "Reviews" do perfil: as avaliações que vieram com texto.
  * ratings: lista de users/{uid}/ratings (já carregada pela página).
  */
-export default function ProfileReviews({ ratings, emptyText }) {
+export default function ProfileReviews({ authorUid, ratings, emptyText }) {
   const [sort, setSort] = useState('recent');
+
+  const voteTargets = useMemo(
+    () => onlyReviews(ratings).map((r) => ({ authorUid, albumId: r.albumId, albumTitle: r.albumTitle })),
+    [authorUid, ratings]
+  );
+  const { votes, getVotes, vote, isMine } = useReviewVotes(voteTargets);
 
   const reviews = useMemo(() => {
     const list = onlyReviews(ratings);
+    if (sort === 'liked') {
+      const score = (r) => votes[reviewIdOf(authorUid, r.albumId)]?.likes || 0;
+      return list.sort((a, b) => score(b) - score(a) || toMillis(b.updatedAt) - toMillis(a.updatedAt));
+    }
     if (sort === 'best') return list.sort((a, b) => b.rating - a.rating || toMillis(b.updatedAt) - toMillis(a.updatedAt));
     if (sort === 'worst') return list.sort((a, b) => a.rating - b.rating || toMillis(b.updatedAt) - toMillis(a.updatedAt));
     return list.sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
-  }, [ratings, sort]);
+  }, [ratings, sort, votes, authorUid]);
 
   if (reviews.length === 0) {
     return <div className={styles.empty}>{emptyText}</div>;
@@ -119,7 +136,13 @@ export default function ProfileReviews({ ratings, emptyText }) {
 
       <div className={styles.list}>
         {reviews.map((item) => (
-          <ReviewCard key={item.albumId} item={item} />
+          <ReviewCard
+            key={item.albumId}
+            item={item}
+            votes={getVotes(authorUid, item.albumId)}
+            onVote={(value) => vote({ authorUid, albumId: item.albumId, albumTitle: item.albumTitle }, value)}
+            readOnly={isMine(authorUid)}
+          />
         ))}
       </div>
     </div>

@@ -504,7 +504,7 @@ export default function ProfilePage() {
         )}
 
         {activeTab === 'Reviews' && (
-          <ProfileReviews ratings={ratedAlbums} emptyText="Você ainda não escreveu nenhuma review. Avalie um álbum e conta o que achou!" />
+          <ProfileReviews authorUid={user.uid} ratings={ratedAlbums} emptyText="Você ainda não escreveu nenhuma review. Avalie um álbum e conta o que achou!" />
         )}
 
         {activeTab === 'Raio-X' && <TasteXray albums={ratedAlbums} />}

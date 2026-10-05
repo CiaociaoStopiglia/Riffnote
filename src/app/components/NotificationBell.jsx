@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, UserPlus, MessageCircleReply, Layers, Disc3 } from 'lucide-react';
+import { Bell, UserPlus, MessageCircleReply, Layers, Disc3, ThumbsUp } from 'lucide-react';
 import { listNotifications, markNotificationRead, markAllRead } from '../lib/notifications';
 import { ensureRetrospectiveNotification, periodLabel } from '../lib/retrospective';
 import styles from './NotificationBell.module.css';
@@ -23,6 +23,7 @@ function notificationText(n) {
   if (n.type === 'follow') return <><strong>{n.fromName}</strong> começou a te seguir</>;
   if (n.type === 'answer') return <><strong>{n.fromName}</strong> respondeu sua pergunta sobre {n.albumTitle}</>;
   if (n.type === 'tierlist_clone') return <><strong>{n.fromName}</strong> fez a versão dela da sua tier list "{n.tierListTitle}"</>;
+  if (n.type === 'review_like') return <><strong>{n.fromName}</strong> curtiu sua review de {n.albumTitle || 'um álbum'}</>;
   if (n.type === 'retrospective') return <>Sua <strong>retrospectiva de {periodLabel(n.period).month}</strong> chegou! Vem ver como foi seu mês</>;
   return 'Nova notificação';
 }
@@ -31,6 +32,7 @@ function notificationHref(n) {
   if (n.type === 'follow') return `/profile/${n.fromUid}`;
   if (n.type === 'answer') return `/comunidade/pergunta/${n.questionId}`;
   if (n.type === 'tierlist_clone') return `/tierlist/${n.tierListId}`;
+  if (n.type === 'review_like') return `/album/${n.albumId}`;
   if (n.type === 'retrospective') return `/retrospectiva/${n.period}`;
   return '/';
 }
@@ -39,6 +41,7 @@ function notificationIcon(type) {
   if (type === 'follow') return <UserPlus size={14} />;
   if (type === 'answer') return <MessageCircleReply size={14} />;
   if (type === 'tierlist_clone') return <Layers size={14} />;
+  if (type === 'review_like') return <ThumbsUp size={14} />;
   if (type === 'retrospective') return <Disc3 size={16} />;
   return <Bell size={14} />;
 }

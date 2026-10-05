@@ -130,3 +130,7 @@
 .moreBtn:hover {
   border-color: var(--accent, #c9432b);
 }
+
+.votes {
+  margin-top: 8px;
+}

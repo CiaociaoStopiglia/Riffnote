@@ -14,7 +14,7 @@ import {
 import { db } from './firebase';
 
 // users/{uid}/notifications/{id} -> {
-//   type: 'follow' | 'answer' | 'tierlist_clone',
+//   type: 'follow' | 'answer' | 'tierlist_clone' | 'review_like',
 //   read: boolean, createdAt,
 //   fromUid, fromName, fromPhoto,
 //   ...campos extras dependendo do tipo (questionId, tierListId, etc.)

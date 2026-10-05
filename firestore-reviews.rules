@@ -1,0 +1,31 @@
+// Regras de segurança do Firestore para curtir/descurtir reviews.
+//
+// COMO USAR: no console do Firebase > Firestore Database > Regras, cole o
+// conteúdo abaixo DENTRO do bloco `match /databases/{database}/documents { ... }`
+// que já existe (junto com as regras atuais do site) e publique.
+//
+// Este arquivo NÃO é lido automaticamente pelo projeto: ele é só a referência.
+// Código: src/app/lib/reviewVotes.js
+
+// Contadores de cada review: qualquer um lê; quem está logado pode mexer,
+// mas só nos contadores, e só de 1 em 1 (o voto de uma pessoa).
+function voteDelta(field) {
+  return request.resource.data[field] - (resource == null ? 0 : resource.data.get(field, 0));
+}
+
+match /reviewVotes/{reviewId} {
+  allow read: if true;
+  allow create, update: if request.auth != null
+    && request.resource.data.keys().hasOnly(['authorUid', 'albumId', 'likes', 'dislikes', 'updatedAt'])
+    && request.resource.data.authorUid != request.auth.uid
+    && reviewId == request.resource.data.authorUid + '_' + request.resource.data.albumId
+    && voteDelta('likes') in [-1, 0, 1]
+    && voteDelta('dislikes') in [-1, 0, 1];
+  allow delete: if false;
+}
+
+// O voto de cada pessoa fica no doc dela; só ela lê e escreve.
+// Se as regras de users/{uid} já cobrem subcoleções com {document=**}, não precisa.
+match /users/{uid}/reviewVotes/{reviewId} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+}

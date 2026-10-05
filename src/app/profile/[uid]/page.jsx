@@ -363,7 +363,7 @@ export default function PublicProfilePage() {
         )}
 
         {activeTab === 'Reviews' && (
-          <ProfileReviews ratings={ratedAlbums} emptyText="Essa pessoa ainda não escreveu nenhuma review." />
+          <ProfileReviews authorUid={uid} ratings={ratedAlbums} emptyText="Essa pessoa ainda não escreveu nenhuma review." />
         )}
 
         {activeTab === 'Atividade' && (

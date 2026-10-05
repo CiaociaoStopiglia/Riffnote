@@ -601,7 +601,7 @@ export default function AlbumPage() {
           style={{ display: 'none' }}
         />
 
-        <AlbumReviews albumId={id} refreshKey={reviewsRefresh} />
+        <AlbumReviews albumId={id} albumTitle={album.title} refreshKey={reviewsRefresh} />
       </div>
     </div>
   );

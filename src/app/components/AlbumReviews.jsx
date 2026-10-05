@@ -1,21 +1,29 @@
 // src/app/components/AlbumReviews.jsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Spin } from 'antd';
 import { listAlbumRatings } from '../lib/ratings';
 import StarRating from './StarRating';
 import AvatarFrame from './AvatarFrame';
+import ReviewVoteButtons, { useReviewVotes } from './ReviewVotes';
 import styles from './AlbumReviews.module.css';
 
 const INITIAL_VISIBLE = 3;
 const LOAD_MORE_STEP = 5;
 
-export default function AlbumReviews({ albumId, refreshKey = 0 }) {
+export default function AlbumReviews({ albumId, albumTitle = '', refreshKey = 0 }) {
   const [ratings, setRatings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [visible, setVisible] = useState(INITIAL_VISIBLE);
+
+  // Só avaliação com texto pode ser curtida/descurtida.
+  const voteTargets = useMemo(
+    () => ratings.filter((r) => r.review).map((r) => ({ authorUid: r.uid, albumId, albumTitle })),
+    [ratings, albumId, albumTitle]
+  );
+  const { getVotes, vote, isMine } = useReviewVotes(voteTargets);
 
   // refreshKey muda quando a pessoa salva/remove a própria nota, pra lista
   // refletir na hora.
@@ -81,7 +89,19 @@ export default function AlbumReviews({ albumId, refreshKey = 0 }) {
                 <StarRating value={r.rating} readOnly size={13} />
                 <span className={styles.score}>{r.rating}/5</span>
               </div>
-              {r.review && <p className={styles.review}>{r.review}</p>}
+              {r.review && (
+                <>
+                  <p className={styles.review}>{r.review}</p>
+                  <div className={styles.votes}>
+                    <ReviewVoteButtons
+                      {...getVotes(r.uid, albumId)}
+                      onVote={(value) => vote({ authorUid: r.uid, albumId, albumTitle }, value)}
+                      readOnly={isMine(r.uid)}
+                      size="sm"
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </div>
         ))}
