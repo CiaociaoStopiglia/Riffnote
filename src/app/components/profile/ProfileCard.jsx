@@ -169,7 +169,6 @@ export default function ProfileCard({
           {verified && (
             <span
               className={styles.verified}
-              title={badge ? `Conta verificada · ${badge === 'ADM' ? 'Administrador' : badge}` : 'Conta verificada'}
               role="img"
               aria-label="Conta verificada"
             >
