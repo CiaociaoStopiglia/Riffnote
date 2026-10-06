@@ -140,17 +140,22 @@
   border-color: var(--accent);
 }
 
+/* O avatar fica posicionado à parte (absoluto), sobrepondo o banner. As
+   ações (⋯ e Editar perfil) ficam no fluxo normal, abaixo do banner — assim
+   elas nunca disputam espaço com a margem negativa que puxa o avatar pra
+   cima, e não encostam no banner em telas estreitas. */
 .cardTop {
+  position: relative;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 18px;
-  margin-top: -46px;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px 0;
 }
 
 .cardAvatar {
-  position: relative;
+  position: absolute;
+  left: 18px;
+  top: -46px;
   width: 92px;
   height: 92px;
   flex-shrink: 0;
@@ -203,8 +208,8 @@
 }
 
 .roundBtn {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: none;
   background: var(--bg-surface-raised);
@@ -213,6 +218,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .roundBtn:hover {
@@ -222,17 +228,18 @@
 .pillBtn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 38px;
-  padding: 0 16px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: 999px;
   border: none;
   background: var(--ink);
   color: var(--bg-void);
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
@@ -721,6 +728,49 @@
 
   .themeGrid {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .cardBanner {
+    height: 104px;
+  }
+
+  .cardAvatar {
+    top: -38px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .avatarCircle {
+    width: 76px;
+    height: 76px;
+    font-size: 1.6rem;
+  }
+
+  .avatarBtn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cardTop {
+    padding-top: 10px;
+  }
+
+  .cardActions {
+    gap: 6px;
+  }
+
+  .roundBtn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pillBtn {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 0.76rem;
+    gap: 5px;
   }
 }
 
