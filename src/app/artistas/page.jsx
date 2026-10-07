@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Input, Spin } from 'antd';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Search, History, X } from 'lucide-react';
+import { ArrowLeft, Search, History, X, Sparkles, Mic2 } from 'lucide-react';
 import {
   fetchTopAlbums,
   fetchNewReleases,
@@ -23,15 +23,23 @@ function ArtistCard({ artist, onVisit }) {
       className={styles.artistCard}
       onClick={() => onVisit?.(artist)}
     >
-      <div className={styles.artistAvatar}>
-        {artist.artwork ? (
-          <img src={artist.artwork} alt={artist.name} />
-        ) : (
-          artist.name.charAt(0)
-        )}
+      <div className={styles.artistAvatarRing}>
+        <div className={styles.artistAvatar}>
+          {artist.artwork ? (
+            <img src={artist.artwork} alt={artist.name} />
+          ) : (
+            artist.name.charAt(0)
+          )}
+        </div>
       </div>
       <div className={styles.artistName}>{artist.name}</div>
-      {artist.genre && <div className={styles.artistGenre}>{artist.genre}</div>}
+      {artist.genre ? (
+        <div className={styles.artistGenre}>{artist.genre}</div>
+      ) : (
+        <div className={styles.artistGenreEmpty}>
+          <Mic2 size={10} /> artista
+        </div>
+      )}
     </Link>
   );
 }
@@ -105,76 +113,88 @@ export default function ArtistasPage() {
 
   return (
     <div className={styles.page}>
-      <Link href="/" className={styles.backLink}>
-        <ArrowLeft size={16} /> voltar
-      </Link>
+      <div className={styles.container}>
+        <Link href="/" className={styles.backLink}>
+          <ArrowLeft size={16} /> voltar
+        </Link>
 
-      <div className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>Artistas</h1>
-        <p className={styles.pageSub}>
-          Explore artistas em destaque ou busque por qualquer nome pra ver a discografia completa.
-        </p>
-      </div>
-
-      <div className={styles.searchWrap}>
-        <Input
-          size="large"
-          placeholder="Buscar um artista…"
-          prefix={<Search size={16} color="#6f6860" />}
-          suffix={searching ? <Spin size="small" /> : null}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onPressEnter={handleSearch}
-        />
-      </div>
-
-      {/* Histórico — só aparece se já tiver algo, e some quando uma busca está ativa */}
-      {!showingSearch && history.length > 0 && (
-        <section className={styles.section}>
-          <div className={styles.sectionTitleRow}>
-            <div className={styles.sectionTitle}>
-              <History size={15} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
-              Seu histórico
-            </div>
-            <button type="button" className={styles.clearHistoryBtn} onClick={handleClearHistory}>
-              <X size={12} /> limpar
-            </button>
+        <header className={styles.hero}>
+          <div className={styles.heroBadge}>
+            <Sparkles size={13} /> descubra
           </div>
-          <div className={styles.artistGrid}>
-            {history.map((artist) => (
-              <ArtistCard key={artist.artistId} artist={artist} onVisit={handleVisitArtist} />
-            ))}
-          </div>
-        </section>
-      )}
+          <h1 className={styles.pageTitle}>Artistas</h1>
+          <p className={styles.pageSub}>
+            Explore artistas em destaque ou busque por qualquer nome pra ver a discografia completa.
+          </p>
+        </header>
 
-      <section className={styles.section}>
-        <div className={styles.sectionTitle}>
-          {showingSearch ? `Resultados para "${query}"` : 'Em destaque'}
+        <div className={styles.searchWrap}>
+          <Input
+            size="large"
+            placeholder="Buscar um artista…"
+            prefix={<Search size={16} color="#6f6860" />}
+            suffix={searching ? <Spin size="small" /> : null}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onPressEnter={handleSearch}
+          />
         </div>
 
-        {showingSearch ? (
-          searchResults.length === 0 ? (
-            <div className={styles.emptyState}>Nenhum artista encontrado.</div>
-          ) : (
+        {/* Histórico — só aparece se já tiver algo, e some quando uma busca está ativa */}
+        {!showingSearch && history.length > 0 && (
+          <section className={styles.section}>
+            <div className={styles.sectionTitleRow}>
+              <div className={styles.sectionTitle}>
+                <History size={15} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
+                Seu histórico
+              </div>
+              <button type="button" className={styles.clearHistoryBtn} onClick={handleClearHistory}>
+                <X size={12} /> limpar
+              </button>
+            </div>
             <div className={styles.artistGrid}>
-              {searchResults.map((artist) => (
+              {history.map((artist) => (
                 <ArtistCard key={artist.artistId} artist={artist} onVisit={handleVisitArtist} />
               ))}
             </div>
-          )
-        ) : loadingFeatured ? (
-          <div className={styles.loadingRow}>
-            <Spin /> <span>carregando artistas…</span>
-          </div>
-        ) : (
-          <div className={styles.artistGrid}>
-            {featured.map((artist) => (
-              <ArtistCard key={artist.artistId} artist={artist} onVisit={handleVisitArtist} />
-            ))}
-          </div>
+          </section>
         )}
-      </section>
+
+        <section className={styles.section}>
+          <div className={styles.sectionTitleRow}>
+            <div className={styles.sectionTitle}>
+              {showingSearch ? `Resultados para "${query}"` : 'Em destaque'}
+            </div>
+            {!loadingFeatured && (
+              <span className={styles.count}>
+                {showingSearch ? searchResults.length : featured.length}
+              </span>
+            )}
+          </div>
+
+          {showingSearch ? (
+            searchResults.length === 0 ? (
+              <div className={styles.emptyState}>Nenhum artista encontrado.</div>
+            ) : (
+              <div className={styles.artistGrid}>
+                {searchResults.map((artist) => (
+                  <ArtistCard key={artist.artistId} artist={artist} onVisit={handleVisitArtist} />
+                ))}
+              </div>
+            )
+          ) : loadingFeatured ? (
+            <div className={styles.loadingRow}>
+              <Spin /> <span>carregando artistas…</span>
+            </div>
+          ) : (
+            <div className={styles.artistGrid}>
+              {featured.map((artist) => (
+                <ArtistCard key={artist.artistId} artist={artist} onVisit={handleVisitArtist} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

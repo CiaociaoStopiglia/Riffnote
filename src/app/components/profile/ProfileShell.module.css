@@ -108,6 +108,42 @@
   color-scheme: dark;
 }
 
+/* No modo claro o tema vira um tom claro da mesma cor. */
+html[data-theme='light'] .card.cardThemed,
+html[data-theme='light'] .card.cardThemed * {
+  --bg-surface: color-mix(in srgb, var(--ct-accent) 30%, #fff);
+  --bg-surface-raised: color-mix(in srgb, var(--ct-accent) 18%, #fff);
+  --bg-void: color-mix(in srgb, var(--ct-accent) 22%, #fff);
+  --line: color-mix(in srgb, var(--ct-ring) 40%, transparent);
+  --ink: #24201b;
+  --ink-muted: #6a6155;
+  --ink-faint: #958b7c;
+  --ink-rgb: 36 32 27;
+  --void-rgb: 236 230 218;
+  color-scheme: light;
+}
+
+html[data-theme='light'] .card.cardThemed {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ct-accent) 30%, #fff) 0%,
+    color-mix(in srgb, var(--ct-accent) 16%, #fff) 100%
+  );
+  box-shadow: 0 14px 40px -22px color-mix(in srgb, var(--ct-ring) 55%, transparent);
+}
+
+html[data-theme='light'] .themeSwatchColored {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ct-accent) 30%, #fff),
+    color-mix(in srgb, var(--ct-accent) 16%, #fff)
+  );
+}
+
+html[data-theme='light'] .themeSwatchLine {
+  background: rgb(36 32 27 / 0.55);
+}
+
 .cardBanner {
   position: relative;
   height: 128px;

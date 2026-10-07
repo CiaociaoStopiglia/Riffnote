@@ -5,29 +5,36 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Input, Spin } from 'antd';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Search, UserPlus, UserCheck } from 'lucide-react';
+import { ArrowLeft, Search, UserPlus, UserCheck, Sparkles, Headphones } from 'lucide-react';
 import { searchUsers, listRecentUsers } from '../lib/users';
 import { followUser, unfollowUser, isFollowing } from '../lib/social';
 import { useAuth } from '../context/AuthContext';
 import styles from './page.module.css';
 
-function UserRow({ person, currentUser, following, onToggleFollow }) {
+function UserCard({ person, currentUser, following, onToggleFollow }) {
   const isSelf = currentUser && currentUser.uid === person.uid;
+  const initial = (person.displayName || person.email || '?').charAt(0).toUpperCase();
 
   return (
-    <div className={styles.userRow}>
-      <Link href={`/profile/${person.uid}`} style={{ display: 'flex', gap: 14, flex: 1, minWidth: 0, alignItems: 'center' }}>
-        <div className={styles.avatar}>
-          {person.photoURL ? (
-            <img src={person.photoURL} alt={person.displayName} />
-          ) : (
-            (person.displayName || person.email || '?').charAt(0).toUpperCase()
-          )}
+    <article className={styles.card}>
+      <Link href={`/profile/${person.uid}`} className={styles.cardMain}>
+        <div className={styles.avatarRing}>
+          <div className={styles.avatar}>
+            {person.photoURL ? (
+              <img src={person.photoURL} alt={person.displayName || ''} />
+            ) : (
+              initial
+            )}
+          </div>
         </div>
-        <div className={styles.userInfo}>
-          <div className={styles.userName}>{person.displayName || 'Sem nome'}</div>
-          {person.bio && <div className={styles.userBio}>{person.bio}</div>}
-        </div>
+        <div className={styles.userName}>{person.displayName || 'Sem nome'}</div>
+        {person.bio ? (
+          <p className={styles.userBio}>{person.bio}</p>
+        ) : (
+          <p className={styles.userBioEmpty}>
+            <Headphones size={12} /> ainda sem bio
+          </p>
+        )}
       </Link>
 
       {!isSelf && currentUser && (
@@ -36,11 +43,11 @@ function UserRow({ person, currentUser, following, onToggleFollow }) {
           className={`${styles.followBtn} ${following ? styles.followBtnFollowing : styles.followBtnFollow}`}
           onClick={() => onToggleFollow(person)}
         >
-          {following ? <UserCheck size={13} /> : <UserPlus size={13} />}
+          {following ? <UserCheck size={14} /> : <UserPlus size={14} />}
           {following ? 'Seguindo' : 'Seguir'}
         </button>
       )}
-    </div>
+    </article>
   );
 }
 
@@ -120,57 +127,67 @@ export default function UsuariosPage() {
 
   return (
     <div className={styles.page}>
-      <Link href="/" className={styles.backLink}>
-        <ArrowLeft size={16} /> voltar
-      </Link>
+      <div className={styles.container}>
+        <Link href="/" className={styles.backLink}>
+          <ArrowLeft size={16} /> voltar
+        </Link>
 
-      <div className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>Pessoas</h1>
-        <p className={styles.pageSub}>Encontre quem também vive de fone no ouvido.</p>
-        {currentUser && (
-          <Link href="/afinidade" style={{ color: '#e06a4d', fontSize: '0.85rem', fontWeight: 600 }}>
-            Ver quem tem gosto parecido com o seu →
-          </Link>
-        )}
-      </div>
+        <header className={styles.hero}>
+          <div className={styles.heroBadge}>
+            <Sparkles size={13} /> comunidade
+          </div>
+          <h1 className={styles.pageTitle}>Pessoas</h1>
+          <p className={styles.pageSub}>Encontre quem também vive de fone no ouvido.</p>
+          {currentUser && (
+            <Link href="/afinidade" className={styles.affinityLink}>
+              Ver quem tem gosto parecido com o seu →
+            </Link>
+          )}
+        </header>
 
-      <div className={styles.searchWrap}>
-        <Input
-          size="large"
-          placeholder="Buscar pelo nome…"
-          prefix={<Search size={16} color="#6f6860" />}
-          suffix={searching ? <Spin size="small" /> : null}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onPressEnter={handleSearch}
-        />
-      </div>
-
-      <section className={styles.section}>
-        <div className={styles.sectionTitle}>
-          {showingSearch ? `Resultados para "${query}"` : 'Gente nova por aqui'}
+        <div className={styles.searchWrap}>
+          <Input
+            size="large"
+            placeholder="Buscar pelo nome…"
+            prefix={<Search size={16} color="#6f6860" />}
+            suffix={searching ? <Spin size="small" /> : null}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onPressEnter={handleSearch}
+          />
         </div>
 
-        {!showingSearch && loadingRecent ? (
-          <div className={styles.loadingRow}>
-            <Spin /> <span>carregando…</span>
+        <section className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <div className={styles.sectionTitle}>
+              {showingSearch ? `Resultados para "${query}"` : 'Gente nova por aqui'}
+            </div>
+            {!loadingRecent && list.length > 0 && (
+              <span className={styles.count}>{list.length}</span>
+            )}
           </div>
-        ) : list.length === 0 ? (
-          <div className={styles.emptyState}>Ninguém encontrado.</div>
-        ) : (
-          <div className={styles.userList}>
-            {list.map((person) => (
-              <UserRow
-                key={person.uid}
-                person={person}
-                currentUser={currentUser}
-                following={followingMap[person.uid]}
-                onToggleFollow={handleToggleFollow}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+
+          {!showingSearch && loadingRecent ? (
+            <div className={styles.loadingRow}>
+              <Spin /> <span>carregando…</span>
+            </div>
+          ) : list.length === 0 ? (
+            <div className={styles.emptyState}>Ninguém encontrado.</div>
+          ) : (
+            <div className={styles.grid}>
+              {list.map((person) => (
+                <UserCard
+                  key={person.uid}
+                  person={person}
+                  currentUser={currentUser}
+                  following={followingMap[person.uid]}
+                  onToggleFollow={handleToggleFollow}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
