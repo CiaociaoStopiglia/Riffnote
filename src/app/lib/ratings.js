@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { logActivity } from './activity';
+import { isProUser } from './pro';
 
 /**
  * Modelo de dados:
@@ -169,8 +170,7 @@ export async function listAlbumRatings(albumId) {
 
   const ratings = snap.docs
     .map((d) => ({ uid: d.ref.parent.parent?.id, ...d.data() }))
-    .filter((r) => r.uid && r.rating > 0)
-    .sort((a, b) => (b.updatedAt?.toMillis?.() ?? 0) - (a.updatedAt?.toMillis?.() ?? 0));
+    .filter((r) => r.uid && r.rating > 0);
 
   const uniqueUids = [...new Set(ratings.map((r) => r.uid))];
   const profiles = {};
@@ -185,7 +185,7 @@ export async function listAlbumRatings(albumId) {
     })
   );
 
-  return ratings.map((r) => ({
+  const mapped = ratings.map((r) => ({
     uid: r.uid,
     rating: r.rating,
     review: (r.review || '').trim(),
@@ -193,5 +193,13 @@ export async function listAlbumRatings(albumId) {
     displayName: profiles[r.uid]?.displayName || 'Usuário',
     photoURL: profiles[r.uid]?.photoURL || null,
     avatarFrame: profiles[r.uid]?.avatarFrame || 'none',
+    isPro: isProUser(profiles[r.uid]),
   }));
+
+  // Resenha de assinante PRO fica em destaque no topo da lista.
+  return mapped.sort((a, b) => {
+    const diff = Number(b.review && b.isPro) - Number(a.review && a.isPro);
+    if (diff !== 0) return diff;
+    return (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
+  });
 }

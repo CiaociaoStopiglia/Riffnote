@@ -16,6 +16,7 @@ import { listUserLists } from '../../lib/lists';
 import { listListenlist } from '../../lib/listenlist';
 import { useAuth } from '../../context/AuthContext';
 import { getProfileBadge, isAdminEmail, isVerifiedEmail } from '../../lib/admin';
+import { isProUser } from '../../lib/pro';
 import StarRating from '../../components/StarRating';
 import FavoriteAlbumsRow from '../../components/FavoriteAlbumsRow';
 import FollowListModal from '../../components/FollowListModal';
@@ -107,7 +108,7 @@ export default function PublicProfilePage() {
 
         setLoadingLists(true);
         listUserLists(uid)
-          .then(setLists)
+          .then((all) => setLists(currentUser?.uid === uid ? all : all.filter((l) => !l.private)))
           .catch(() => {})
           .finally(() => setLoadingLists(false));
 
@@ -191,7 +192,12 @@ export default function PublicProfilePage() {
   const tabs = [
     { key: 'Perfil', label: 'Perfil', icon: User },
     { key: 'Sulco', label: 'Sulco', icon: Disc3 },
-    { key: 'Reviews', label: 'Reviews', icon: MessageSquareQuote, count: onlyReviews(ratedAlbums).length },
+    {
+      key: 'Reviews',
+      label: isProUser(profile) ? 'Crítico' : 'Reviews',
+      icon: MessageSquareQuote,
+      count: onlyReviews(ratedAlbums).length,
+    },
     { key: 'Atividade', label: 'Atividade', icon: Activity },
     { key: 'Listas', label: 'Listas', icon: ListMusic },
     { key: 'Listenlist', label: 'Listenlist', icon: Bookmark },

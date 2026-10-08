@@ -68,7 +68,7 @@ export default function AlbumReviews({ albumId, albumTitle = '', refreshKey = 0 
 
       <div className={`${styles.list} ${hasMore ? styles.listFaded : ''}`}>
         {shown.map((r) => (
-          <div key={r.uid} className={styles.item}>
+          <div key={r.uid} className={`${styles.item} ${r.review && r.isPro ? styles.itemPro : ''}`}>
             <Link href={`/profile/${r.uid}`} className={styles.avatarLink}>
               <AvatarFrame frame={r.avatarFrame}>
                 {r.photoURL ? (
@@ -86,6 +86,7 @@ export default function AlbumReviews({ albumId, albumTitle = '', refreshKey = 0 
                 <Link href={`/profile/${r.uid}`} className={styles.name}>
                   {r.displayName}
                 </Link>
+                {r.review && r.isPro && <span className={styles.proTag}>crítico PRO</span>}
                 <StarRating value={r.rating} readOnly size={13} />
                 <span className={styles.score}>{r.rating}/5</span>
               </div>

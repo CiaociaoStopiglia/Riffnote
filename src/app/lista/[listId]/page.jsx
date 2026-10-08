@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Spin } from 'antd';
 import toast from 'react-hot-toast';
-import { ArrowLeft, GripVertical, X, Trash2 } from 'lucide-react';
+import { ArrowLeft, GripVertical, X, Trash2, Lock } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { getList, reorderListItems, removeAlbumFromList, deleteList } from '../../lib/lists';
@@ -137,6 +137,19 @@ export default function ListPage() {
     );
   }
 
+  if (list.private && !isOwner) {
+    return (
+      <div className={styles.page}>
+        <Link href="/" className={styles.backLink}>
+          <ArrowLeft size={16} /> voltar
+        </Link>
+        <div className={styles.section}>
+          <div className={styles.emptyState}>Essa lista é privada.</div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.page}>
       <Link href={owner ? `/profile/${owner.uid}` : '/'} className={styles.backLink}>
@@ -146,7 +159,14 @@ export default function ListPage() {
       <div className={styles.header}>
         <div className={styles.titleRow}>
           <div>
-            <h1 className={styles.title}>{list.title}</h1>
+            <h1 className={styles.title}>
+              {list.title}
+              {list.private && (
+                <span className={styles.privateTag}>
+                  <Lock size={11} /> privada
+                </span>
+              )}
+            </h1>
             {owner && (
               <Link href={`/profile/${owner.uid}`} className={styles.owner}>
                 por {owner.displayName || owner.email}

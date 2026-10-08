@@ -28,11 +28,12 @@ import { logActivity } from './activity';
  * array inteiro na nova ordem.
  */
 
-export async function createList(uid, title, description = '') {
+export async function createList(uid, title, description = '', { private: isPrivate = false } = {}) {
   const ref = await addDoc(collection(db, 'lists'), {
     ownerId: uid,
     title,
     description,
+    private: isPrivate,
     items: [],
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),

@@ -39,6 +39,7 @@ import { useRouter } from 'next/navigation';
 import { getLastfmUsername, fetchRecentTracks } from './lib/lastfm';
 import { listFollowing } from './lib/social';
 import { listActivity } from './lib/activity';
+import { isProUser } from './lib/pro';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -439,11 +440,19 @@ export default function Home() {
           )
         );
 
+        // Resenha (com texto) de assinante PRO fica em destaque: sobe pro
+        // topo do feed, antes de ordenar o resto por recência.
+        const featured = (a) => a.review && isProUser(profileMap[a.authorUid]);
+
         const merged = perUser
           .flat()
           .filter((a) => a.type === 'rated')
           .map((a) => ({ ...a, author: profileMap[a.authorUid] }))
-          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+          .sort((a, b) => {
+            const diff = Number(featured(b)) - Number(featured(a));
+            if (diff !== 0) return diff;
+            return (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0);
+          })
           .slice(0, 15);
 
         setFriendsActivity(merged);
@@ -881,7 +890,10 @@ export default function Home() {
         ) : (
           <div className={styles.activityTicker}>
             {visibleActivity.map((item, i) => (
-              <div key={`${item.authorUid}-${item.id}`} className={styles.tickerRowFeatured}>
+              <div
+                key={`${item.authorUid}-${item.id}`}
+                className={`${styles.tickerRowFeatured} ${item.review && isProUser(item.author) ? styles.tickerRowPro : ''}`}
+              >
                 <Link href={`/profile/${item.authorUid}`} className={styles.tickerAvatarLink}>
                   {item.author?.photoURL ? (
                     <img src={item.author.photoURL} alt="" className={styles.tickerAvatarBig} />
@@ -898,6 +910,9 @@ export default function Home() {
                       {item.author?.displayName || item.author?.email || 'alguém'}
                     </Link>
                     <span className={styles.tickerAction}>{item.review ? 'resenhou' : 'avaliou'}</span>
+                    {item.review && isProUser(item.author) && (
+                      <span className={styles.tickerProTag}>destaque PRO</span>
+                    )}
                     <span className={styles.tickerTime}>{timeAgo(item.createdAt)}</span>
                   </div>
                   <Link href={`/album/${item.albumId}`} className={styles.tickerAlbumBig}>

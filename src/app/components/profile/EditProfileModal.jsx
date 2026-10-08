@@ -4,9 +4,11 @@
 import { useEffect, useState } from 'react';
 import { Input, Modal } from 'antd';
 import toast from 'react-hot-toast';
-import { Check, Globe } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Globe, Lock, Sparkles } from 'lucide-react';
 import { CARD_THEMES, DEFAULT_CARD_THEME, cardThemeStyle } from '../../lib/cardThemes';
 import { FIELD_MAX, LINK_KINDS, saveProfileFields } from '../../lib/profileFields';
+import { isProUser } from '../../lib/pro';
+import { useAuth } from '../../context/AuthContext';
 import { BRAND_ICONS } from './BrandIcons';
 import styles from './ProfileShell.module.css';
 
@@ -32,13 +34,21 @@ function Field({ id, label, children }) {
   );
 }
 
+const THEMES_INITIAL_COUNT = 6;
+
 export default function EditProfileModal({ open, uid, profile, onClose, onSaved }) {
+  const { user } = useAuth();
+  const isPro = isProUser(user);
   const [values, setValues] = useState(() => initialValues(profile));
   const [saving, setSaving] = useState(false);
+  const [showAllThemes, setShowAllThemes] = useState(false);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: só reinicia o formulário ao abrir
   useEffect(() => {
-    if (open) setValues(initialValues(profile));
+    if (open) {
+      setValues(initialValues(profile));
+      setShowAllThemes(false);
+    }
   }, [open]);
 
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
@@ -136,17 +146,27 @@ export default function EditProfileModal({ open, uid, profile, onClose, onSaved 
           />
         </Field>
 
-        <div className={styles.formSection}>Tema do card</div>
+        <div className={styles.formSection}>
+          Tema do card
+          {!isPro && <span className={styles.proHint}><Sparkles size={11} /> alguns são PRO</span>}
+        </div>
         <div className={styles.themeGrid}>
-          {CARD_THEMES.map((t) => {
+          {(showAllThemes ? CARD_THEMES : CARD_THEMES.slice(0, THEMES_INITIAL_COUNT)).map((t) => {
             const selected = values.cardTheme === t.id;
+            const locked = t.pro && !isPro;
             return (
               <button
                 key={t.id}
                 type="button"
                 aria-pressed={selected}
-                className={`${styles.themeOption} ${selected ? styles.themeOptionActive : ''}`}
-                onClick={() => setValues((v) => ({ ...v, cardTheme: t.id }))}
+                className={`${styles.themeOption} ${selected ? styles.themeOptionActive : ''} ${locked ? styles.themeOptionLocked : ''}`}
+                onClick={() => {
+                  if (locked) {
+                    toast('Esse tema é exclusivo para assinantes PRO.');
+                    return;
+                  }
+                  setValues((v) => ({ ...v, cardTheme: t.id }));
+                }}
               >
                 <span
                   className={`${styles.themeSwatch} ${t.from ? styles.themeSwatchColored : ''}`}
@@ -161,12 +181,38 @@ export default function EditProfileModal({ open, uid, profile, onClose, onSaved 
                       <Check size={11} strokeWidth={3} />
                     </span>
                   )}
+                  {locked && (
+                    <span className={styles.themeSwatchLock}>
+                      <Lock size={18} />
+                    </span>
+                  )}
+                  {t.pro && (
+                    <span className={styles.themeProBadge}>PRO</span>
+                  )}
                 </span>
                 <span className={styles.themeName}>{t.name}</span>
               </button>
             );
           })}
         </div>
+
+        {CARD_THEMES.length > THEMES_INITIAL_COUNT && (
+          <button
+            type="button"
+            className={styles.themesToggleBtn}
+            onClick={() => setShowAllThemes((v) => !v)}
+          >
+            {showAllThemes ? (
+              <>
+                <ChevronUp size={13} /> ver menos temas
+              </>
+            ) : (
+              <>
+                <ChevronDown size={13} /> ver mais temas ({CARD_THEMES.length - THEMES_INITIAL_COUNT})
+              </>
+            )}
+          </button>
+        )}
 
         <div className={styles.formSection}>Conexões</div>
         <Field id="ep-website" label="Site">

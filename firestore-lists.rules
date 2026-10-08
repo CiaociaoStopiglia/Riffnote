@@ -1,0 +1,20 @@
+// Regras de segurança do Firestore para listas privadas (recurso PRO).
+//
+// COMO USAR: no console do Firebase > Firestore Database > Regras, cole o
+// conteúdo abaixo DENTRO do bloco `match /databases/{database}/documents { ... }`
+// que já existe (junto com as regras atuais do site) e publique.
+//
+// Este arquivo NÃO é lido automaticamente pelo projeto: ele é só a referência.
+// Código: src/app/lib/lists.js
+//
+// Sem essa regra, o bloqueio de "lista privada" é só da tela (/lista/{id}
+// confere list.private no cliente) — qualquer um com o SDK conseguiria ler
+// o documento direto. Com a regra, só o dono lê quando private=true.
+match /lists/{listId} {
+  // "read" cobre get (abrir /lista/{id}) e list (listUserLists, que já
+  // filtra por where ownerId==uid — o Firestore testa essa condição
+  // documento a documento, então o dono sempre vê as próprias listas).
+  allow read: if resource.data.private != true || request.auth.uid == resource.data.ownerId;
+  allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
+  allow update, delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
+}

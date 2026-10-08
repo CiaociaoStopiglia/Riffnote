@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { motion, AnimatePresence, animate, useReducedMotion } from 'motion/react';
 import { X, Pause, Play, RotateCcw, Star, Disc3 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { isProUser } from '../../lib/pro';
+import ProGate from '../../components/ProGate';
 import { computeRetrospective, isValidPeriod, periodLabel, daysInPeriod } from '../../lib/retrospective';
 import styles from './page.module.css';
 
@@ -611,6 +613,16 @@ export default function RetrospectivaPage() {
           Voltar ao Riffnote
         </Link>
       </div>
+    );
+  }
+
+  if (!isProUser(user)) {
+    return (
+      <ProGate
+        pageClassName={styles.loading}
+        title="Retrospectiva é PRO"
+        description="Ver sua retrospectiva a qualquer momento do ano é um recurso exclusivo de assinantes."
+      />
     );
   }
 

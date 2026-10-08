@@ -267,6 +267,75 @@
   border-color: #c9432b;
 }
 
+.artistRanking {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.artistRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.artistRank {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg-surface-raised);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.artistRowName {
+  font-weight: 600;
+  font-size: 0.88rem;
+  flex: 1;
+}
+
+/* ---------- card trancado (exclusivo PRO) ---------- */
+
+.lockedCard {
+  position: relative;
+}
+
+.lockedBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 18px 10px;
+}
+
+.lockedIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e0ab3c, #b8842a);
+  color: #241a06;
+}
+
+.lockedTag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: linear-gradient(135deg, #e0ab3c, #f0c75e);
+  color: #241a06;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;

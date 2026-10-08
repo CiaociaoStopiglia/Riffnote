@@ -1,0 +1,58 @@
+/* src/app/components/ProGate.module.css */
+.wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 32px;
+}
+
+.icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e0ab3c, #b8842a);
+  color: #241a06;
+}
+
+.title {
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-top: 4px;
+}
+
+.description {
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+  max-width: 44ch;
+}
+
+.proTag {
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: linear-gradient(135deg, #e0ab3c, #f0c75e);
+  color: #241a06;
+}
+
+.backLink {
+  margin-top: 10px;
+  color: var(--accent-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}

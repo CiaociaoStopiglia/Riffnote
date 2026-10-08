@@ -495,6 +495,27 @@ a.collageCover:focus-visible {
   border-bottom: none;
 }
 
+.tickerRowPro {
+  padding-left: 12px;
+  margin-left: -12px;
+  border-left: 2px solid #e0ab3c;
+  background: linear-gradient(90deg, rgba(224, 171, 60, 0.08), transparent 60%);
+  border-radius: 0 10px 10px 0;
+}
+
+.tickerProTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #e0ab3c, #f0c75e);
+  color: #241a06;
+}
+
 .tickerAvatarBig {
   width: 42px;
   height: 42px;

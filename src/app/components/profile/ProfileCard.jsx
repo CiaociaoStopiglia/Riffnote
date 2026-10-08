@@ -19,7 +19,9 @@ import AvatarFrame from '../AvatarFrame';
 import { optimizeCloudinaryUrl } from '../../lib/cloudinary';
 import { cardThemeStyle } from '../../lib/cardThemes';
 import { LINK_KINDS, buildLinkUrl, websiteLabel } from '../../lib/profileFields';
+import { isProUser } from '../../lib/pro';
 import { BRAND_ICONS } from './BrandIcons';
+import ProBadge from './ProBadge';
 import VerifiedDisc from './VerifiedDisc';
 import styles from './ProfileShell.module.css';
 
@@ -177,6 +179,7 @@ export default function ProfileCard({
               <VerifiedDisc />
             </span>
           )}
+          {isProUser({ email: profile.email }) && <ProBadge email={profile.email} />}
         </h1>
 
         <div className={styles.cardHandle}>

@@ -631,6 +631,38 @@
   cursor: not-allowed;
 }
 
+.newListPrivateToggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-void);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.newListPrivateToggle[aria-pressed='true'] {
+  background: color-mix(in srgb, #e0ab3c 18%, var(--bg-void));
+  border-color: #e0ab3c;
+  color: #e0ab3c;
+}
+
+.listCardPrivate {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
 .listsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));

@@ -20,6 +20,7 @@ import {
   Activity,
   Compass,
   MessageSquareQuote,
+  Lock,
 } from 'lucide-react';
 import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { updateProfile as updateAuthProfile } from 'firebase/auth';
@@ -31,6 +32,7 @@ import { listListenlist, removeFromListenlist } from '../lib/listenlist';
 import { listUserLists, createList } from '../lib/lists';
 import { useAuth } from '../context/AuthContext';
 import { getProfileBadge, isAdminEmail, isVerifiedEmail } from '../lib/admin';
+import { isProUser } from '../lib/pro';
 import StarRating from '../components/StarRating';
 import FavoriteAlbumsRow from '../components/FavoriteAlbumsRow';
 import { listDiscoverDecisions } from '../lib/discover';
@@ -125,6 +127,7 @@ export default function ProfilePage() {
   const [lists, setLists] = useState([]);
   const [loadingLists, setLoadingLists] = useState(false);
   const [newListTitle, setNewListTitle] = useState('');
+  const [newListPrivate, setNewListPrivate] = useState(false);
   const [creatingList, setCreatingList] = useState(false);
   const [listenlist, setListenlist] = useState([]);
   const [loadingListenlist, setLoadingListenlist] = useState(false);
@@ -279,11 +282,13 @@ export default function ProfilePage() {
   async function handleCreateList() {
     const title = newListTitle.trim();
     if (!title) return;
+    const isPrivate = newListPrivate && isProUser(user);
     setCreatingList(true);
     try {
-      const listId = await createList(user.uid, title);
-      setLists((prev) => [{ id: listId, title, items: [], ownerId: user.uid }, ...prev]);
+      const listId = await createList(user.uid, title, '', { private: isPrivate });
+      setLists((prev) => [{ id: listId, title, items: [], ownerId: user.uid, private: isPrivate }, ...prev]);
       setNewListTitle('');
+      setNewListPrivate(false);
       toast.success(`Lista "${title}" criada.`);
     } catch (err) {
       toast.error('Não consegui criar a lista.');
@@ -303,7 +308,12 @@ export default function ProfilePage() {
   const tabs = [
     { key: 'Perfil', label: 'Perfil', icon: User },
     { key: 'Sulco', label: 'Sulco', icon: Disc3 },
-    { key: 'Reviews', label: 'Reviews', icon: MessageSquareQuote, count: onlyReviews(ratedAlbums).length },
+    {
+      key: 'Reviews',
+      label: isProUser(user) ? 'Crítico' : 'Reviews',
+      icon: MessageSquareQuote,
+      count: onlyReviews(ratedAlbums).length,
+    },
     { key: 'Raio-X', label: 'Raio-X', icon: ScanLine },
     { key: 'Atividade', label: 'Atividade', icon: Activity },
     { key: 'Listas', label: 'Listas', icon: ListMusic },
@@ -449,6 +459,11 @@ export default function ProfilePage() {
                       </div>
                       <div className={styles.listCardTitle}>{list.title}</div>
                       <div className={styles.listCardCount}>{list.items.length} álbuns</div>
+                      {list.private && (
+                        <div className={styles.listCardPrivate}>
+                          <Lock size={10} /> privada
+                        </div>
+                      )}
                     </Link>
                   ))}
                 </div>
@@ -507,7 +522,7 @@ export default function ProfilePage() {
           <ProfileReviews authorUid={user.uid} ratings={ratedAlbums} emptyText="Você ainda não escreveu nenhuma review. Avalie um álbum e conta o que achou!" />
         )}
 
-        {activeTab === 'Raio-X' && <TasteXray albums={ratedAlbums} />}
+        {activeTab === 'Raio-X' && <TasteXray albums={ratedAlbums} isPro={isProUser(user)} />}
 
         {activeTab === 'Atividade' && (
           <>
@@ -576,6 +591,22 @@ export default function ProfilePage() {
                 onChange={(e) => setNewListTitle(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleCreateList()}
               />
+              <button
+                type="button"
+                className={styles.newListPrivateToggle}
+                aria-pressed={newListPrivate}
+                onClick={() => {
+                  if (!isProUser(user)) {
+                    toast('Listas privadas são exclusivas PRO.');
+                    return;
+                  }
+                  setNewListPrivate((v) => !v);
+                }}
+                title={isProUser(user) ? 'Só você vê essa lista' : 'Exclusivo PRO'}
+              >
+                <Lock size={13} />
+                {newListPrivate ? 'Privada' : 'Pública'}
+              </button>
               <button type="button" className={styles.newListBtn} onClick={handleCreateList} disabled={creatingList}>
                 <Plus size={14} /> Criar
               </button>
@@ -605,6 +636,11 @@ export default function ProfilePage() {
                     </div>
                     <div className={styles.listCardTitle}>{list.title}</div>
                     <div className={styles.listCardCount}>{list.items.length} álbuns</div>
+                    {list.private && (
+                      <div className={styles.listCardPrivate}>
+                        <Lock size={10} /> privada
+                      </div>
+                    )}
                   </Link>
                 ))}
               </div>

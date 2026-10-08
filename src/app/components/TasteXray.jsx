@@ -4,10 +4,42 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Spin } from 'antd';
-import { Download } from 'lucide-react';
+import { Download, Lock } from 'lucide-react';
 import { getAlbumStats } from '../lib/ratings';
 import { exportRatingsCsv, exportRatingsMarkdown } from '../lib/exportRatings';
 import styles from './TasteXray.module.css';
+
+function buildTopArtists(albums) {
+  const byArtist = new Map();
+  for (const a of albums) {
+    const name = (a.albumArtist || '').trim();
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (!byArtist.has(key)) byArtist.set(key, { name, count: 0, sum: 0 });
+    const entry = byArtist.get(key);
+    entry.count += 1;
+    entry.sum += a.rating || 0;
+  }
+  return [...byArtist.values()]
+    .map((a) => ({ ...a, average: a.sum / a.count }))
+    .sort((a, b) => b.count - a.count || b.average - a.average)
+    .slice(0, 8);
+}
+
+function ProLockedCard({ title, teaser }) {
+  return (
+    <section className={`${styles.card} ${styles.lockedCard}`}>
+      <span className={styles.label}>{title}</span>
+      <div className={styles.lockedBody}>
+        <div className={styles.lockedIcon}>
+          <Lock size={16} />
+        </div>
+        <p className={styles.muted}>{teaser}</p>
+        <span className={styles.lockedTag}>Exclusivo PRO</span>
+      </div>
+    </section>
+  );
+}
 
 const MONTH_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -79,7 +111,7 @@ async function loadStats(albums) {
   return result;
 }
 
-export default function TasteXray({ albums }) {
+export default function TasteXray({ albums, isPro = false }) {
   const [community, setCommunity] = useState(null);
 
   useEffect(() => {
@@ -107,6 +139,7 @@ export default function TasteXray({ albums }) {
 
   const calibration = useMemo(() => buildCalibration(albums), [albums]);
   const reviewStats = useMemo(() => buildReviewStats(albums), [albums]);
+  const topArtists = useMemo(() => buildTopArtists(albums), [albums]);
 
   const comparison = useMemo(() => {
     if (!community) return null;
@@ -239,20 +272,50 @@ export default function TasteXray({ albums }) {
         </section>
       )}
 
-      <section className={styles.card}>
-        <span className={styles.label}>Exportar suas avaliações</span>
-        <p className={`${styles.muted} ${styles.calNote}`}>
-          Leve suas notas, tags e resenhas pra fora: CSV pra planilha, Markdown pra blog ou newsletter.
-        </p>
-        <div className={styles.exportBtns}>
-          <button type="button" className={styles.exportBtn} onClick={() => exportRatingsCsv(albums)}>
-            <Download size={14} /> CSV
-          </button>
-          <button type="button" className={styles.exportBtn} onClick={() => exportRatingsMarkdown(albums)}>
-            <Download size={14} /> Markdown
-          </button>
-        </div>
-      </section>
+      {topArtists.length > 0 &&
+        (isPro ? (
+          <section className={styles.card}>
+            <span className={styles.label}>Seus artistas top</span>
+            <div className={styles.artistRanking}>
+              {topArtists.map((a, i) => (
+                <div key={a.name} className={styles.artistRow}>
+                  <span className={styles.artistRank}>{i + 1}</span>
+                  <span className={styles.artistRowName}>{a.name}</span>
+                  <span className={styles.muted}>
+                    {a.count} álbum{a.count > 1 ? 's' : ''} · média {a.average.toFixed(1)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <ProLockedCard
+            title="Seus artistas top"
+            teaser="O ranking de quem você mais ouve e avalia bem é exclusivo PRO."
+          />
+        ))}
+
+      {isPro ? (
+        <section className={styles.card}>
+          <span className={styles.label}>Exportar suas avaliações</span>
+          <p className={`${styles.muted} ${styles.calNote}`}>
+            Leve suas notas, tags e resenhas pra fora: CSV pra planilha, Markdown pra blog ou newsletter.
+          </p>
+          <div className={styles.exportBtns}>
+            <button type="button" className={styles.exportBtn} onClick={() => exportRatingsCsv(albums)}>
+              <Download size={14} /> CSV
+            </button>
+            <button type="button" className={styles.exportBtn} onClick={() => exportRatingsMarkdown(albums)}>
+              <Download size={14} /> Markdown
+            </button>
+          </div>
+        </section>
+      ) : (
+        <ProLockedCard
+          title="Exportar suas avaliações"
+          teaser="Exportar notas, tags e resenhas em CSV ou Markdown é exclusivo PRO."
+        />
+      )}
 
       {summary.topTags.length > 0 && (
         <section className={styles.card}>

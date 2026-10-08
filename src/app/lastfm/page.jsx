@@ -15,6 +15,8 @@ import {
 } from '../lib/lastfm';
 import { searchTracks } from '../lib/musicApi';
 import { useAuth } from '../context/AuthContext';
+import { isProUser } from '../lib/pro';
+import ProGate from '../components/ProGate';
 import styles from './page.module.css';
 
 export default function LastfmPage() {
@@ -116,6 +118,16 @@ export default function LastfmPage() {
       <div className={styles.loadingPage}>
         <Spin size="large" />
       </div>
+    );
+  }
+
+  if (!isProUser(user)) {
+    return (
+      <ProGate
+        pageClassName={styles.page}
+        title="Last.fm é PRO"
+        description="Conectar seu Last.fm pra importar e avaliar o que você ouve de verdade é um recurso exclusivo de assinantes."
+      />
     );
   }
 
