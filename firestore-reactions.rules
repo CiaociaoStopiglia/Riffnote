@@ -1,0 +1,38 @@
+// Regras de segurança do Firestore para as reações extras nas reviews
+// (🔥❤️😂👏 — recurso PRO, ver REACTION_KINDS em src/app/lib/reviewVotes.js).
+//
+// IMPORTANTE: reações e curtir/descurtir usam a MESMA coleção (reviewVotes),
+// então isso NÃO é um bloco `match` separado — é só a documentação de que
+// campo entrou. A regra de verdade já está dentro do `match /reviewVotes`
+// em firestore-reviews.rules (esse arquivo aqui é só referência/explicação).
+//
+// COMO USAR: confirme que o bloco `match /reviewVotes/{reviewId}` publicado
+// no console do Firebase inclui 'reactions' na lista de campos permitidos
+// (hasOnly). Se ele ainda não tiver, cole a versão atualizada que está em
+// firestore-reviews.rules — não cole as duas, senão o segundo `match` pro
+// mesmo caminho conflita com o primeiro.
+//
+// O que mudou no doc reviewVotes/{reviewId} com as reações:
+//   reviewVotes/{reviewId} -> { ..., reactions: { fire, heart, laugh, clap } }
+//
+// reactions é um MAPA (um contador por emoji), por isso não entra na mesma
+// checagem de "só ±1 por campo" que likes/dislikes usam (voteDelta) — não
+// dá pra expressar fácil em regra "esse mapa mudou só 1 em um dos filhos".
+// Quem garante isso é o código (reactToReview em lib/reviewVotes.js), que
+// só deixa uma reação ativa por pessoa por review.
+//
+// Trecho de referência (igual ao que já está em firestore-reviews.rules):
+function voteDelta(field) {
+  return request.resource.data[field] - (resource == null ? 0 : resource.data.get(field, 0));
+}
+
+match /reviewVotes/{reviewId} {
+  allow read: if true;
+  allow create, update: if request.auth != null
+    && request.resource.data.keys().hasOnly(['authorUid', 'albumId', 'likes', 'dislikes', 'reactions', 'updatedAt'])
+    && request.resource.data.authorUid != request.auth.uid
+    && reviewId == request.resource.data.authorUid + '_' + request.resource.data.albumId
+    && voteDelta('likes') in [-1, 0, 1]
+    && voteDelta('dislikes') in [-1, 0, 1];
+  allow delete: if false;
+}
