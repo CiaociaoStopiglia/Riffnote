@@ -21,6 +21,7 @@ import { cardThemeStyle } from '../../lib/cardThemes';
 import { LINK_KINDS, buildLinkUrl, websiteLabel } from '../../lib/profileFields';
 import { isProUser } from '../../lib/pro';
 import { BRAND_ICONS } from './BrandIcons';
+import BadgeRow from './BadgeRow';
 import ProBadge from './ProBadge';
 import VerifiedDisc from './VerifiedDisc';
 import styles from './ProfileShell.module.css';
@@ -180,6 +181,7 @@ export default function ProfileCard({
             </span>
           )}
           {isProUser({ email: profile.email }) && <ProBadge email={profile.email} />}
+          <BadgeRow email={profile.email} />
         </h1>
 
         <div className={styles.cardHandle}>

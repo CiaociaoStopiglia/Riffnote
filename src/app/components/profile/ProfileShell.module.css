@@ -301,6 +301,7 @@ html[data-theme='light'] .themeSwatchLine {
 .cardName {
   margin: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   font-family: var(--font-display);
@@ -945,3 +946,28 @@ html[data-theme='light'] .themeSwatchLine {
   }
 }
 
+
+/* Selos ao lado do nome (ver BadgeRow.jsx). */
+.badgeRow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.badgeItem {
+  display: inline-flex;
+  flex-shrink: 0;
+  cursor: default;
+  transition: transform 0.15s ease;
+}
+
+.badgeItem:hover {
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badgeItem {
+    transition: none;
+  }
+}
