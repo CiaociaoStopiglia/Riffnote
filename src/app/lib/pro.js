@@ -6,12 +6,13 @@
 // um campo novo no Firestore. Quando a assinatura existir, troca isProUser
 // por uma checagem em users/{uid}.pro (ou claim do Firebase Auth) e essa
 // lista pode sumir.
-const PRO_TEST_EMAILS = ['joao.stopiglia4@gmail.com', 'gustavo.v.ferreira12@aluno.senai.br'];
+const PRO_TEST_EMAILS = ['joao.stopiglia4@gmail.com', 'gustavo.v.ferreira12@aluno.senai.br', 'rebeca.g.alves@aluno.senai.br'];
 
 // Data em que cada conta de teste "assinou" (pro selo evolutivo, ver proTier).
 const PRO_SINCE = {
-  'joao.stopiglia4@gmail.com': '2026-10-08',
+  'joao.stopiglia4@gmail.com': '2025-01-01', // nível máximo (lenda) pra testes
   'gustavo.v.ferreira12@aluno.senai.br': '2026-10-08',
+  'rebeca.g.alves@aluno.senai.br': '2026-10-09',
 };
 
 export function isProUser(user) {
