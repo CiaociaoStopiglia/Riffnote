@@ -15,6 +15,8 @@ import { listActivity } from '../../lib/activity';
 import { listUserLists } from '../../lib/lists';
 import { listListenlist } from '../../lib/listenlist';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
+import { profileBgStyle } from '../../lib/profileBg';
 import { getProfileBadge, isAdminEmail, isVerifiedEmail } from '../../lib/admin';
 import { isProUser } from '../../lib/pro';
 import StarRating from '../../components/StarRating';
@@ -71,6 +73,7 @@ export default function PublicProfilePage() {
   const { uid } = useParams();
   const router = useRouter();
   const { user: currentUser, loadingUser } = useAuth();
+  const { theme } = useTheme();
 
   const [profile, setProfile] = useState(null);
   const profileBadge = getProfileBadge(profile?.email);
@@ -178,7 +181,7 @@ export default function PublicProfilePage() {
 
   if (!profile) {
     return (
-      <div className={styles.page}>
+      <div className={styles.page} style={profileBgStyle(profile?.bgTheme, theme) || undefined}>
         <Link href="/" className={styles.backLink}>
           <ArrowLeft size={16} /> voltar
         </Link>

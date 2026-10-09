@@ -588,6 +588,42 @@
 
 /* ---------- Listas ---------- */
 
+.tastePlaylistBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, rgba(224, 171, 60, 0.14), var(--bg-surface));
+  border: 1px solid #e0ab3c;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tastePlaylistBtn:hover {
+  background: linear-gradient(135deg, rgba(224, 171, 60, 0.24), var(--bg-surface));
+}
+
+.tastePlaylistBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tastePlaylistProTag {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, #e0ab3c, #f0c75e);
+  color: #241a06;
+}
+
 .newListRow {
   display: flex;
   gap: 8px;

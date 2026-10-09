@@ -5,18 +5,22 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Spin } from 'antd';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Lock, Sparkles } from 'lucide-react';
 import { listUserRatings } from '../lib/ratings';
 import { listRecentUsers } from '../lib/users';
 import { computeAffinity, affinityLabel, MIN_SHARED_ALBUMS } from '../lib/affinity';
 import { useAuth } from '../context/AuthContext';
+import { isProUser } from '../lib/pro';
 import styles from './page.module.css';
 
+const FREE_VISIBLE_MATCHES = 3;
+
 const CANDIDATES = 40; // limita as leituras: compara com os usuários mais recentes
+const CANDIDATES_PRO = 150; // PRO compara com um pool bem maior, achando pares melhores
 const CHUNK = 8;
 
-async function findMatches(uid) {
-  const [mine, people] = await Promise.all([listUserRatings(uid), listRecentUsers(CANDIDATES)]);
+async function findMatches(uid, candidates) {
+  const [mine, people] = await Promise.all([listUserRatings(uid), listRecentUsers(candidates)]);
   const others = people.filter((p) => p.uid !== uid);
   const matches = [];
 
@@ -36,6 +40,7 @@ async function findMatches(uid) {
 export default function AfinidadePage() {
   const router = useRouter();
   const { user, loadingUser } = useAuth();
+  const isPro = isProUser(user);
   const [state, setState] = useState({ loading: true, myCount: 0, matches: [] });
 
   useEffect(() => {
@@ -44,10 +49,10 @@ export default function AfinidadePage() {
 
   useEffect(() => {
     if (!user) return;
-    findMatches(user.uid)
+    findMatches(user.uid, isPro ? CANDIDATES_PRO : CANDIDATES)
       .then((r) => setState({ loading: false, ...r }))
       .catch(() => setState({ loading: false, myCount: 0, matches: [] }));
-  }, [user]);
+  }, [user, isPro]);
 
   if (loadingUser || !user || state.loading) {
     return (
@@ -72,6 +77,12 @@ export default function AfinidadePage() {
         </p>
       </div>
 
+      {isPro && state.matches.length > 0 && (
+        <div className={styles.twinWrap}>
+          <TwinCard person={state.matches[0].person} affinity={state.matches[0].affinity} />
+        </div>
+      )}
+
       <div className={styles.list}>
         {state.myCount === 0 ? (
           <div className={styles.empty}>Avalie alguns álbuns primeiro pra a gente achar seus pares.</div>
@@ -80,39 +91,77 @@ export default function AfinidadePage() {
             Ninguém tem {MIN_SHARED_ALBUMS}+ álbuns em comum com você ainda. Avalie mais álbuns populares!
           </div>
         ) : (
-          state.matches.map(({ person, affinity }) => (
-            <Link key={person.uid} href={`/profile/${person.uid}`} className={styles.row}>
-              <div className={styles.avatar}>
-                {person.photoURL ? (
-                  <img src={person.photoURL} alt="" />
-                ) : (
-                  (person.displayName || '?').charAt(0).toUpperCase()
-                )}
-              </div>
-              <div className={styles.info}>
-                <div className={styles.name}>{person.displayName || 'Sem nome'}</div>
-                <div className={styles.meta}>
-                  {affinityLabel(affinity.percent)} · {affinity.sharedCount} álbuns em comum
+          <>
+            {(isPro ? state.matches.slice(1) : state.matches.slice(0, FREE_VISIBLE_MATCHES)).map(({ person, affinity }) => (
+              <Link key={person.uid} href={`/profile/${person.uid}`} className={styles.row}>
+                <div className={styles.avatar}>
+                  {person.photoURL ? (
+                    <img src={person.photoURL} alt="" />
+                  ) : (
+                    (person.displayName || '?').charAt(0).toUpperCase()
+                  )}
                 </div>
-                {affinity.agree.length > 0 && (
-                  <div className={styles.agree}>
-                    Concordam em: {affinity.agree.map((a) => `${a.albumTitle} (${a.myRating}★)`).join(', ')}
+                <div className={styles.info}>
+                  <div className={styles.name}>{person.displayName || 'Sem nome'}</div>
+                  <div className={styles.meta}>
+                    {affinityLabel(affinity.percent)} · {affinity.sharedCount} álbuns em comum
                   </div>
-                )}
-                {affinity.disagree.length > 0 && (
-                  <div className={styles.disagree}>
-                    Divergem em:{' '}
-                    {affinity.disagree
-                      .map((a) => `${a.albumTitle} (você ${a.myRating}★, ${a.theirRating}★)`)
-                      .join(', ')}
-                  </div>
-                )}
+                  {affinity.agree.length > 0 && (
+                    <div className={styles.agree}>
+                      Concordam em: {affinity.agree.map((a) => `${a.albumTitle} (${a.myRating}★)`).join(', ')}
+                    </div>
+                  )}
+                  {affinity.disagree.length > 0 && (
+                    <div className={styles.disagree}>
+                      Divergem em:{' '}
+                      {affinity.disagree
+                        .map((a) => `${a.albumTitle} (você ${a.myRating}★, ${a.theirRating}★)`)
+                        .join(', ')}
+                    </div>
+                  )}
+                </div>
+                <div className={styles.percent}>{affinity.percent}%</div>
+              </Link>
+            ))}
+
+            {!isPro && state.matches.length > FREE_VISIBLE_MATCHES && (
+              <div className={styles.lockedRow}>
+                <Lock size={16} />
+                <p>
+                  +{state.matches.length - FREE_VISIBLE_MATCHES} pares escondidos, incluindo seu{' '}
+                  <strong>Gêmeo Musical</strong>. Veja a lista completa com PRO.
+                </p>
               </div>
-              <div className={styles.percent}>{affinity.percent}%</div>
-            </Link>
-          ))
+            )}
+          </>
         )}
       </div>
     </div>
+  );
+}
+
+function TwinCard({ person, affinity }) {
+  return (
+    <Link href={`/profile/${person.uid}`} className={styles.twinCard}>
+      <div className={styles.twinBadge}>
+        <Sparkles size={12} /> seu gêmeo musical
+      </div>
+      <div className={styles.twinBody}>
+        <div className={styles.twinAvatar}>
+          {person.photoURL ? (
+            <img src={person.photoURL} alt="" />
+          ) : (
+            (person.displayName || '?').charAt(0).toUpperCase()
+          )}
+        </div>
+        <div>
+          <div className={styles.twinName}>{person.displayName || 'Sem nome'}</div>
+          <div className={styles.twinMeta}>
+            {affinityLabel(affinity.percent)} · {affinity.sharedCount} álbuns em comum
+          </div>
+        </div>
+        <div className={styles.twinPercent}>{affinity.percent}%</div>
+      </div>
+    </Link>
   );
 }

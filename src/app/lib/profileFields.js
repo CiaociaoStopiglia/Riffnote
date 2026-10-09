@@ -11,6 +11,7 @@ import { collection, doc, getDocs, limit, query, serverTimestamp, updateDoc, whe
 import { updateProfile as updateAuthProfile } from 'firebase/auth';
 import { auth, db } from './firebase';
 import { CARD_THEME_IDS, DEFAULT_CARD_THEME } from './cardThemes';
+import { PROFILE_BG_IDS, DEFAULT_PROFILE_BG } from './profileBg';
 
 export const FIELD_MAX = { displayName: 40, pronouns: 20, location: 40, favoriteGenre: 30, bio: 280 };
 export const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
@@ -90,6 +91,7 @@ export async function saveProfileFields(uid, values) {
     bio: (values.bio || '').slice(0, FIELD_MAX.bio),
     links,
     cardTheme: CARD_THEME_IDS.includes(values.cardTheme) ? values.cardTheme : DEFAULT_CARD_THEME,
+    bgTheme: PROFILE_BG_IDS.includes(values.bgTheme) ? values.bgTheme : DEFAULT_PROFILE_BG,
   };
   if (!data.displayName) throw new Error('O nome não pode ficar vazio.');
 

@@ -32,7 +32,7 @@ export function onlyReviews(ratings) {
   return (ratings || []).filter((r) => (r.review || '').trim());
 }
 
-function ReviewCard({ item, votes, onVote, readOnly }) {
+function ReviewCard({ item, votes, onVote, onReact, isPro, readOnly }) {
   const [expanded, setExpanded] = useState(false);
   const text = item.review.trim();
   const isLong = text.length > LONG_REVIEW;
@@ -78,7 +78,7 @@ function ReviewCard({ item, votes, onVote, readOnly }) {
         )}
 
         <div className={styles.footer}>
-          <ReviewVoteButtons {...votes} onVote={onVote} readOnly={readOnly} />
+          <ReviewVoteButtons {...votes} onVote={onVote} onReact={onReact} isPro={isPro} readOnly={readOnly} />
         </div>
       </div>
     </article>
@@ -96,7 +96,7 @@ export default function ProfileReviews({ authorUid, ratings, emptyText }) {
     () => onlyReviews(ratings).map((r) => ({ authorUid, albumId: r.albumId, albumTitle: r.albumTitle })),
     [authorUid, ratings]
   );
-  const { votes, getVotes, vote, isMine } = useReviewVotes(voteTargets);
+  const { votes, getVotes, vote, react, isPro, isMine } = useReviewVotes(voteTargets);
 
   const reviews = useMemo(() => {
     const list = onlyReviews(ratings);
@@ -141,6 +141,8 @@ export default function ProfileReviews({ authorUid, ratings, emptyText }) {
             item={item}
             votes={getVotes(authorUid, item.albumId)}
             onVote={(value) => vote({ authorUid, albumId: item.albumId, albumTitle: item.albumTitle }, value)}
+            onReact={(key) => react({ authorUid, albumId: item.albumId, albumTitle: item.albumTitle }, key)}
+            isPro={isPro}
             readOnly={isMine(authorUid)}
           />
         ))}

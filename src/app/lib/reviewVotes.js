@@ -28,6 +28,16 @@ export function reviewIdOf(authorUid, albumId) {
   return `${authorUid}_${albumId}`;
 }
 
+// Reações extras (além de curtir/descurtir) — exclusivas PRO, ver lib/pro.js.
+// Uma pessoa só pode ter UMA reação extra ativa por review (clicar de novo
+// desfaz, clicar em outra troca), igual ao curtir/descurtir.
+export const REACTION_KINDS = [
+  { key: 'fire', emoji: '🔥', label: 'Mandou bem' },
+  { key: 'heart', emoji: '❤️', label: 'Amei' },
+  { key: 'laugh', emoji: '😂', label: 'Engraçada' },
+  { key: 'clap', emoji: '👏', label: 'Aplausos' },
+];
+
 // Firestore aceita no máximo 30 valores num `in`.
 async function getDocsByIds(col, ids) {
   const out = {};
@@ -56,10 +66,14 @@ export async function loadReviewVotes(reviews, myUid) {
 
   const result = {};
   for (const id of ids) {
+    const reactions = {};
+    for (const r of REACTION_KINDS) reactions[r.key] = Math.max(0, counts[id]?.reactions?.[r.key] || 0);
     result[id] = {
       likes: Math.max(0, counts[id]?.likes || 0),
       dislikes: Math.max(0, counts[id]?.dislikes || 0),
       myVote: mine[id]?.value || 0,
+      reactions,
+      myReaction: mine[id]?.reaction || null,
     };
   }
   return result;
@@ -118,4 +132,40 @@ export async function voteReview({ voter, authorUid, albumId, albumTitle, value 
   }
 
   return next;
+}
+
+/**
+ * Reação extra (🔥❤️😂👏) numa review — separada do curtir/descurtir.
+ * Clicar na mesma reação desfaz; clicar em outra troca. Devolve a nova
+ * reação (key) ou null.
+ */
+export async function reactToReview({ voter, authorUid, albumId, key }) {
+  if (!voter?.uid) throw new Error('Entre na sua conta pra reagir.');
+  if (voter.uid === authorUid) throw new Error('Você não pode reagir à própria review.');
+  if (!REACTION_KINDS.some((r) => r.key === key)) throw new Error('Reação inválida.');
+
+  const reviewId = reviewIdOf(authorUid, albumId);
+  const countsRef = doc(db, 'reviewVotes', reviewId);
+  const myVoteRef = doc(db, 'users', voter.uid, 'reviewVotes', reviewId);
+
+  return runTransaction(db, async (tx) => {
+    const mySnap = await tx.get(myVoteRef);
+    const prev = mySnap.exists() ? mySnap.data().reaction || null : null;
+    const next = prev === key ? null : key;
+
+    const reactionsPatch = {};
+    if (prev) reactionsPatch[prev] = increment(-1);
+    if (next) reactionsPatch[next] = increment(1);
+
+    if (Object.keys(reactionsPatch).length) {
+      tx.set(
+        countsRef,
+        { authorUid, albumId: String(albumId), reactions: reactionsPatch, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+    }
+    tx.set(myVoteRef, { authorUid, albumId: String(albumId), reaction: next }, { merge: true });
+
+    return next;
+  });
 }

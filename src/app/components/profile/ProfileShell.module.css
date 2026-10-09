@@ -772,6 +772,55 @@ html[data-theme='light'] .themeSwatchLine {
   color: var(--ink);
 }
 
+/* ---------- fundo do perfil (independente do tema do card) ---------- */
+
+.bgHint {
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+  margin: -4px 0 10px;
+}
+
+.bgGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.bgOption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bgSwatch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--bg-surface);
+  transition: transform 0.15s ease;
+}
+
+.bgOption:hover .bgSwatch {
+  transform: translateY(-2px);
+}
+
+.bgOptionActive .bgSwatch {
+  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--ink);
+}
+
+.bgOptionActive .themeName {
+  color: var(--ink);
+}
+
 /* ---------- temas exclusivos PRO ---------- */
 
 .themeProBadge {

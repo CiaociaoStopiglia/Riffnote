@@ -6,6 +6,7 @@ import { Input, Modal } from 'antd';
 import toast from 'react-hot-toast';
 import { Check, ChevronDown, ChevronUp, Globe, Lock, Sparkles } from 'lucide-react';
 import { CARD_THEMES, DEFAULT_CARD_THEME, cardThemeStyle } from '../../lib/cardThemes';
+import { PROFILE_BG_THEMES, DEFAULT_PROFILE_BG } from '../../lib/profileBg';
 import { FIELD_MAX, LINK_KINDS, saveProfileFields } from '../../lib/profileFields';
 import { isProUser } from '../../lib/pro';
 import { useAuth } from '../../context/AuthContext';
@@ -22,6 +23,7 @@ function initialValues(profile) {
     bio: profile.bio || '',
     links: { ...(profile.links || {}) },
     cardTheme: profile.cardTheme || DEFAULT_CARD_THEME,
+    bgTheme: profile.bgTheme || DEFAULT_PROFILE_BG,
   };
 }
 
@@ -34,7 +36,7 @@ function Field({ id, label, children }) {
   );
 }
 
-const THEMES_INITIAL_COUNT = 6;
+const THEMES_INITIAL_COUNT = 5;
 
 export default function EditProfileModal({ open, uid, profile, onClose, onSaved }) {
   const { user } = useAuth();
@@ -213,6 +215,59 @@ export default function EditProfileModal({ open, uid, profile, onClose, onSaved 
             )}
           </button>
         )}
+
+        <div className={styles.formSection}>
+          Fundo do perfil
+          {!isPro && <span className={styles.proHint}><Sparkles size={11} /> exclusivo PRO</span>}
+        </div>
+        <p className={styles.bgHint}>
+          A cor de fundo da sua página é independente do tema do card — mistura como quiser.
+        </p>
+        <div className={styles.bgGrid}>
+          {PROFILE_BG_THEMES.map((bg) => {
+            const selected = values.bgTheme === bg.id;
+            const locked = bg.pro && !isPro;
+            return (
+              <button
+                key={bg.id}
+                type="button"
+                aria-pressed={selected}
+                className={`${styles.bgOption} ${selected ? styles.bgOptionActive : ''}`}
+                onClick={() => {
+                  if (locked) {
+                    toast('Esse fundo é exclusivo para assinantes PRO.');
+                    return;
+                  }
+                  setValues((v) => ({ ...v, bgTheme: bg.id }));
+                }}
+                title={bg.name}
+              >
+                <span
+                  className={styles.bgSwatch}
+                  style={
+                    bg.gradient
+                      ? { background: bg.darkGradient }
+                      : bg.dark
+                        ? { background: `linear-gradient(135deg, ${bg.dark}, ${bg.light})` }
+                        : undefined
+                  }
+                >
+                  {selected && (
+                    <span className={styles.themeSwatchCheck}>
+                      <Check size={11} strokeWidth={3} />
+                    </span>
+                  )}
+                  {locked && (
+                    <span className={styles.themeSwatchLock}>
+                      <Lock size={14} />
+                    </span>
+                  )}
+                </span>
+                <span className={styles.themeName}>{bg.name}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <div className={styles.formSection}>Conexões</div>
         <Field id="ep-website" label="Site">

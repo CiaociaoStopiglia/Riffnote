@@ -21,6 +21,7 @@ import {
   Compass,
   MessageSquareQuote,
   Lock,
+  Sparkles,
 } from 'lucide-react';
 import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { updateProfile as updateAuthProfile } from 'firebase/auth';
@@ -29,8 +30,11 @@ import { uploadImage, optimizeCloudinaryUrl, checkImageAspectRatio } from '../li
 import { listUserRatings, removeRating } from '../lib/ratings';
 import { listActivity } from '../lib/activity';
 import { listListenlist, removeFromListenlist } from '../lib/listenlist';
-import { listUserLists, createList } from '../lib/lists';
+import { listUserLists, createList, reorderListItems } from '../lib/lists';
+import { buildTastePlaylist } from '../lib/tastePlaylist';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { profileBgStyle } from '../lib/profileBg';
 import { getProfileBadge, isAdminEmail, isVerifiedEmail } from '../lib/admin';
 import { isProUser } from '../lib/pro';
 import StarRating from '../components/StarRating';
@@ -95,6 +99,7 @@ function groupByMonth(items) {
 export default function ProfilePage() {
   const router = useRouter();
   const { user, loadingUser } = useAuth();
+  const { theme } = useTheme();
 
   const [profile, setProfile] = useState({
     uid: '',
@@ -129,6 +134,7 @@ export default function ProfilePage() {
   const [newListTitle, setNewListTitle] = useState('');
   const [newListPrivate, setNewListPrivate] = useState(false);
   const [creatingList, setCreatingList] = useState(false);
+  const [generatingTaste, setGeneratingTaste] = useState(false);
   const [listenlist, setListenlist] = useState([]);
   const [loadingListenlist, setLoadingListenlist] = useState(false);
 
@@ -297,6 +303,41 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleGenerateTastePlaylist() {
+    if (!isProUser(user)) {
+      toast('Playlist a partir do seu gosto é exclusiva PRO.');
+      return;
+    }
+    setGeneratingTaste(true);
+    try {
+      const { albums, sourceCount } = await buildTastePlaylist(ratedAlbums);
+      if (sourceCount < 3) {
+        toast(`Dê 5 estrelas pra pelo menos 3 álbuns pra eu montar sua playlist (hoje: ${sourceCount}).`);
+        return;
+      }
+      if (albums.length === 0) {
+        toast('Não achei nada novo parecido com seus 5 estrelas agora. Tenta de novo mais tarde.');
+        return;
+      }
+      const listId = await createList(
+        user.uid,
+        'Baseado no seu gosto',
+        'Gerada automaticamente a partir dos álbuns que você deu 5 estrelas.'
+      );
+      await reorderListItems(listId, albums);
+      setLists((prev) => [
+        { id: listId, title: 'Baseado no seu gosto', items: albums, ownerId: user.uid },
+        ...prev,
+      ]);
+      toast.success(`Playlist criada com ${albums.length} álbuns!`);
+      router.push(`/lista/${listId}`);
+    } catch (err) {
+      toast.error('Não consegui montar a playlist agora.');
+    } finally {
+      setGeneratingTaste(false);
+    }
+  }
+
   if (loadingUser || !user || loadingProfile) {
     return (
       <div className={styles.loadingPage}>
@@ -322,7 +363,10 @@ export default function ProfilePage() {
   ];
 
   return (
-    <div className={`${styles.page} ${isAdminEmail(user.email) ? styles.adminBg : ''}`}>
+    <div
+      className={`${styles.page} ${isAdminEmail(user.email) ? styles.adminBg : ''}`}
+      style={profileBgStyle(profile.bgTheme, theme) || undefined}
+    >
       <div className={shell.shell}>
         <Link href="/" className={shell.backLink}>
           <ArrowLeft size={16} /> voltar
@@ -583,6 +627,17 @@ export default function ProfilePage() {
 
         {activeTab === 'Listas' && (
           <>
+            <button
+              type="button"
+              className={styles.tastePlaylistBtn}
+              onClick={handleGenerateTastePlaylist}
+              disabled={generatingTaste}
+            >
+              <Sparkles size={14} />
+              {generatingTaste ? 'Montando sua playlist…' : 'Gerar playlist a partir do seu gosto'}
+              {!isProUser(user) && <span className={styles.tastePlaylistProTag}>PRO</span>}
+            </button>
+
             <div className={styles.newListRow}>
               <input
                 className={styles.newListInput}

@@ -15,8 +15,12 @@ function voteDelta(field) {
 
 match /reviewVotes/{reviewId} {
   allow read: if true;
+  // 'reactions' (reações extras PRO: fire/heart/laugh/clap) não tem o
+  // mesmo limite de ±1 por campo que likes/dislikes porque é um mapa —
+  // a validação de "só 1 em 1" fica a cargo do app (reactToReview), não
+  // dá pra expressar fácil aqui sem travar a escrita legítima.
   allow create, update: if request.auth != null
-    && request.resource.data.keys().hasOnly(['authorUid', 'albumId', 'likes', 'dislikes', 'updatedAt'])
+    && request.resource.data.keys().hasOnly(['authorUid', 'albumId', 'likes', 'dislikes', 'reactions', 'updatedAt'])
     && request.resource.data.authorUid != request.auth.uid
     && reviewId == request.resource.data.authorUid + '_' + request.resource.data.albumId
     && voteDelta('likes') in [-1, 0, 1]

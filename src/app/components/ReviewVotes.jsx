@@ -3,22 +3,35 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import { ThumbsDown, ThumbsUp, Smile, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { loadReviewVotes, reviewIdOf, voteReview } from '../lib/reviewVotes';
+import { isProUser } from '../lib/pro';
+import { loadReviewVotes, reviewIdOf, voteReview, reactToReview, REACTION_KINDS } from '../lib/reviewVotes';
 import styles from './ReviewVotes.module.css';
 
-const EMPTY = { likes: 0, dislikes: 0, myVote: 0 };
+const EMPTY_REACTIONS = Object.fromEntries(REACTION_KINDS.map((r) => [r.key, 0]));
+const EMPTY = { likes: 0, dislikes: 0, myVote: 0, reactions: EMPTY_REACTIONS, myReaction: null };
 
 /** Aplica um voto localmente (pra UI responder antes do Firestore). */
 function applyVote(state, value) {
   const prev = state.myVote;
   const next = prev === value ? 0 : value;
   return {
+    ...state,
     likes: state.likes - (prev === 1 ? 1 : 0) + (next === 1 ? 1 : 0),
     dislikes: state.dislikes - (prev === -1 ? 1 : 0) + (next === -1 ? 1 : 0),
     myVote: next,
   };
+}
+
+/** Aplica uma reação extra localmente (pra UI responder antes do Firestore). */
+function applyReaction(state, key) {
+  const prev = state.myReaction;
+  const next = prev === key ? null : key;
+  const reactions = { ...state.reactions };
+  if (prev) reactions[prev] = Math.max(0, (reactions[prev] || 0) - 1);
+  if (next) reactions[next] = (reactions[next] || 0) + 1;
+  return { ...state, reactions, myReaction: next };
 }
 
 /**
@@ -64,13 +77,51 @@ export function useReviewVotes(reviews) {
     }
   }
 
-  return { votes, getVotes, vote, isMine: (authorUid) => user?.uid === authorUid };
+  async function react(review, key) {
+    if (!user) {
+      toast('Entre na sua conta pra reagir.');
+      return;
+    }
+    if (!isProUser(user)) {
+      toast('Reações extras são exclusivas de assinantes PRO.');
+      return;
+    }
+    const id = reviewIdOf(review.authorUid, review.albumId);
+    const before = votes[id] || EMPTY;
+    setVotes((v) => ({ ...v, [id]: applyReaction(before, key) }));
+    try {
+      await reactToReview({ voter: user, key, ...review });
+    } catch (err) {
+      setVotes((v) => ({ ...v, [id]: before }));
+      toast.error('Não consegui registrar sua reação.');
+    }
+  }
+
+  return {
+    votes,
+    getVotes,
+    vote,
+    react,
+    isPro: isProUser(user),
+    isMine: (authorUid) => user?.uid === authorUid,
+  };
 }
 
 /**
  * Botões 👍/👎 com contador. Na própria review, só mostra os números.
  */
-export default function ReviewVoteButtons({ likes, dislikes, myVote, onVote, readOnly = false, size = 'md' }) {
+export default function ReviewVoteButtons({
+  likes,
+  dislikes,
+  myVote,
+  reactions = EMPTY_REACTIONS,
+  myReaction = null,
+  onVote,
+  onReact,
+  isPro = false,
+  readOnly = false,
+  size = 'md',
+}) {
   const cls = (active, kind) =>
     `${styles.btn} ${styles[kind]} ${active ? styles.active : ''} ${size === 'sm' ? styles.sm : ''}`;
 
@@ -98,6 +149,34 @@ export default function ReviewVoteButtons({ likes, dislikes, myVote, onVote, rea
         <ThumbsDown size={size === 'sm' ? 13 : 15} />
         <span>{dislikes}</span>
       </button>
+
+      {!readOnly && (
+        <div className={`${styles.reactions} ${size === 'sm' ? styles.reactionsSm : ''}`}>
+          {REACTION_KINDS.map((r) => {
+            const count = reactions[r.key] || 0;
+            const active = myReaction === r.key;
+            if (!isPro && count === 0 && !active) return null;
+            return (
+              <button
+                key={r.key}
+                type="button"
+                className={`${styles.reactionBtn} ${active ? styles.reactionActive : ''} ${!isPro ? styles.reactionLocked : ''}`}
+                onClick={() => onReact?.(r.key)}
+                title={isPro ? r.label : 'Exclusivo PRO'}
+                aria-label={`${r.label} (${count})`}
+              >
+                {!isPro && count === 0 ? <Lock size={10} /> : r.emoji}
+                {count > 0 && <span>{count}</span>}
+              </button>
+            );
+          })}
+          {!isPro && (
+            <span className={styles.reactionsHint} title="Reações extras são exclusivas PRO">
+              <Smile size={size === 'sm' ? 13 : 14} />
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

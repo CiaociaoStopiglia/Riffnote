@@ -23,7 +23,7 @@ export default function AlbumReviews({ albumId, albumTitle = '', refreshKey = 0 
     () => ratings.filter((r) => r.review).map((r) => ({ authorUid: r.uid, albumId, albumTitle })),
     [ratings, albumId, albumTitle]
   );
-  const { getVotes, vote, isMine } = useReviewVotes(voteTargets);
+  const { getVotes, vote, react, isPro, isMine } = useReviewVotes(voteTargets);
 
   // refreshKey muda quando a pessoa salva/remove a própria nota, pra lista
   // refletir na hora.
@@ -97,6 +97,8 @@ export default function AlbumReviews({ albumId, albumTitle = '', refreshKey = 0 
                     <ReviewVoteButtons
                       {...getVotes(r.uid, albumId)}
                       onVote={(value) => vote({ authorUid: r.uid, albumId, albumTitle }, value)}
+                      onReact={(key) => react({ authorUid: r.uid, albumId, albumTitle }, key)}
+                      isPro={isPro}
                       readOnly={isMine(r.uid)}
                       size="sm"
                     />

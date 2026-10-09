@@ -40,6 +40,13 @@ export const CARD_THEMES = [
   { id: 'carvao', name: 'Carvão', from: '#1f1f22', to: '#0d0d0f', ring: '#55555f', accent: '#7a7a88', pro: true },
   { id: 'pordosol', name: 'Pôr do sol', from: '#4a2a14', to: '#28140a', ring: '#e0823c', accent: '#f0a35e', pro: true },
   { id: 'cereja', name: 'Cereja', from: '#4a1018', to: '#22080c', ring: '#d6314a', accent: '#ef5c74', pro: true },
+  { id: 'vermelho', name: 'Vermelho', from: '#4a1210', to: '#230806', ring: '#e0392f', accent: '#ef5c4f', pro: true },
+  { id: 'amarelo', name: 'Amarelo', from: '#4a3a0a', to: '#251d05', ring: '#e0c93c', accent: '#f0de5e', pro: true },
+
+  // -- degradês de duas cores (não é só tom escuro -> claro da mesma cor) --
+  { id: 'realeza', name: 'Realeza', from: '#3a1550', to: '#4a1030', ring: '#b05fd0', accent: '#c070d8', pro: true },
+  { id: 'melancia', name: 'Melancia', from: '#1f4a22', to: '#4a1018', ring: '#5fcf6f', accent: '#ef5c6f', pro: true },
+  { id: 'tropical', name: 'Tropical', from: '#0f4a3a', to: '#0a1f4a', ring: '#3fd0c0', accent: '#4fa0f0', pro: true },
 ];
 
 export const CARD_THEME_IDS = CARD_THEMES.map((t) => t.id);

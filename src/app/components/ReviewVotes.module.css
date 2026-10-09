@@ -87,3 +87,64 @@
     animation: none;
   }
 }
+
+/* ---------- reações extras (exclusivo PRO) ---------- */
+
+.reactions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+
+.reactionsSm {
+  gap: 3px;
+  padding-left: 6px;
+}
+
+.reactionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.reactionsSm .reactionBtn {
+  height: 22px;
+  padding: 0 5px;
+  font-size: 0.7rem;
+}
+
+.reactionBtn:hover {
+  background: var(--bg-surface-raised, rgba(255, 255, 255, 0.06));
+  border-color: var(--line);
+}
+
+.reactionActive {
+  background: rgba(224, 171, 60, 0.18);
+  border-color: #e0ab3c;
+  color: #e0ab3c;
+}
+
+.reactionLocked {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.reactionsHint {
+  display: inline-flex;
+  color: #e0ab3c;
+  opacity: 0.8;
+}
