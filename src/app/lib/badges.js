@@ -83,7 +83,7 @@ const EDICAO_NUMERADA = {
 const BADGE_GRANTS = {
   'joao.stopiglia4@gmail.com': ALL_BADGE_IDS,
   ...Object.fromEntries(PRIMEIRA_PRENSAGEM_EMAILS.map((e) => [e, ['primeira-prensagem']])),
-  'gustavo.v.ferreira12@aluno.senai.br': ['primeira-prensagem', 'edicao-numerada'],
+  'gustavo.v.ferreira12@aluno.senai.br': ['primeira-prensagem', 'edicao-numerada', 'caca-bugs-ouro', 'colaborador'],
   'rebeca.g.alves@aluno.senai.br': ['primeira-prensagem', 'edicao-numerada'],
 };
 
