@@ -40,6 +40,7 @@ import { getLastfmUsername, fetchRecentTracks } from './lib/lastfm';
 import { listFollowing } from './lib/social';
 import { listActivity } from './lib/activity';
 import { isProUser } from './lib/pro';
+import { profileHref } from './lib/profileFields';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -894,7 +895,7 @@ export default function Home() {
                 key={`${item.authorUid}-${item.id}`}
                 className={`${styles.tickerRowFeatured} ${item.review && isProUser(item.author) ? styles.tickerRowPro : ''}`}
               >
-                <Link href={`/profile/${item.authorUid}`} className={styles.tickerAvatarLink}>
+                <Link href={profileHref(item.author)} className={styles.tickerAvatarLink}>
                   {item.author?.photoURL ? (
                     <img src={item.author.photoURL} alt="" className={styles.tickerAvatarBig} />
                   ) : (
@@ -906,7 +907,7 @@ export default function Home() {
                 </Link>
                 <div className={styles.tickerBody}>
                   <div className={styles.tickerLine}>
-                    <Link href={`/profile/${item.authorUid}`} className={styles.tickerName}>
+                    <Link href={profileHref(item.author)} className={styles.tickerName}>
                       {item.author?.displayName || item.author?.email || 'alguém'}
                     </Link>
                     <span className={styles.tickerAction}>{item.review ? 'resenhou' : 'avaliou'}</span>

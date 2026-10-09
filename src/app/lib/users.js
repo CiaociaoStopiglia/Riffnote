@@ -30,3 +30,18 @@ export async function listRecentUsers(max = 20) {
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
 }
+
+/**
+ * Resolve @username -> perfil completo, pra URL bonita do perfil
+ * (riffnote.com.br/{username} em vez de /profile/{uid}, ver [username]/page.jsx).
+ * Devolve null se ninguém tiver esse @.
+ */
+export async function getUserByUsername(username) {
+  const clean = (username || '').trim().toLowerCase();
+  if (!clean) return null;
+
+  const snap = await getDocs(query(collection(db, 'users'), where('username', '==', clean), fbLimit(1)));
+  if (snap.empty) return null;
+  const d = snap.docs[0];
+  return { uid: d.id, ...d.data() };
+}

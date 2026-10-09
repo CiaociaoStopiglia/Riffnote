@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { ArrowLeft, Search, UserPlus, UserCheck, Sparkles, Headphones } from 'lucide-react';
 import { searchUsers, listRecentUsers } from '../lib/users';
 import { followUser, unfollowUser, isFollowing } from '../lib/social';
+import { profileHref } from '../lib/profileFields';
 import { useAuth } from '../context/AuthContext';
 import styles from './page.module.css';
 
@@ -17,7 +18,7 @@ function UserCard({ person, currentUser, following, onToggleFollow }) {
 
   return (
     <article className={styles.card}>
-      <Link href={`/profile/${person.uid}`} className={styles.cardMain}>
+      <Link href={profileHref(person)} className={styles.cardMain}>
         <div className={styles.avatarRing}>
           <div className={styles.avatar}>
             {person.photoURL ? (

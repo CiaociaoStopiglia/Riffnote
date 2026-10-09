@@ -11,6 +11,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { getList, reorderListItems, removeAlbumFromList, deleteList } from '../../lib/lists';
 import { useAuth } from '../../context/AuthContext';
+import { profileHref } from '../../lib/profileFields';
 import styles from './page.module.css';
 
 export default function ListPage() {
@@ -152,7 +153,7 @@ export default function ListPage() {
 
   return (
     <div className={styles.page}>
-      <Link href={owner ? `/profile/${owner.uid}` : '/'} className={styles.backLink}>
+      <Link href={owner ? profileHref(owner) : '/'} className={styles.backLink}>
         <ArrowLeft size={16} /> voltar pro perfil
       </Link>
 
@@ -168,7 +169,7 @@ export default function ListPage() {
               )}
             </h1>
             {owner && (
-              <Link href={`/profile/${owner.uid}`} className={styles.owner}>
+              <Link href={profileHref(owner)} className={styles.owner}>
                 por {owner.displayName || owner.email}
               </Link>
             )}

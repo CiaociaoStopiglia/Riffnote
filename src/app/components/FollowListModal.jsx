@@ -6,6 +6,7 @@ import { Modal, Spin } from 'antd';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import { listFollowing, listFollowers } from '../lib/social';
+import { profileHref } from '../lib/profileFields';
 import styles from './FollowListModal.module.css';
 
 // mode: 'following' | 'followers'
@@ -46,7 +47,7 @@ export default function FollowListModal({ open, onClose, uid, mode }) {
         ) : (
           <div className={styles.list}>
             {users.map((u) => (
-              <Link key={u.uid} href={`/profile/${u.uid}`} className={styles.row} onClick={onClose}>
+              <Link key={u.uid} href={profileHref(u)} className={styles.row} onClick={onClose}>
                 <div className={styles.avatar}>
                   {u.photoURL ? (
                     <img src={u.photoURL} alt={u.displayName} />

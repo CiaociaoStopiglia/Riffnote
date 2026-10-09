@@ -16,6 +16,17 @@ import { PROFILE_BG_IDS, DEFAULT_PROFILE_BG } from './profileBg';
 export const FIELD_MAX = { displayName: 40, pronouns: 20, location: 40, favoriteGenre: 30, bio: 280 };
 export const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
 
+// Nomes de rota do site — um @username igual a um desses nunca abriria o
+// perfil em riffnote.com.br/{username}, porque a rota estática sempre
+// ganha da dinâmica. Bloqueado na escolha do @ pra pessoa não achar que
+// configurou um link que não funciona (ver [username]/page.jsx).
+const RESERVED_USERNAMES = [
+  'admin', 'afinidade', 'album', 'albuns', 'api', 'artista', 'artistas',
+  'comunidade', 'configuracoes', 'descobrir', 'enciclopedia', 'lastfm',
+  'lista', 'login', 'noticias', 'onboarding', 'profile', 'retrospectiva',
+  'tierlist', 'usuarios',
+];
+
 export const LINK_KINDS = [
   { key: 'instagram', label: 'Instagram', placeholder: '@seuusuario', base: 'https://instagram.com/' },
   { key: 'x', label: 'X / Twitter', placeholder: '@seuusuario', base: 'https://x.com/' },
@@ -26,6 +37,14 @@ export const LINK_KINDS = [
 
 export function normalizeUsername(value) {
   return (value || '').trim().replace(/^@/, '').toLowerCase();
+}
+
+/**
+ * Link do perfil: riffnote.com.br/{username} pra quem tem @ escolhido,
+ * ou /profile/{uid} como antes pra quem ainda não tem.
+ */
+export function profileHref(profile) {
+  return profile?.username ? `/${profile.username}` : `/profile/${profile?.uid}`;
 }
 
 function isUrl(value) {
@@ -67,6 +86,9 @@ export async function saveProfileFields(uid, values) {
   const username = normalizeUsername(values.username);
   if (username && !USERNAME_RE.test(username)) {
     throw new Error('O @ precisa ter de 3 a 20 caracteres: letras minúsculas, números, _ ou .');
+  }
+  if (username && RESERVED_USERNAMES.includes(username)) {
+    throw new Error(`@${username} é reservado pelo site. Tenta outro.`);
   }
   if (username && (await isUsernameTaken(username, uid))) {
     throw new Error(`O @${username} já está em uso. Tenta outro.`);

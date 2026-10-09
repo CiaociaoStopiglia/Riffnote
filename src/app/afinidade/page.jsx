@@ -11,6 +11,7 @@ import { listRecentUsers } from '../lib/users';
 import { computeAffinity, affinityLabel, MIN_SHARED_ALBUMS } from '../lib/affinity';
 import { useAuth } from '../context/AuthContext';
 import { isProUser } from '../lib/pro';
+import { profileHref } from '../lib/profileFields';
 import styles from './page.module.css';
 
 const FREE_VISIBLE_MATCHES = 3;
@@ -93,7 +94,7 @@ export default function AfinidadePage() {
         ) : (
           <>
             {(isPro ? state.matches.slice(1) : state.matches.slice(0, FREE_VISIBLE_MATCHES)).map(({ person, affinity }) => (
-              <Link key={person.uid} href={`/profile/${person.uid}`} className={styles.row}>
+              <Link key={person.uid} href={profileHref(person)} className={styles.row}>
                 <div className={styles.avatar}>
                   {person.photoURL ? (
                     <img src={person.photoURL} alt="" />
@@ -142,7 +143,7 @@ export default function AfinidadePage() {
 
 function TwinCard({ person, affinity }) {
   return (
-    <Link href={`/profile/${person.uid}`} className={styles.twinCard}>
+    <Link href={profileHref(person)} className={styles.twinCard}>
       <div className={styles.twinBadge}>
         <Sparkles size={12} /> seu gêmeo musical
       </div>
