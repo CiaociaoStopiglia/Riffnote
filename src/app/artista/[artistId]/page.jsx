@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { ArrowLeft } from 'lucide-react';
-import { fetchArtistAlbums } from '../../lib/musicApi';
+import { fetchArtistAlbums, fetchSimilarArtists } from '../../lib/musicApi';
 import AlbumCard from '../../components/AlbumCard';
 import styles from './page.module.css';
 
@@ -15,6 +15,7 @@ export default function ArtistPage() {
   const { artistId } = useParams();
   const [artist, setArtist] = useState(null);
   const [albums, setAlbums] = useState([]);
+  const [similar, setSimilar] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -27,6 +28,12 @@ export default function ArtistPage() {
         if (cancelled) return;
         setArtist(data.artist);
         setAlbums(data.albums);
+        setSimilar([]);
+        fetchSimilarArtists(data.artist?.genre, { excludeArtistId: artistId })
+          .then((list) => {
+            if (!cancelled) setSimilar(list);
+          })
+          .catch(() => {});
       } catch (err) {
         if (!cancelled) toast.error('Não consegui carregar esse artista.');
       } finally {
@@ -57,7 +64,9 @@ export default function ArtistPage() {
       <div className={styles.header}>
         <span className={styles.eyebrow}>Artista</span>
         <h1 className={styles.name}>{artist?.name || 'Artista'}</h1>
-        <div className={styles.count}>{albums.length} álbuns</div>
+        <div className={styles.count}>
+          {albums.length} álbuns{artist?.genre ? ` · ${artist.genre}` : ''}
+        </div>
       </div>
 
       <div className={styles.section}>
@@ -73,6 +82,23 @@ export default function ArtistPage() {
           </div>
         )}
       </div>
+
+      {similar.length > 0 && (
+        <div className={styles.section}>
+          <h2 className={styles.sectionTitle}>Artistas semelhantes</h2>
+          <div className={styles.artistGrid}>
+            {similar.map((a) => (
+              <Link key={a.artistId} href={`/artista/${a.artistId}`} className={styles.artistCard}>
+                <div className={styles.artistAvatar}>
+                  {a.artwork ? <img src={a.artwork} alt={a.name} /> : a.name.charAt(0)}
+                </div>
+                <div className={styles.artistName}>{a.name}</div>
+                <div className={styles.artistGenre}>{a.genre}</div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

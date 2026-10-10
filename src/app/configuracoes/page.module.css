@@ -184,10 +184,27 @@
   border-color: var(--amber);
   background: rgba(232, 150, 60, 0.06);
 }
- 
+
+.frameOptionLocked {
+  opacity: 0.6;
+}
+
 .framePreview {
+  position: relative;
   width: 60px;
   height: 60px;
+}
+
+.frameLock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: rgba(10, 10, 13, 0.55);
+  border-radius: 50%;
+  z-index: 4;
 }
  
 .framePreviewAvatar {
@@ -226,6 +243,11 @@
   text-align: center;
   white-space: normal;
   overflow-wrap: break-word;
+}
+
+.frameBadgePro {
+  background: linear-gradient(135deg, #e0ab3c, #f0c75e);
+  color: #241a06;
 }
 
 .frameBadge {

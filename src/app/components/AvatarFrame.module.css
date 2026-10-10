@@ -267,13 +267,29 @@
   to { transform: rotate(360deg); }
 }
 
-/* 16 — Chapéu de hélice: a hélice gira rápido, o chapéu fica parado na cabeça */
-.propellerSpin {
-  animation: afSpin 0.5s linear infinite;
-}
-
 /* 17 — Batman: capuz fixo no topo + morcegos batendo asa enquanto orbitam a
    foto (animados via lib `motion`, ver Bat() em AvatarFrame.jsx) */
+
+/* 18 — Coroa: coroa fixa balançando suave no topo + faíscas orbitando
+   (faíscas animadas via lib `motion`, ver Sparkle() em AvatarFrame.jsx) */
+.crownBob {
+  animation: crownBob 2.4s ease-in-out infinite;
+  transform-origin: 80px 42px;
+}
+@keyframes crownBob {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50% { transform: rotate(2deg) translateY(-1.5px); }
+}
+
+/* 19 — Chamas: brilho pulsante no anel + chamas orbitando tremulando
+   (chamas animadas via lib `motion`, ver Flame() em AvatarFrame.jsx) */
+.flameGlow {
+  animation: flameGlow 1.3s ease-in-out infinite;
+}
+@keyframes flameGlow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.75; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ring,
@@ -287,7 +303,8 @@
   .sparks,
   .ballOrbit,
   .ballSpin,
-  .propellerSpin {
+  .crownBob,
+  .flameGlow {
     animation: none !important;
   }
 }

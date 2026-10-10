@@ -185,9 +185,47 @@ export async function fetchArtistAlbums(artistId, { limit = 50 } = {}) {
         }));
 
     return {
-        artist: artistInfo ? { artistId: artistInfo.artistId, name: artistInfo.artistName } : null,
+        artist: artistInfo
+            ? {
+                  artistId: artistInfo.artistId,
+                  name: artistInfo.artistName,
+                  genre: artistInfo.primaryGenreName || null,
+              }
+            : null,
         albums,
     };
+}
+
+/**
+ * Artistas de gênero semelhante: busca álbuns pelo nome do gênero no iTunes,
+ * mantém só os do mesmo gênero principal e devolve artistas únicos
+ * (sem o artista atual).
+ */
+export async function fetchSimilarArtists(genre, { excludeArtistId, limit = 8 } = {}) {
+    if (!genre) return [];
+
+    const { data } = await axios.get('/api/search-albums', {
+        params: { term: genre, limit: 200 },
+    });
+
+    const seen = new Map();
+    for (const item of data?.results ?? []) {
+        if (!item.artistId || String(item.artistId) === String(excludeArtistId)) continue;
+        if (item.primaryGenreName !== genre || seen.has(item.artistId)) continue;
+        seen.set(item.artistId, {
+            artistId: item.artistId,
+            name: item.artistName,
+            genre: item.primaryGenreName,
+            artwork: null,
+        });
+    }
+
+    // Embaralha pra não mostrar sempre os mesmos.
+    const picked = Array.from(seen.values())
+        .sort(() => Math.random() - 0.5)
+        .slice(0, limit);
+
+    return fillMissingArtwork(picked);
 }
 
 export const DEEZER_ID_PREFIX = 'dz-';

@@ -96,6 +96,74 @@
   font-size: 0.85rem;
 }
 
+.sectionTitle {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.artistGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.artistCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  padding: 22px 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg-surface);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.artistCard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(224, 106, 77, 0.45);
+}
+
+.artistAvatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--bg-surface-raised);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-weight: 800;
+  font-size: 1.7rem;
+}
+
+.artistAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artistName {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-top: 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artistGenre {
+  font-size: 0.74rem;
+  color: var(--ink-faint);
+  margin-top: 3px;
+}
+
 @media (max-width: 640px) {
   .header,
   .section {

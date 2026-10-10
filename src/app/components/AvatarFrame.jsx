@@ -3,6 +3,18 @@ import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import styles from './AvatarFrame.module.css';
 
+// Paths oficiais dos ícones da lucide-react (viewBox 24x24, centrados perto
+// de 12,12) — reaproveitados aqui em vez de desenhar à mão, pra manter o
+// mesmo acabamento vetorial "de verdade" do resto do app em vez de formas
+// improvisadas.
+const CROWN_PATH =
+  'M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z';
+const CROWN_BASE_PATH = 'M5 21h14';
+const FLAME_PATH =
+  'M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4';
+const SPARKLE_PATH =
+  'M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z';
+
 // Lista única — reaproveitada tanto pra renderizar a moldura quanto pro
 // seletor visual na tela de configurações.
 export const AVATAR_FRAMES = [
@@ -26,9 +38,10 @@ export const AVATAR_FRAMES = [
   { id: 'frame-watermelon', label: 'Melancia', isNew: true },
   { id: 'frame-flowers', label: 'Flores', isNew: true },
   { id: 'frame-greenring', label: 'Anel de energia verde', isNew: true },
-  { id: 'frame-basketball', label: 'Bola de basquete', isNew: true },
-  { id: 'frame-propeller-hat', label: 'Chapéu de hélice', isNew: true },
-  { id: 'frame-batman', label: 'Batman', isNew: true },
+  { id: 'frame-basketball', label: 'Bola de basquete', isNew: true, pro: true },
+  { id: 'frame-batman', label: 'Batman', isNew: true, pro: true },
+  { id: 'frame-crown', label: 'Coroa', isNew: true, pro: true },
+  { id: 'frame-flame', label: 'Chamas', isNew: true, pro: true },
 ];
 
 // As molduras decorativas (bichinhos, frutas...) foram desenhadas pensando
@@ -45,8 +58,9 @@ const DECORATIVE_FRAME_ENLARGE = {
   'frame-flowers': 1.3,
   'frame-greenring': 1.4,
   'frame-basketball': 1.2,
-  'frame-propeller-hat': 1.35,
   'frame-batman': 1.3,
+  'frame-crown': 1.3,
+  'frame-flame': 1.25,
 };
 
 // Silhueta de morcego (asas + orelhinhas + corpo), desenhada centrada em
@@ -90,6 +104,78 @@ function Bat({ angle, radius, duration, delay, reverse, flapDelay }) {
           transition={reduceMotion ? { duration: 0 } : { duration: 0.55, delay: flapDelay, repeat: Infinity, ease: 'easeInOut' }}
         >
           <path d={BAT_PATH} fill="#0a0a0d" stroke="#c9d4f2" strokeWidth="0.6" strokeOpacity="0.6" />
+        </motion.g>
+      </motion.g>
+    </g>
+  );
+}
+
+// Glint (ícone "sparkle" da lucide) orbitando a coroa — mesma órbita circular
+// do morcego (circleKeyframes), só troca o "flap" por um twinkle de
+// escala/opacidade.
+function Sparkle({ angle, radius, duration, delay, reverse, twinkleDelay, color, size = 11 }) {
+  const reduceMotion = useReducedMotion();
+  const { xs, ys } = circleKeyframes(radius, angle, reverse);
+  const s = size / 24;
+
+  return (
+    <g transform="translate(80, 80)">
+      <motion.g
+        animate={reduceMotion ? { x: xs[0], y: ys[0] } : { x: xs, y: ys }}
+        transition={reduceMotion ? { duration: 0 } : { duration, delay, repeat: Infinity, ease: 'linear' }}
+      >
+        <motion.g
+          style={{ transformOrigin: '0px 0px' }}
+          animate={reduceMotion ? { scale: 1, opacity: 1 } : { scale: [0.4, 1.1, 0.4], opacity: [0.35, 1, 0.35] }}
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { duration: 1.4, delay: twinkleDelay, repeat: Infinity, ease: 'easeInOut' }
+          }
+        >
+          <path d={SPARKLE_PATH} fill={color} transform={`translate(${-12 * s},${-12 * s}) scale(${s})`} />
+        </motion.g>
+      </motion.g>
+    </g>
+  );
+}
+
+// Chama (ícone "flame" da lucide, com gradiente próprio) orbitando a foto,
+// tremulando pra imitar o fogo — mesma órbita circular do morcego/glint.
+function Flame({ angle, radius, duration, delay, reverse, flickerDelay, size = 20 }) {
+  const reduceMotion = useReducedMotion();
+  const reactId = useId();
+  const gradId = `flame-grad-${reactId}`;
+  const { xs, ys } = circleKeyframes(radius, angle, reverse);
+  const s = size / 24;
+
+  return (
+    <g transform="translate(80, 80)">
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stopColor="#ffe066" />
+          <stop offset="45%" stopColor="#ff8a1e" />
+          <stop offset="100%" stopColor="#d6331f" />
+        </linearGradient>
+      </defs>
+      <motion.g
+        animate={reduceMotion ? { x: xs[0], y: ys[0] } : { x: xs, y: ys }}
+        transition={reduceMotion ? { duration: 0 } : { duration, delay, repeat: Infinity, ease: 'linear' }}
+      >
+        <motion.g
+          style={{ transformOrigin: '0px 6px', filter: 'drop-shadow(0 0 3px rgba(255, 138, 30, 0.85))' }}
+          animate={
+            reduceMotion
+              ? { scaleY: 1, rotate: 0 }
+              : { scaleY: [1, 1.18, 0.9, 1.05, 1], rotate: [-3, 3, -2, 2, -3] }
+          }
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { duration: 0.85, delay: flickerDelay, repeat: Infinity, ease: 'easeInOut' }
+          }
+        >
+          <path d={FLAME_PATH} fill={`url(#${gradId})`} transform={`translate(${-12 * s},${-12 * s}) scale(${s})`} />
         </motion.g>
       </motion.g>
     </g>
@@ -239,30 +325,61 @@ function DecorativeFrameSvg({ frame }) {
         </svg>
       );
 
-    case 'frame-propeller-hat': {
-      const clipId = `beanie-clip-${reactId}`;
+    case 'frame-crown': {
+      const goldId = `crown-gold-${reactId}`;
+      const crownScale = 1.9;
+      const sparkles = [
+        { angle: 25, radius: 70, duration: 7, delay: 0, reverse: false, twinkleDelay: 0, color: '#fff2b8', size: 10 },
+        { angle: 155, radius: 62, duration: 8.5, delay: 0.5, reverse: true, twinkleDelay: 0.3, color: '#ffe066', size: 9 },
+        { angle: 265, radius: 74, duration: 6, delay: 1, reverse: false, twinkleDelay: 0.6, color: '#fff7d6', size: 11 },
+      ];
       return (
         <svg className={styles.decorFrame} viewBox="0 0 160 160" aria-hidden="true">
           <defs>
-            <clipPath id={clipId}>
-              <path d="M50 12 Q80 -20 110 12 Z" />
-            </clipPath>
+            <linearGradient id={goldId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fff6d0" />
+              <stop offset="45%" stopColor="#f2c94c" />
+              <stop offset="100%" stopColor="#b8862a" />
+            </linearGradient>
           </defs>
-          <g clipPath={`url(#${clipId})`}>
-            <rect x="50" y="-25" width="15" height="40" fill="#e0503c" />
-            <rect x="65" y="-25" width="15" height="40" fill="#f2b46b" />
-            <rect x="80" y="-25" width="15" height="40" fill="#3fa796" />
-            <rect x="95" y="-25" width="15" height="40" fill="#8a9a5b" />
+          <g
+            className={styles.crownBob}
+            style={{ filter: 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35))' }}
+            transform={`translate(80, 22) scale(${crownScale}) translate(-12, -12)`}
+          >
+            <path d={CROWN_PATH} fill={`url(#${goldId})`} stroke="#8a5a1f" strokeWidth="0.6" />
+            <path d={CROWN_BASE_PATH} fill="none" stroke="#8a5a1f" strokeWidth="1.5" strokeLinecap="round" />
           </g>
-          <path d="M50 12 Q80 -20 110 12" fill="none" stroke="#2a2a2a" strokeWidth="2" />
-          <ellipse cx="80" cy="12" rx="32" ry="6" fill="none" stroke="#2a2a2a" strokeWidth="2" />
-          <circle cx="80" cy="-19" r="3" fill="#f2c94c" stroke="#2a2a2a" strokeWidth="1" />
-          <line x1="80" y1="-19" x2="80" y2="-30" stroke="#555" strokeWidth="2" />
-          <g className={styles.propellerSpin} style={{ transformOrigin: '80px -30px' }}>
-            <ellipse cx="80" cy="-30" rx="16" ry="4" fill="#e0503c" />
-            <ellipse cx="80" cy="-30" rx="4" ry="16" fill="#3fa796" />
-            <circle cx="80" cy="-30" r="3" fill="#f2c94c" />
-          </g>
+          {sparkles.map((s, i) => (
+            <Sparkle key={i} {...s} />
+          ))}
+        </svg>
+      );
+    }
+
+    case 'frame-flame': {
+      const flames = [
+        { angle: 0, radius: 74, duration: 5, delay: 0, reverse: false, flickerDelay: 0 },
+        { angle: 72, radius: 74, duration: 5, delay: 0.2, reverse: false, flickerDelay: 0.1 },
+        { angle: 144, radius: 74, duration: 5, delay: 0.4, reverse: false, flickerDelay: 0.2 },
+        { angle: 216, radius: 74, duration: 5, delay: 0.6, reverse: false, flickerDelay: 0.3 },
+        { angle: 288, radius: 74, duration: 5, delay: 0.8, reverse: false, flickerDelay: 0.4 },
+      ];
+      return (
+        <svg className={styles.decorFrame} viewBox="0 0 160 160" aria-hidden="true">
+          <circle
+            cx="80"
+            cy="80"
+            r="74"
+            fill="none"
+            stroke="#ff8a1e"
+            strokeWidth="2"
+            strokeOpacity="0.35"
+            className={styles.flameGlow}
+          />
+          {flames.map((f, i) => (
+            <Flame key={i} {...f} />
+          ))}
         </svg>
       );
     }

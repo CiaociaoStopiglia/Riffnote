@@ -27,6 +27,7 @@ import { db, auth } from '../lib/firebase';
 import { changeEmail, changePassword, deleteAccount } from '../lib/account';
 import { useAuth } from '../context/AuthContext';
 import AvatarFrame, { AVATAR_FRAMES } from '../components/AvatarFrame';
+import { isProUser } from '../lib/pro';
 import { generateGithubCardPreviewUrl, downloadGithubCard } from '../lib/githubCard';
 import { useTheme } from '../context/ThemeContext';
 import styles from './page.module.css';
@@ -299,6 +300,7 @@ export default function SettingsPage() {
   }
 
   const isGoogleAccount = !!user?.providerData.some((p) => p.providerId === 'google.com');
+  const isPro = isProUser(user);
 
   async function handleDeleteAccount() {
     setDeleteError('');
@@ -426,32 +428,47 @@ export default function SettingsPage() {
                 </div>
 
                 <div className={styles.frameGrid}>
-                  {AVATAR_FRAMES.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      className={`${styles.frameOption} ${
-                        form.avatarFrame === f.id ? styles.frameOptionActive : ''
-                      }`}
-                      onClick={() => updateField('avatarFrame', f.id)}
-                    >
-                      <div className={styles.framePreview}>
-                        <AvatarFrame frame={f.id}>
-                          <div className={styles.framePreviewAvatar}>
-                            {user.photoURL ? (
-                              <img src={user.photoURL} alt="" />
-                            ) : (
-                              (user.displayName || user.email || '?').charAt(0).toUpperCase()
-                            )}
-                          </div>
-                        </AvatarFrame>
-                      </div>
-                      <div className={styles.frameLabelRow}>
-                        <span className={styles.frameLabel}>{f.label}</span>
-                        {f.isNew && <span className={styles.frameBadge}>novo</span>}
-                      </div>
-                    </button>
-                  ))}
+                  {AVATAR_FRAMES.map((f) => {
+                    const locked = f.pro && !isPro;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        className={`${styles.frameOption} ${
+                          form.avatarFrame === f.id ? styles.frameOptionActive : ''
+                        } ${locked ? styles.frameOptionLocked : ''}`}
+                        onClick={() => {
+                          if (locked) {
+                            toast('Essa moldura é exclusiva para assinantes PRO.');
+                            return;
+                          }
+                          updateField('avatarFrame', f.id);
+                        }}
+                      >
+                        <div className={styles.framePreview}>
+                          <AvatarFrame frame={f.id}>
+                            <div className={styles.framePreviewAvatar}>
+                              {user.photoURL ? (
+                                <img src={user.photoURL} alt="" />
+                              ) : (
+                                (user.displayName || user.email || '?').charAt(0).toUpperCase()
+                              )}
+                            </div>
+                          </AvatarFrame>
+                          {locked && (
+                            <span className={styles.frameLock}>
+                              <Lock size={14} />
+                            </span>
+                          )}
+                        </div>
+                        <div className={styles.frameLabelRow}>
+                          <span className={styles.frameLabel}>{f.label}</span>
+                          {f.pro && <span className={`${styles.frameBadge} ${styles.frameBadgePro}`}>PRO</span>}
+                          {!f.pro && f.isNew && <span className={styles.frameBadge}>novo</span>}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <button type="button" className={styles.saveBtn} onClick={handleSaveProfile} disabled={savingProfile} style={{ marginTop: 20 }}>
