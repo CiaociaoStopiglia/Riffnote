@@ -417,7 +417,37 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
- 
+
+/* ---------- excluir conta ---------- */
+
+.dangerCard {
+  border-color: rgba(214, 69, 69, 0.4);
+}
+
+.dangerBtn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--red, #d64545);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.dangerBtn:hover {
+  filter: brightness(1.1);
+}
+
+.dangerBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* ---------- Conta: e-mail e senha ---------- */
  
 .currentValue {

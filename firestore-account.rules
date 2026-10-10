@@ -1,0 +1,34 @@
+// Regras de segurança do Firestore pra exclusão de conta (LGPD, art. 18 IX).
+//
+// COMO USAR: no console do Firebase > Firestore Database > Regras, cole o
+// conteúdo abaixo DENTRO do bloco `match /databases/{database}/documents { ... }`
+// que já existe (junto com as regras atuais do site) e publique.
+//
+// Este arquivo NÃO é lido automaticamente pelo projeto: ele é só a referência.
+// Código: src/app/lib/account.js -> deleteAccount() / deleteAccountData()
+//
+// O fluxo de excluir conta já reaproveita permissões que o site precisa ter
+// hoje pra funcionar (apagar a própria avaliação, deixar de seguir alguém,
+// apagar a própria lista...). As únicas permissões NOVAS que ele precisa,
+// e que talvez não existam ainda, são as duas abaixo.
+
+// 1) Apagar o próprio doc users/{uid}. Se as regras de `users` já tiverem
+// algo como `allow write: if request.auth.uid == uid`, isso já cobre
+// delete também e essa regra é redundante (não tem problema colar mesmo
+// assim — regras repetidas não conflitam, só a mais permissiva "ganha").
+match /users/{uid} {
+  allow delete: if request.auth != null && request.auth.uid == uid;
+}
+
+// 2) analyticsVisitors hoje só permite leitura/exclusão pelo admin
+// (ver firestore-analytics.rules: "allow read: if isAdmin()" e
+// "allow delete: if false"). Sem isso, o doc de analytics de alguém que
+// excluiu a conta nunca é removido — é a única lacuna conhecida de
+// "direito ao esquecimento" que o código não consegue fechar por conta
+// própria. Esta regra deixa a própria pessoa apagar SÓ o doc dela.
+// Troque o bloco `match /analyticsVisitors/{visitorId}` existente por este:
+match /analyticsVisitors/{visitorId} {
+  allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+  allow create, update: if request.resource.size() < 5000;
+  allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+}

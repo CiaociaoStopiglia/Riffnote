@@ -12,6 +12,20 @@ function fakeRatingFromId(id) {
     return (sum % 5) + 1;
 }
 
+// Álbuns escondidos das listas/charts do site (capa ou conteúdo que a gente
+// não quer mostrar de cara, independente do que a Apple classifica como
+// "explicit" — esse selo da Apple é tão genérico, que marca praticamente
+// todo álbum pop grande, então não dá pra filtrar por ele sem sumir com o
+// chart quase inteiro). Pra bloquear outro álbum, pega o id dele na URL do
+// Apple Music ou no `entry.id` e adiciona aqui.
+const BLOCKED_ALBUM_IDS = new Set([
+    '6799851049', // "She's the Best" - Troye Sivan
+]);
+
+function isBlockedAlbum(id) {
+    return BLOCKED_ALBUM_IDS.has(String(id));
+}
+
 function upscaleArtwork(url, size = 400) {
     if (!url) return null;
     return url.replace(/\/\d+x\d+bb\.(jpg|png)/, `/${size}x${size}bb.$1`);
@@ -26,7 +40,7 @@ export async function fetchTopAlbums({ country = 'us', limit = 12 } = {}) {
         params: { country, limit },
     });
 
-    const entries = data?.feed?.results ?? [];
+    const entries = (data?.feed?.results ?? []).filter((entry) => !isBlockedAlbum(entry.id));
 
     return entries.map((entry) => ({
         id: entry.id,
@@ -49,7 +63,7 @@ export async function fetchNewReleases({ country = 'us', limit = 20 } = {}) {
         params: { country, limit },
     });
 
-    const entries = data?.feed?.results ?? [];
+    const entries = (data?.feed?.results ?? []).filter((entry) => !isBlockedAlbum(entry.id));
 
     return entries.map((entry) => ({
         id: entry.id,
@@ -77,7 +91,9 @@ export async function searchAlbums(term, { limit = 12 } = {}) {
 
     const itunes =
         itunesRes.status === 'fulfilled'
-            ? (itunesRes.value.data?.results ?? []).map((item) => ({
+            ? (itunesRes.value.data?.results ?? [])
+                  .filter((item) => !isBlockedAlbum(item.collectionId))
+                  .map((item) => ({
                   id: item.collectionId,
                   title: item.collectionName,
                   artist: item.artistName,

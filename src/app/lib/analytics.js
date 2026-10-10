@@ -137,7 +137,9 @@ function bump(target, key, n = 1) {
   dirty = true;
 }
 
-function getVisitorId() {
+// Exportado só pra lib/account.js apagar o doc de analytics desta pessoa
+// ao excluir a conta (ver firestore-account.rules pra regra necessária).
+export function getVisitorId() {
   if (visitorId) return visitorId;
   let id = lsGet('rn_vid');
   if (!id) {

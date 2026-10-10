@@ -23,8 +23,8 @@ export const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
 const RESERVED_USERNAMES = [
   'admin', 'afinidade', 'album', 'albuns', 'api', 'artista', 'artistas',
   'comunidade', 'configuracoes', 'descobrir', 'enciclopedia', 'lastfm',
-  'lista', 'login', 'noticias', 'onboarding', 'profile', 'retrospectiva',
-  'tierlist', 'usuarios',
+  'lista', 'login', 'noticias', 'onboarding', 'privacidade', 'profile',
+  'retrospectiva', 'tierlist', 'usuarios',
 ];
 
 export const LINK_KINDS = [

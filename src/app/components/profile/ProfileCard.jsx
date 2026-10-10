@@ -180,6 +180,7 @@ export default function ProfileCard({
             </span>
           )}
           {isProUser({ email: profile.email }) && <ProBadge email={profile.email} />}
+          {badge && <span className={styles.profileBadgePill}>{badge}</span>}
         </h1>
 
         <div className={styles.cardHandle}>

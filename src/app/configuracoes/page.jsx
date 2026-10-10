@@ -4,13 +4,27 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Input, Select, Spin } from 'antd';
+import { Input, Select, Spin, Modal } from 'antd';
 import toast from 'react-hot-toast';
-import { ArrowLeft, User, ShieldCheck, Lock, Save, Mail, KeyRound, Music, Radio, Disc3, Download } from 'lucide-react';
+import {
+  ArrowLeft,
+  User,
+  ShieldCheck,
+  Lock,
+  Save,
+  Mail,
+  KeyRound,
+  Music,
+  Radio,
+  Disc3,
+  Download,
+  Trash2,
+  AlertTriangle,
+} from 'lucide-react';
 import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { updateProfile as updateAuthProfile } from 'firebase/auth';
 import { db, auth } from '../lib/firebase';
-import { changeEmail, changePassword } from '../lib/account';
+import { changeEmail, changePassword, deleteAccount } from '../lib/account';
 import { useAuth } from '../context/AuthContext';
 import AvatarFrame, { AVATAR_FRAMES } from '../components/AvatarFrame';
 import { generateGithubCardPreviewUrl, downloadGithubCard } from '../lib/githubCard';
@@ -104,6 +118,13 @@ export default function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
+
+  // --- excluir conta ---
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     if (!loadingUser && !user) {
@@ -274,6 +295,37 @@ export default function SettingsPage() {
       setPasswordError(map[err.code] || 'Não consegui trocar a senha. Tenta de novo.');
     } finally {
       setSavingPassword(false);
+    }
+  }
+
+  const isGoogleAccount = !!user?.providerData.some((p) => p.providerId === 'google.com');
+
+  async function handleDeleteAccount() {
+    setDeleteError('');
+    if (deleteConfirmText.trim().toUpperCase() !== 'EXCLUIR') {
+      setDeleteError('Digite EXCLUIR pra confirmar.');
+      return;
+    }
+    if (!isGoogleAccount && !deletePassword) {
+      setDeleteError('Confirma sua senha atual.');
+      return;
+    }
+
+    setDeletingAccount(true);
+    try {
+      await deleteAccount(deletePassword);
+      toast.success('Sua conta e seus dados foram apagados.');
+      router.push('/');
+    } catch (err) {
+      const map = {
+        'auth/wrong-password': 'Senha atual incorreta.',
+        'auth/invalid-credential': 'Senha atual incorreta.',
+        'auth/requires-recent-login': 'Por segurança, saia e entre de novo antes de excluir a conta.',
+        'auth/popup-closed-by-user': 'Você fechou a janela de confirmação do Google antes de terminar.',
+      };
+      setDeleteError(map[err.code] || 'Não consegui excluir sua conta. Tenta de novo.');
+    } finally {
+      setDeletingAccount(false);
     }
   }
 
@@ -648,6 +700,33 @@ export default function SettingsPage() {
                   </div>
                 )}
               </div>
+
+              <div className={`${styles.card} ${styles.dangerCard}`}>
+                <div className={styles.cardTitle}>
+                  <AlertTriangle size={16} style={{ display: 'inline', verticalAlign: '-3px', marginRight: 6 }} />
+                  Excluir conta
+                </div>
+                <div className={styles.cardSub}>
+                  Apaga seu perfil, avaliações, listas, resenhas, curtidas, seguidores e seguindo.
+                  Não tem como desfazer. Veja a{' '}
+                  <Link href="/privacidade" style={{ color: 'var(--accent)' }}>Política de Privacidade</Link> pra
+                  mais detalhes sobre o que guardamos.
+                </div>
+
+                <button
+                  type="button"
+                  className={styles.dangerBtn}
+                  onClick={() => {
+                    setDeleteError('');
+                    setDeletePassword('');
+                    setDeleteConfirmText('');
+                    setDeleteModalOpen(true);
+                  }}
+                >
+                  <Trash2 size={15} />
+                  Excluir minha conta
+                </button>
+              </div>
             </>
           )}
 
@@ -730,6 +809,49 @@ export default function SettingsPage() {
           )}
         </div>
       </div>
+
+      <Modal
+        open={deleteModalOpen}
+        onCancel={() => setDeleteModalOpen(false)}
+        footer={null}
+        title="Excluir sua conta"
+      >
+        <p className={styles.cardSub} style={{ marginTop: 0 }}>
+          Isso apaga seu perfil, avaliações, resenhas, listas, curtidas e relações de seguir —
+          permanentemente. Não dá pra desfazer.
+        </p>
+
+        {!isGoogleAccount && (
+          <div className={styles.field}>
+            <label className={styles.label}>Confirma sua senha atual</label>
+            <Input.Password value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} />
+          </div>
+        )}
+
+        <div className={styles.field}>
+          <label className={styles.label}>
+            Digite <strong>EXCLUIR</strong> pra confirmar
+          </label>
+          <Input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} />
+        </div>
+
+        {deleteError && <div className={styles.errorText}>{deleteError}</div>}
+
+        <button
+          type="button"
+          className={styles.dangerBtn}
+          onClick={handleDeleteAccount}
+          disabled={deletingAccount}
+          style={{ marginTop: 10, width: '100%', justifyContent: 'center' }}
+        >
+          <Trash2 size={15} />
+          {deletingAccount
+            ? 'Excluindo…'
+            : isGoogleAccount
+              ? 'Confirmar com o Google e excluir'
+              : 'Excluir minha conta pra sempre'}
+        </button>
+      </Modal>
     </div>
   );
 }

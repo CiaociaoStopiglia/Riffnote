@@ -995,6 +995,7 @@ export default function Home() {
         </div>
         <div className={styles.footerLegal}>
           <span>RIFFNOTE © 2026</span>
+          <Link href="/privacidade">Privacidade</Link>
           <span>feito por quem vive de fone no ouvido</span>
         </div>
       </footer>

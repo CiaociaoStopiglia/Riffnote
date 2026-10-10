@@ -355,6 +355,23 @@ html[data-theme='light'] .themeSwatchLine {
   vertical-align: middle;
 }
 
+/* Selo simples ao lado do nome: ADM, Colaborador, First Member (ver lib/admin.js). */
+.profileBadgePill {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  cursor: default;
+  vertical-align: middle;
+}
+
 @keyframes verifiedSpin {
   to {
     transform: rotate(360deg);
