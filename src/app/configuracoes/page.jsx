@@ -28,7 +28,7 @@ import { changeEmail, changePassword, deleteAccount } from '../lib/account';
 import { downloadMyData } from '../lib/exportData';
 import { hasPassword, socialLoginName } from '../lib/socialLogin';
 import StatsToggle from '../components/StatsToggle';
-import MascotToggle from '../components/mascot/MascotToggle';
+import RiffoSettings from '../components/riffo/RiffoSettings';
 import { useAuth } from '../context/AuthContext';
 import AvatarFrame, { AVATAR_FRAMES } from '../components/AvatarFrame';
 import { isProUser } from '../lib/pro';
@@ -450,12 +450,17 @@ export default function SettingsPage() {
               </div>
 
               <div className={styles.card}>
-                <div className={styles.cardTitle}>Mascote</div>
+                <div className={styles.cardTitle}>Riffo</div>
                 <div className={styles.cardSub}>
-                  Ele fica com você pelo site: passe o mouse de um lado pro outro pra fazer cócegas, segure e
-                  jogue pra onde quiser. Pra trocar o bicho ou a cor, use o botão de paleta em cima dele.
+                  {isPro
+                    ? 'A criatura que anda com você pelo site. Pra trocar de Riffo, de cor ou de comportamento, '
+                    : 'Uma criatura que anda com você pelo site e ajuda com os álbuns. Exclusivo PRO: '}
+                  <Link href="/riffos" style={{ color: 'var(--accent)' }}>
+                    {isPro ? 'abra a tela dos Riffos' : 'conheça os Riffos'}
+                  </Link>
+                  .
                 </div>
-                <MascotToggle />
+                {isPro && <RiffoSettings only="visible" />}
               </div>
 
               <div className={styles.card}>

@@ -1,6 +1,6 @@
-// src/app/lib/mascotPhysics.js
+// src/app/lib/riffoPhysics.js
 //
-// Física do mascote, sem React nem DOM: recebe o corpo, devolve o próximo
+// Física dos Riffos, sem React nem DOM: recebe o corpo, devolve o próximo
 // passo. Unidades: px, segundos e graus.
 
 const FRICTION = 1.5; // quanto maior, mais cedo para de deslizar
@@ -8,6 +8,7 @@ const BOUNCE = 0.72; // velocidade que sobra depois de bater na parede
 const MAX_SPEED = 3200;
 const FOLLOW_SPEED = 460;
 const FOLLOW_GAP = 95; // distância em que fica do mouse quando segue
+const GROUND_FRICTION = 5;
 const MAX_STEP = 1 / 60;
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -23,6 +24,9 @@ export const createBody = (x, y) => ({
   squashV: 0,
   hits: 0, // batidas desde o último arremesso
 });
+
+/** Velocidade que faz o corpo deslizar (dx, dy) e parar bem ali. */
+export const glideVelocity = (dx, dy) => ({ vx: dx * FRICTION, vy: dy * FRICTION });
 
 /** Velocidade do arremesso a partir das últimas posições do ponteiro. */
 export function throwVelocity(samples, now) {
@@ -65,7 +69,7 @@ function bounceAxis(body, axis, speed, max) {
   body.spin *= -0.7;
 }
 
-function substep(body, dt, bounds, { drag, follow }) {
+function substep(body, dt, bounds, { drag, follow, gravity = 0 }) {
   if (drag) {
     // Na mão: cola no ponteiro e balança pendurado conforme o movimento.
     body.vx = (drag.x - body.x) / dt;
@@ -84,14 +88,18 @@ function substep(body, dt, bounds, { drag, follow }) {
       body.vx += ((dx / distance) * speed - body.vx) * ease;
       body.vy += ((dy / distance) * speed - body.vy) * ease;
     } else {
-      const decay = Math.exp(-(follow ? 8 : FRICTION) * dt);
+      const onFloor = gravity && body.y >= bounds.h - 0.5;
+      const decay = Math.exp(-(follow ? 8 : onFloor ? GROUND_FRICTION : FRICTION) * dt);
       body.vx *= decay;
-      body.vy *= decay;
+      // Com gravidade só o chão freia a queda; sem ela, desliza e para.
+      body.vy = gravity ? body.vy + gravity * dt : body.vy * decay;
     }
     body.x += body.vx * dt;
     body.y += body.vy * dt;
     bounceAxis(body, 'x', 'vx', bounds.w);
     bounceAxis(body, 'y', 'vy', bounds.h);
+    // Quiques cada vez menores não terminariam nunca: assenta no chão.
+    if (gravity && body.y >= bounds.h && Math.abs(body.vy) < 90) body.vy = 0;
 
     if (Math.hypot(body.vx, body.vy) > 260 && !follow) {
       body.angle += body.spin * dt;
@@ -108,7 +116,7 @@ function substep(body, dt, bounds, { drag, follow }) {
 
 /**
  * Avança `dt` segundos. `bounds` é o espaço livre ({ w, h }); `drag` e `follow`
- * são alvos { x, y } ou null. Devolve true enquanto ainda há movimento.
+ * são alvos { x, y } ou null; `gravity` em px/s² puxa pro chão. Devolve true enquanto ainda há movimento.
  */
 export function stepBody(body, dt, bounds, targets = {}) {
   // Divide quadros longos (aba travada) pra não atravessar a parede.
@@ -121,6 +129,7 @@ export function stepBody(body, dt, bounds, targets = {}) {
   if (targets.drag) return true;
 
   const moving =
+    (targets.gravity && body.y < bounds.h - 0.5) ||
     Math.hypot(body.vx, body.vy) > 6 ||
     Math.abs(body.spin) > 2 ||
     Math.abs(body.angle - Math.round(body.angle / 360) * 360) > 0.3 ||

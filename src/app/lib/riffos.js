@@ -1,333 +1,219 @@
-// src/app/lib/mascots.js
+// src/app/lib/riffos.js
 //
-// Os mascotes: silhuetas chapadas (viewBox 100×100) com dois olhos em pílula.
-// As onze últimas vieram do projeto Cusco; as outras seguem o mesmo estilo.
-// Aqui ficam só os dados e a escolha da pessoa; a "vida" está em
-// components/mascot/ e a física em mascotPhysics.js.
+// Os Riffos: criaturas feitas de coisas da música que ajudam quem é PRO.
+// Aqui ficam só os dados e a escolha da pessoa. A "vida" está em
+// components/riffo/, a física em riffoPhysics.js e a ajuda em riffoHelp.js.
 
 const circle = (cx, cy, r) =>
   `M${cx - r} ${cy}A${r} ${r} 0 1 1 ${cx + r} ${cy}A${r} ${r} 0 1 1 ${cx - r} ${cy}Z`;
+const box = (x, y, w, h, r) =>
+  `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
 
 /**
- * fills: corpo, na cor do mascote      | strokes: traços (alça, rabo, antena)
- * highlights: brilho por cima do corpo | marks: detalhes na cor dos olhos
- * round: arredonda os cantos dos fills | eyes: centro de cada olho
+ * parts: desenhadas em ordem, em viewBox 100×100.
+ *   d      caminho          tone  'body' | 'shade' | 'light' | 'dark'
+ *   line   espessura, se for traço em vez de área
+ *   move   'spin' | 'swing' | 'pulse' | 'wave', em volta do ponto `at`
+ * eyes: centro de cada olho (pode ter um só) | feet: onde cada pé pisa
+ * says: o que fala ao levar cócegas
  */
-export const MASCOTS = {
-  vinil: {
-    name: 'Vinil',
-    fills: [circle(50, 50, 42)],
-    highlights: ['M50 50L20 20.6A42 42 0 0 1 36 10.4Z', 'M50 50L80 79.4A42 42 0 0 1 64 89.6Z'],
-    eyes: [[41, 48], [59, 48]],
-  },
-  fone: {
-    name: 'Fone',
-    fills: [
-      circle(50, 60, 27),
-      'M10 56C10 50 14 47 18 47L24 47L24 79L18 79C14 79 10 76 10 70Z',
-      'M90 56C90 50 86 47 82 47L76 47L76 79L82 79C86 79 90 76 90 70Z',
-    ],
-    strokes: ['M18 52C18 2 82 2 82 52'],
-    strokeWidth: 8,
-    eyes: [[41, 58], [59, 58]],
-  },
-  fita: {
-    name: 'Fita cassete',
-    fills: [
-      'M6 30C6 23 10 19 17 19L83 19C90 19 94 23 94 30L94 70C94 77 90 81 83 81L17 81C10 81 6 77 6 70Z',
-    ],
-    highlights: [
-      'M20 46C20 37 25 32 34 32L66 32C75 32 80 37 80 46C80 55 75 60 66 60L34 60C25 60 20 55 20 46Z',
-      'M30 81L34 70L66 70L70 81Z',
-    ],
-    eyes: [[37, 46], [63, 46]],
-    eyeScale: 0.9,
-  },
-  ovo: {
-    name: 'Ovo',
-    fills: ['M50 9C67 9 82 37 82 59C82 79 68 91 50 91C32 91 18 79 18 59C18 37 33 9 50 9Z'],
-    eyes: [[42, 50], [59, 50]],
-  },
-  fantasma: {
-    name: 'Fantasma',
-    fills: [
-      'M50 9C68 9 78 23 78 42L81 84C81 91 74 92 70 86C67 82 63 82 60 87C57 92 53 92 50 87C47 92 43 92 40 87C37 82 33 82 30 86C26 92 19 91 19 84L22 42C22 23 32 9 50 9Z',
-    ],
-    eyes: [[42, 38], [59, 38]],
-  },
-  caneca: {
-    name: 'Caneca',
-    fills: ['M12 24C12 16 68 16 68 24L68 76C68 86 62 90 54 90L26 90C18 90 12 86 12 76Z'],
-    strokes: ['M67 40C92 36 92 72 67 68'],
-    strokeWidth: 9,
-    eyes: [[32, 48], [49, 48]],
-  },
-  livro: {
-    name: 'Livro',
-    fills: [
-      'M50 26C42 17 24 15 11 19C8 20 7 22 7 25L7 74C7 78 9 79 12 78C24 75 40 76 50 85C60 76 76 75 88 78C91 79 93 78 93 74L93 25C93 22 92 20 89 19C76 15 58 17 50 26Z',
-    ],
-    eyes: [[41, 48], [59, 48]],
-  },
-  paleta: {
-    name: 'Paleta',
-    fills: [
-      'M52 14C77 14 93 30 93 50C93 70 76 86 52 86C40 86 40 76 44 70C48 63 40 58 32 62C20 68 7 62 7 48C7 28 27 14 52 14Z',
-    ],
-    eyes: [[48, 38], [65, 38]],
-  },
-  controle: {
-    name: 'Controle',
-    fills: [
-      'M28 24C36 24 38 28 50 28C62 28 64 24 72 24C86 24 94 48 95 68C96 82 82 86 75 76C70 69 66 66 58 66L42 66C34 66 30 69 25 76C18 86 4 82 5 68C6 48 14 24 28 24Z',
-    ],
-    eyes: [[41, 46], [59, 46]],
-  },
-  estrela: {
-    name: 'Estrela',
-    fills: [
-      'M50 17L60.6 38.4L84.2 41.9L67.1 58.6L71.2 82.1L50 71L28.8 82.1L32.9 58.6L15.8 41.9L39.4 38.4Z',
-    ],
-    round: 13,
-    eyes: [[42, 52], [58, 52]],
-    eyeScale: 0.9,
-  },
-  gato: {
-    name: 'Gato',
-    fills: [
-      'M20 12C26 12 32 19 37 24C45 22 53 22 61 24C66 19 72 12 78 12C82 20 82 32 80 41C83 56 77 64 71 67L73 86C73 92 25 92 25 86L27 67C21 64 15 56 18 41C16 32 16 20 20 12Z',
-    ],
-    strokes: ['M70 84C90 86 94 70 85 63'],
-    strokeWidth: 8,
-    eyes: [[41, 44], [58, 44]],
-  },
-  lampada: {
-    name: 'Lâmpada',
-    fills: [
-      'M50 7C72 7 86 22 86 41C86 57 73 62 67 73C66 75 34 75 33 73C27 62 14 57 14 41C14 22 28 7 50 7Z',
-      'M36 72L64 72L63 85C61 94 39 94 37 85Z',
-    ],
-    eyes: [[41, 40], [59, 40]],
-  },
-  vaso: {
-    name: 'Vasinho',
-    fills: [
-      'M20 46C20 42 23 40 27 40L73 40C77 40 80 42 80 46L80 54C80 58 78 60 75 60L70 86C69 91 66 93 62 93L38 93C34 93 31 91 30 86L25 60C22 60 20 58 20 54Z',
-      'M49 33C36 37 19 31 14 14C32 10 48 16 49 33Z',
-      'M51 28C52 12 69 3 88 6C87 23 70 34 51 28Z',
-    ],
-    strokes: ['M50 42L50 24'],
-    strokeWidth: 8,
-    eyes: [[41, 65], [59, 65]],
-  },
-  nuvem: {
-    name: 'Nuvem',
-    fills: [
-      'M26 80C12 80 4 71 4 60C4 49 12 42 22 41C25 26 37 18 51 18C66 18 76 28 79 42C90 43 96 51 96 61C96 72 88 80 76 80Z',
-    ],
-    eyes: [[42, 53], [60, 53]],
-  },
-  lupa: {
-    name: 'Lupa',
-    fills: [circle(41, 41, 33)],
-    strokes: ['M66 66L87 87'],
-    strokeWidth: 14,
-    eyes: [[33, 40], [50, 40]],
-  },
-  escudo: {
-    name: 'Escudo',
-    fills: ['M50 9C62 18 74 21 84 20C86 20 87 21 87 23C88 56 78 80 50 92C22 80 12 56 13 23C13 21 14 20 16 20C26 21 38 18 50 9Z'],
-    eyes: [[41, 46], [59, 46]],
-  },
-  balao: {
-    name: 'Balão de fala',
-    fills: [
-      'M24 13L76 13C87 13 94 20 94 31L94 55C94 66 87 73 76 73L48 73L31 90C28 93 24 91 24 87L24 73C13 73 6 66 6 55L6 31C6 20 13 13 24 13Z',
-    ],
-    eyes: [[41, 42], [59, 42]],
-  },
-  chapeu: {
-    name: 'Chapéu de bruxa',
-    fills: [
-      'M30 66C34 46 36 22 52 10C60 5 76 14 78 22C79 27 72 26 66 25C64 36 68 52 72 66C84 68 95 74 95 79C95 88 75 91 50 91C25 91 5 88 5 79C5 74 18 68 30 66Z',
-    ],
-    eyes: [[43, 58], [59, 58]],
-  },
-  coelho: {
-    name: 'Coelho',
-    fills: [
-      'M33 46C23 32 21 8 31 7C42 6 47 26 45 42Z',
-      'M67 46C77 32 79 8 69 7C58 6 53 26 55 42Z',
-      'M50 36C70 36 82 50 82 66C82 82 68 92 50 92C32 92 18 82 18 66C18 50 30 36 50 36Z',
-    ],
-    eyes: [[41, 62], [59, 62]],
-  },
-  camera: {
-    name: 'Câmera',
-    fills: [
-      'M9 34C9 28 13 26 18 26L29 26L34 18C35 16 37 15 40 15L60 15C63 15 65 16 66 18L71 26L82 26C87 26 91 28 91 34L91 75C91 81 87 84 81 84L19 84C13 84 9 81 9 75Z',
-    ],
-    highlights: [circle(50, 54, 23)],
-    eyes: [[42, 53], [58, 53]],
-    eyeScale: 0.9,
-  },
-  foguete: {
-    name: 'Foguete',
-    fills: [
-      'M50 5C67 17 73 36 69 79L31 79C27 36 33 17 50 5Z',
-      'M31 48C17 55 10 68 13 85C14 88 16 88 18 86C23 81 29 79 35 79Z',
-      'M69 48C83 55 90 68 87 85C86 88 84 88 82 86C77 81 71 79 65 79Z',
-      'M40 78L60 78C60 88 55 93 50 96C45 93 40 88 40 78Z',
+export const RIFFOS = {
+  chiado: {
+    name: 'Chiado',
+    kind: 'Vinil derretido',
+    bio: 'Dormiu no painel do carro, no sol, e nunca mais tocou igual. Jura que agora soa melhor.',
+    color: '#E5484D',
+    parts: [
+      {
+        d: 'M50 7C75 7 91 25 91 47C91 60 88 68 90 79C91 88 81 90 79 81C77 74 72 76 71 84C70 94 59 94 58 85C57 78 50 79 48 85C45 93 35 91 35 83C35 76 29 75 26 80C21 87 12 83 13 75C14 66 9 58 9 47C9 25 25 7 50 7Z',
+        tone: 'body',
+      },
+      { d: 'M20 44C20 29 32 17 47 17', tone: 'shade', line: 3 },
+      { d: 'M80 48C80 62 71 73 57 75', tone: 'shade', line: 3 },
+      { d: circle(50, 47, 22), tone: 'light' },
     ],
     eyes: [[42, 44], [58, 44]],
+    says: ['tsssc!', 'crec, crec!', 'vai riscar!'],
   },
-  passaro: {
-    name: 'Passarinho',
-    fills: [
-      'M17 42C17 24 30 12 46 12C62 12 72 23 74 37L91 44C94 45 94 48 91 49L74 55C74 77 62 91 43 91C22 91 6 76 3 56C3 53 6 52 8 54C13 58 18 56 18 52C17 49 17 46 17 42Z',
+  gravao: {
+    name: 'Gravão',
+    kind: 'Caixa de som',
+    bio: 'Só fala em grave. Quando ri, os vizinhos reclamam e os quadros entortam.',
+    color: '#8B6CFF',
+    parts: [
+      { d: 'M22 16L14 4M78 16L86 4', tone: 'shade', line: 6, move: 'wave', at: [50, 16] },
+      { d: box(13, 13, 74, 76, 15), tone: 'body' },
+      { d: circle(50, 62, 22), tone: 'shade' },
+      { d: circle(50, 62, 14), tone: 'dark', move: 'pulse', at: [50, 62] },
+      { d: circle(50, 62, 5), tone: 'light', move: 'pulse', at: [50, 62] },
     ],
-    eyes: [[45, 38], [61, 38]],
-    eyeScale: 0.9,
+    eyes: [[36, 28], [64, 28]],
+    mouth: null,
+    feet: [[30, 97], [70, 97]],
+    says: ['HU HU HU', 'BUM!', 'treme tudo!'],
   },
-  viralata: {
-    name: 'Vira-lata',
-    fills: [
-      'M50 22C64 22 73 28 78 35C87 33 95 41 94 53C93 63 87 69 81 65C80 74 75 81 67 85C58 89 42 89 33 85C25 81 20 74 19 65C13 69 7 63 6 53C5 41 13 33 22 35C27 28 36 22 50 22Z',
+  agudinha: {
+    name: 'Agudinha',
+    kind: 'Nota altíssima',
+    bio: 'Vive três oitavas acima de todo mundo. Cachorro adora, taça de cristal nem tanto.',
+    color: '#F5B841',
+    parts: [
+      { d: 'M50 28L50 4M41 30L28 10M59 30L72 10M35 38L17 27M65 38L83 27', tone: 'shade', line: 6, move: 'wave', at: [50, 40] },
+      { d: 'M50 22C63 22 70 32 70 45L70 76C70 87 62 91 50 91C38 91 30 87 30 76L30 45C30 32 37 22 50 22Z', tone: 'body' },
+      { d: 'M31 76Q50 85 69 76', tone: 'light', line: 5 },
     ],
-    eyes: [
-      [40.5, 55],
-      [59.5, 55],
-    ],
+    eyes: [[41, 45], [59, 45]],
+    feet: [[41, 98], [59, 98]],
+    says: ['iiiiiih!', 'ui ui ui!', 'fiiiiu!'],
   },
-  orelhudo: {
-    name: 'Orelhudo',
-    fills: [
-      'M23 47C20 35 19 21 24 12C31 14 38 21 42 30C47 28.5 53 28.5 58 30C62 22 70 15 79 16C81 22 77 26 72 28.5C76 33 79 39 78 47C84 56 85 70 77 80C69 89 31 89 23 80C15 70 16 56 23 47Z',
+  palhete: {
+    name: 'Palhete',
+    kind: 'Palheta ninja',
+    bio: 'Some no meio do solo e aparece embaixo do sofá três meses depois. É treino.',
+    color: '#4CC38A',
+    parts: [
+      { d: 'M84 33C92 24 95 38 103 28M84 35C92 34 92 46 100 44', tone: 'shade', line: 6, move: 'wave', at: [84, 34] },
+      { d: 'M50 92C43 92 13 54 11 33C9 16 27 9 50 9C73 9 91 16 89 33C87 54 57 92 50 92Z', tone: 'body' },
+      { d: 'M14 24Q50 34 86 24L88 35Q50 46 12 35Z', tone: 'shade' },
     ],
-    eyes: [
-      [41, 59],
-      [59, 59],
-    ],
+    eyes: [[40, 53], [60, 53]],
+    feet: [[50, 99]],
+    says: ['iááá!', 'golpe baixo!', 'você não me viu'],
   },
-  salsicha: {
-    name: 'Salsicha',
-    fills: [
-      'M19 43C15 35 17 25 25 23C31 21.5 37 25 39 31C53 33 70 33 82 35.5C87 31 94 29 95.5 33.5C97 38 91 40 88.5 42C92.5 48.5 92 60 86 64L86 75C86 79.5 78 79.5 78 75L78 68.5C64 70.5 47 70.5 35 68.5L35 75C35 79.5 27 79.5 27 75L27 66C19 62 13 56.5 10.5 50.5C6.5 48.5 8 42 12.5 41.5C15 41.3 17 42 19 43Z',
+  colo: {
+    name: 'Coló',
+    kind: 'Colcheia topetuda',
+    bio: 'Vale meio tempo e vive atrasada. Gasta a outra metade arrumando o topete.',
+    color: '#3E7BFA',
+    parts: [
+      { d: 'M63 13C66 30 92 26 88 55C82 42 74 41 63 42Z', tone: 'shade', move: 'wave', at: [63, 26] },
+      { d: 'M62 68L62 14', tone: 'body', line: 9 },
+      { d: 'M40 42C58 42 67 53 67 67C67 82 56 91 39 91C22 91 11 82 11 68C11 53 22 42 40 42Z', tone: 'body' },
+      { d: 'M20 60Q24 51 33 50', tone: 'light', line: 4 },
     ],
-    eyes: [
-      [22.5, 37],
-      [31, 37],
-    ],
-    eyeScale: 0.72,
+    eyes: [[31, 65], [49, 65]],
+    feet: [[28, 98], [50, 98]],
+    says: ['meu topete!', 'ih, atrasei', 'lá lá lá!'],
   },
-  osso: {
-    name: 'Osso',
-    fills: [
-      'M27 36C22 24 6 27 8.5 39.5C1.5 45 6.5 59 17 57.5C20 63.5 29 64.5 32 60L68 60C71 64.5 80 63.5 83 57.5C93.5 59 98.5 45 91.5 39.5C94 27 78 24 73 36Z',
+  bemolho: {
+    name: 'Bemolho',
+    kind: 'Bemol caracol',
+    bio: 'Meio tom mais baixo e dez vezes mais devagar. Chega sempre na hora do refrão.',
+    color: '#F76B15',
+    parts: [
+      { d: 'M21 86L21 30', tone: 'light', line: 13 },
+      { d: 'M21 86L86 86', tone: 'light', line: 13 },
+      { d: 'M15 18L9 5M27 18L33 5', tone: 'light', line: 4, move: 'wave', at: [21, 20] },
+      { d: circle(21, 27, 14), tone: 'light' },
+      { d: circle(58, 58, 29), tone: 'body' },
+      { d: 'M58 59C58 52 68 52 69 61C70 72 53 76 47 65C40 51 56 39 69 45', tone: 'shade', line: 5 },
     ],
-    eyes: [
-      [43.5, 48],
-      [56.5, 48],
-    ],
-    eyeScale: 0.78,
+    eyes: [[16, 26], [27, 26]],
+    eyeScale: 0.7,
+    mouth: [21, 35],
+    says: ['caaalma…', 'he… he… he…', 'devagar aí'],
   },
-  patinha: {
-    name: 'Patinha',
-    fills: [
-      'M50 45C66 45 78.5 57.5 78.5 70C78.5 82 67 87 58.5 84.5C54.5 83.3 45.5 83.3 41.5 84.5C33 87 21.5 82 21.5 70C21.5 57.5 34 45 50 45Z',
-      'M15.5 38.5C14 31 18.5 25.5 24 26.5C30 27.5 34 35 32 42C30.5 47.5 25 49.5 21 47.5C18 46 16.2 42.5 15.5 38.5Z',
-      'M33.5 20C33.5 12.5 38 8 43 9C48.5 10 51 17 49.5 24C48 30 43 33 39 31.5C35.5 30 33.5 25.5 33.5 20Z',
-      'M66.5 20C66.5 12.5 62 8 57 9C51.5 10 49 17 50.5 24C52 30 57 33 61 31.5C64.5 30 66.5 25.5 66.5 20Z',
-      'M84.5 38.5C86 31 81.5 25.5 76 26.5C70 27.5 66 35 68 42C69.5 47.5 75 49.5 79 47.5C82 46 83.8 42.5 84.5 38.5Z',
+  susto: {
+    name: 'Susto',
+    kind: 'Sustenido assustado',
+    bio: 'Um sustenido que vive meio tom acima do normal. Se assusta com a própria sombra.',
+    color: '#E5559F',
+    parts: [
+      { d: 'M38 14L33 88M67 12L62 86', tone: 'body', line: 13 },
+      { d: 'M13 38L89 32M11 69L87 63', tone: 'shade', line: 11, move: 'wave', at: [50, 50] },
+      { d: box(26, 28, 48, 45, 14), tone: 'body' },
     ],
-    eyes: [
-      [42, 67],
-      [58, 67],
+    eyes: [[41, 47], [59, 47]],
+    eyeScale: 1.15,
+    feet: [[33, 97], [62, 97]],
+    says: ['AAAI!', 'que susto!', 'avisa antes!'],
+  },
+  perai: {
+    name: 'Peraí',
+    kind: 'Fermata de um olho só',
+    bio: 'Pede pra todo mundo segurar só mais um pouquinho. Está nisso desde 1987.',
+    color: '#3DBFB0',
+    parts: [
+      { d: 'M6 74C6 37 24 15 50 15C76 15 94 37 94 74C94 84 80 84 78 74C75 54 66 43 50 43C34 43 25 54 22 74C20 84 6 84 6 74Z', tone: 'body' },
+      { d: 'M19 43C25 31 34 25 45 24', tone: 'light', line: 5 },
+      { d: circle(50, 68, 23), tone: 'shade', move: 'pulse', at: [50, 68] },
+      { d: circle(50, 68, 17), tone: 'light' },
     ],
+    eyes: [[50, 67]],
+    eyeScale: 1.25,
+    mouth: null,
+    says: ['seguuura…', 'peraí, peraí!', 'só mais um pouco'],
+  },
+  embolada: {
+    name: 'Embolada',
+    kind: 'Fita enrolada',
+    bio: 'A fita escapou em 1994 e ela nunca mais se desenrolou. Anda sempre com uma caneta.',
+    color: '#C9894E',
+    parts: [
+      { d: 'M28 70C10 84 30 100 40 88C48 78 34 70 50 72C68 74 52 96 66 96C82 96 88 82 72 70', tone: 'shade', line: 5, move: 'wave', at: [50, 70] },
+      { d: box(5, 16, 90, 60, 13), tone: 'body' },
+      { d: box(15, 25, 70, 32, 16), tone: 'light' },
+      { d: 'M31 28V33M31 49V54M18 41H23M39 41H44', tone: 'shade', line: 4, move: 'spin', at: [31, 41] },
+      { d: 'M69 28V33M69 49V54M56 41H61M77 41H82', tone: 'shade', line: 4, move: 'spin', at: [69, 41] },
+    ],
+    eyes: [[31, 41], [69, 41]],
     eyeScale: 0.85,
+    mouth: [50, 64],
+    says: ['desenrola!', 'me rebobina!', 'nó de novo não'],
   },
-  cuia: {
-    name: 'Cuia',
-    fills: [
-      'M27 31C27 26 73 26 73 31C81 41 85 57 81 71C77 84 63 91 50 91C37 91 23 84 19 71C15 57 19 41 27 31Z',
-      'M59 31L69 8.5C70 6 74.5 7 73.8 9.8L66.5 32.5Z',
+  fole: {
+    name: 'Fole',
+    kind: 'Sanfona centopeia',
+    bio: 'Respira fundo antes de cada frase. Em junho, some: tem festa todo dia.',
+    color: '#B8F25A',
+    parts: [
+      { d: box(80, 33, 15, 50, 6), tone: 'shade' },
+      { d: box(70, 37, 12, 46, 6), tone: 'body' },
+      { d: box(61, 40, 12, 43, 6), tone: 'shade' },
+      { d: box(52, 40, 12, 43, 6), tone: 'body' },
+      { d: box(43, 37, 12, 46, 6), tone: 'shade' },
+      { d: 'M16 24L10 10M32 24L38 10', tone: 'shade', line: 5, move: 'wave', at: [24, 26] },
+      { d: box(4, 22, 42, 61, 15), tone: 'body' },
+      { d: 'M86 44H90M86 54H90M86 64H90', tone: 'light', line: 4 },
     ],
-    highlights: ['M26 31C26 28 74 28 74 31C74 35 26 35 26 31Z'],
-    eyes: [
-      [41, 59],
-      [59, 59],
-    ],
+    eyes: [[16, 46], [34, 46]],
+    feet: [[16, 92], [34, 92], [58, 92], [76, 92], [90, 92]],
+    says: ['fuóóóm!', 'sem ar, sem ar!', 'olha o São João!'],
   },
-  chaleira: {
-    name: 'Chaleira',
-    fills: [
-      'M25 79C20 61 29 44.5 50 44.5C71 44.5 80 61 75 79C73 85.5 27 85.5 25 79Z',
-      'M29 63C21 59 13 51.5 8.5 45C7 42.5 10.5 40 13 42C19 48 25 52 31 54.5Z',
-      'M31 47C31 21 69 21 69 47L61 47C61 31.5 39 31.5 39 47Z',
-      'M44 44.5C44 38.5 56 38.5 56 44.5Z',
+  tique: {
+    name: 'Tique',
+    kind: 'Metrônomo pontual',
+    bio: 'Nunca perdeu um compasso nem uma chance de avisar que você perdeu.',
+    color: '#8A8A93',
+    parts: [
+      { d: 'M50 74L50 3', tone: 'shade', line: 5, move: 'swing', at: [50, 74] },
+      { d: circle(50, 11, 8), tone: 'light', move: 'swing', at: [50, 74] },
+      { d: 'M40 25L60 25C65 25 67 27 68 31L83 81C84 87 81 90 75 90L25 90C19 90 16 87 17 81L32 31C33 27 35 25 40 25Z', tone: 'body' },
+      { d: 'M28 78H72', tone: 'shade', line: 5 },
     ],
-    eyes: [
-      [42, 65],
-      [58, 65],
-    ],
+    eyes: [[41, 51], [59, 51]],
+    feet: [[32, 98], [68, 98]],
+    says: ['tic tac tic!', 'fora do tempo!', 'um, dois, três…'],
   },
-  bug: {
-    name: 'Bug',
-    fills: [
-      'M50 31C68 31 79 46 79 62C79 78.5 66.5 89 50 89C33.5 89 21 78.5 21 62C21 46 32 31 50 31Z',
-      'M37 33C37 19.5 63 19.5 63 33Z',
+  plugo: {
+    name: 'Plugo',
+    kind: 'Cabo temperamental',
+    bio: 'Dá mau contato quando sente ciúme. Se embola sozinho, ninguém sabe como.',
+    color: '#F2F2EE',
+    parts: [
+      { d: 'M14 78C30 98 92 96 86 74C80 54 30 74 24 52C20 36 32 30 42 30', tone: 'shade', line: 12 },
+      { d: 'M14 78L7 70', tone: 'body', line: 14 },
+      { d: 'M76 26H92', tone: 'light', line: 9, move: 'wave', at: [70, 26] },
+      { d: 'M85 26H86', tone: 'shade', line: 10, move: 'wave', at: [70, 26] },
+      { d: box(34, 7, 43, 39, 13), tone: 'body' },
     ],
-    strokes: [
-      'M43 22C40 15 35 11 29 11',
-      'M57 22C60 15 65 11 71 11',
-      'M24 52L11 46',
-      'M22 65L9 65',
-      'M25 77L13 84',
-      'M76 52L89 46',
-      'M78 65L91 65',
-      'M75 77L87 84',
-    ],
-    eyes: [
-      [42, 57],
-      [58, 57],
-    ],
-  },
-  terminal: {
-    name: 'Terminal',
-    fills: [
-      'M13 25C13 18.5 17.5 15.5 24 15.5L76 15.5C82.5 15.5 87 18.5 87 25L87 65C87 71.5 82.5 74.5 76 74.5L58.5 74.5L62.5 86.5L37.5 86.5L41.5 74.5L24 74.5C17.5 74.5 13 71.5 13 65Z',
-    ],
-    marks: ['M45 59.5L55 59.5'],
-    eyes: [
-      [42, 44],
-      [58, 44],
-    ],
-  },
-  tecla: {
-    name: 'Tecla',
-    fills: [
-      'M13 31C13 21 20 16 30 16L70 16C80 16 87 21 87 31L87 71C87 81 80 86 70 86L30 86C20 86 13 81 13 71Z',
-    ],
-    highlights: ['M23 29C23 25 26 23 30 23L70 23C74 23 77 25 77 29L77 62C77 66 74 68 70 68L30 68C26 68 23 66 23 62Z'],
-    eyes: [
-      [42, 46],
-      [58, 46],
-    ],
-  },
-  lua: {
-    name: 'Lua',
-    fills: [
-      'M63 13C40 15 23 33.5 23 54C23 74.5 40 91 62 91C70.5 91 78.5 87.5 85 81.5C66 81.5 50.5 67 50.5 48.5C50.5 32.5 57.5 20.5 63 13Z',
-    ],
-    eyes: [
-      [32.5, 53],
-      [42.5, 53],
-    ],
-    eyeScale: 0.78,
+    eyes: [[47, 24], [64, 24]],
+    eyeScale: 0.9,
+    says: ['bzzzt!', 'deu curto!', 'mau contato!'],
   },
 };
 
-export const MASCOT_COLORS = [
+export const RIFFO_COLORS = [
   '#F2F2EE',
   '#C9894E',
   '#E5484D',
@@ -342,31 +228,44 @@ export const MASCOT_COLORS = [
   '#8A8A93',
 ];
 
-const EYE_DARK = '#101012';
-const EYE_LIGHT = '#F4F4F0';
+const rgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+const mix = (hex, other, amount) => {
+  const [a, b] = [rgb(hex), rgb(other)];
+  return `#${a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`;
+};
 
-/** Numa cor muito escura, olho preto some: usa olho claro. */
-export function eyeColor(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b < 70 ? EYE_LIGHT : EYE_DARK;
+/** As quatro tintas de um Riffo a partir de uma cor só. */
+export function riffoTones(hex) {
+  const [r, g, b] = rgb(hex);
+  const isDark = 0.299 * r + 0.587 * g + 0.114 * b < 70;
+  // Numa cor muito escura, sombra e olho pretos sumiriam: clareia os dois.
+  return {
+    body: hex,
+    shade: isDark ? mix(hex, '#ffffff', 0.28) : mix(hex, '#141016', 0.36),
+    light: mix(hex, '#ffffff', isDark ? 0.16 : 0.42),
+    dark: isDark ? '#F4F4F0' : '#141016',
+    glint: isDark ? '#141016' : '#ffffff',
+  };
 }
 
 // ---------------- escolha da pessoa (só neste navegador) ----------------
 
-const KEY = 'rn_mascot';
+const KEY = 'rn_riffo';
 // x e y são frações do espaço livre da tela: o lugar vale em qualquer tamanho.
-const DEFAULTS = { shape: 'vinil', color: '#E5484D', visible: true, follow: false, x: 1, y: 1 };
+const DEFAULTS = { shape: 'chiado', visible: true, follow: false, voice: true, x: 1, y: 1 };
 
 const fraction = (n, fallback) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : fallback);
 
 /** O que está salvo pode ser antigo ou ter sido mexido: só passa o que é válido. */
-export function sanitizeMascot(raw) {
+export function sanitizeRiffo(raw) {
   const v = raw && typeof raw === 'object' ? raw : {};
+  const shape = Object.hasOwn(RIFFOS, v.shape) ? v.shape : DEFAULTS.shape;
   return {
-    shape: Object.hasOwn(MASCOTS, v.shape) ? v.shape : DEFAULTS.shape,
-    color: /^#[0-9a-f]{6}$/i.test(v.color) ? v.color : DEFAULTS.color,
+    shape,
+    color: /^#[0-9a-f]{6}$/i.test(v.color) ? v.color : RIFFOS[shape].color,
     visible: v.visible !== false,
     follow: v.follow === true,
+    voice: v.voice !== false,
     x: fraction(v.x, DEFAULTS.x),
     y: fraction(v.y, DEFAULTS.y),
   };
@@ -375,26 +274,26 @@ export function sanitizeMascot(raw) {
 let current = null;
 const listeners = new Set();
 
-export function getMascot() {
+export function getRiffo() {
   if (!current) {
     let saved = null;
     try {
       saved = JSON.parse(localStorage.getItem(KEY));
     } catch {}
-    current = sanitizeMascot(saved);
+    current = sanitizeRiffo(saved);
   }
   return current;
 }
 
-export function setMascot(patch) {
-  current = sanitizeMascot({ ...getMascot(), ...patch });
+export function setRiffo(patch) {
+  current = sanitizeRiffo({ ...getRiffo(), ...patch });
   try {
     localStorage.setItem(KEY, JSON.stringify(current));
   } catch {}
   for (const listener of listeners) listener();
 }
 
-export function subscribeMascot(listener) {
+export function subscribeRiffo(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
@@ -403,12 +302,12 @@ export function subscribeMascot(listener) {
 
 const reactionListeners = new Set();
 
-/** Ex.: reactMascot('done') quando a pessoa salva uma avaliação. */
-export function reactMascot(name) {
+/** Ex.: reactRiffo('done') quando a pessoa salva uma avaliação. */
+export function reactRiffo(name) {
   for (const listener of reactionListeners) listener(name);
 }
 
-export function onMascotReaction(listener) {
+export function onRiffoReaction(listener) {
   reactionListeners.add(listener);
   return () => reactionListeners.delete(listener);
 }

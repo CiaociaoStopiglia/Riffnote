@@ -1,4 +1,4 @@
-/* src/app/components/mascot/Ribbons.module.css */
+/* src/app/components/riffo/Ribbons.module.css */
 .ribbons {
   position: absolute;
   inset: 0;
@@ -15,9 +15,9 @@
   animation: orbit 2.4s cubic-bezier(0.35, 0, 0.3, 1) both;
 }
 
-.bright { stroke: color-mix(in srgb, var(--mascot-color) 30%, #d8f25a); }
-.sun { stroke: color-mix(in srgb, var(--mascot-color) 12%, #ffdc4a); }
-.deep { stroke: color-mix(in srgb, var(--mascot-color) 45%, #0d5560); }
+.bright { stroke: color-mix(in srgb, var(--riffo-color) 30%, #d8f25a); }
+.sun { stroke: color-mix(in srgb, var(--riffo-color) 12%, #ffdc4a); }
+.deep { stroke: color-mix(in srgb, var(--riffo-color) 45%, #0d5560); }
 
 /* A fita nasce, cresce enquanto corre pela órbita e some encolhendo. */
 @keyframes orbit {

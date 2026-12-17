@@ -1,0 +1,300 @@
+/* src/app/riffos/page.module.css */
+.page {
+  min-height: 100vh;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+  color: var(--ink);
+  font-family: var(--ff-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--ink);
+}
+
+.header {
+  margin: 22px 0 24px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.proTag {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e0ab3c, #f0c75e);
+  color: #241a06;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+
+.sub {
+  max-width: 58ch;
+  margin-top: 8px;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+/* ---------------- palco ---------------- */
+/* Pôster: o nome enorme atrás, na cor do Riffo escurecida, e ele na frente. */
+.stage {
+  position: relative;
+  height: clamp(320px, 52vh, 480px);
+  overflow: hidden;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--riffo) 24%, #0e0c11);
+  transition: background 0.4s ease;
+  container-type: inline-size;
+}
+
+/* chão */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 46px;
+  background: color-mix(in srgb, var(--riffo) 38%, #0e0c11);
+  transition: background 0.4s ease;
+}
+
+.bigName {
+  position: absolute;
+  inset: 0 0 46px;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--riffo) 46%, #0e0c11);
+  font-family: var(--ff-inter-tight), var(--ff-inter), sans-serif;
+  /* O nome ocupa a largura do palco, tenha 4 ou 8 letras. */
+  font-size: min(calc(150cqw / var(--letters)), 300px);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18%); }
+}
+
+.actor {
+  --riffo-size: 190px;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 14px;
+  margin-top: 18px;
+}
+
+.name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.kind {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.bio {
+  grid-column: 1 / -1;
+  max-width: 62ch;
+  margin-top: 4px;
+  line-height: 1.55;
+}
+
+/* ---------------- elenco ---------------- */
+.section {
+  margin-top: 44px;
+}
+
+.sectionTitle {
+  margin-bottom: 16px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.cast {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.portrait {
+  width: min(84px, 80%);
+  aspect-ratio: 1;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.member:hover {
+  background: var(--bg-surface);
+  color: var(--ink);
+}
+
+.member:hover .portrait {
+  transform: translateY(-4px) rotate(-4deg);
+}
+
+.memberActive {
+  border-color: var(--ink-faint);
+  background: var(--bg-surface);
+  color: var(--ink);
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+  border: none;
+}
+
+.color {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+
+.color::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+
+.colorActive {
+  box-shadow: 0 0 0 3px var(--bg-void), 0 0 0 5px var(--ink-muted);
+}
+
+.rainbow {
+  background: conic-gradient(#e5484d, #f5b841, #4cc38a, #3e7bfa, #8b6cff, #e5559f, #e5484d);
+}
+
+.rainbow input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ---------------- ajuda e ajustes ---------------- */
+.columns {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  column-gap: 56px;
+}
+
+.skills dt {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.skills dd {
+  margin: 3px 0 18px;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.tryIt {
+  margin-top: 12px;
+  color: var(--ink);
+}
+
+.footnote,
+.locked {
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.footnote {
+  margin-top: 18px;
+  font-size: 0.78rem;
+}
+
+.locked a {
+  color: var(--accent-soft);
+}
+
+.backLink:focus-visible,
+.member:focus-visible,
+.color:focus-visible,
+.rainbow:focus-within {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 18px 16px 64px;
+  }
+
+  .stage {
+    height: 320px;
+    border-radius: 18px;
+  }
+
+  .actor {
+    --riffo-size: 140px;
+  }
+
+  .cast {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bigName {
+    animation: none;
+  }
+}

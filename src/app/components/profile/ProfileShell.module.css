@@ -863,6 +863,7 @@ html[data-theme='light'] .themeSwatchLine {
 .themeSwatchLock {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   display: flex;
   align-items: center;
   justify-content: center;

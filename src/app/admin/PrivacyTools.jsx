@@ -3,10 +3,12 @@
 
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
 import { findUser, listRoles } from '../lib/adminStats';
 import { safeName } from '../lib/names';
 import { cleanExposedEmails } from '../lib/privacyCleanup';
 import { saveRole } from '../lib/roles';
+import { listRecentUsers } from '../lib/users';
 import styles from './page.module.css';
 
 const FLAGS = [
@@ -16,6 +18,16 @@ const FLAGS = [
   ['verified', 'Verificado'],
 ];
 
+const SEARCH_POOL = 300; // contas mais recentes em que a busca por nome procura
+const MAX_MATCHES = 12;
+
+// "joao" acha "João".
+const plain = (text) =>
+  (text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 function roleLabel(role) {
   const labels = FLAGS.filter(([key]) => role[key]).map(([, label]) => label);
   if (role.proSince) labels.push(`PRO desde ${role.proSince.split('-').reverse().join('/')}`);
@@ -23,17 +35,30 @@ function roleLabel(role) {
 }
 
 export default function PrivacyTools() {
+  const { user } = useAuth();
   const [roles, setRoles] = useState(null); // null = não carregou
+  const [rolesError, setRolesError] = useState('');
   const [term, setTerm] = useState('');
   const [person, setPerson] = useState(null);
+  const [matches, setMatches] = useState([]);
   const [draft, setDraft] = useState({});
   const [report, setReport] = useState(null);
   const [busy, setBusy] = useState(false);
 
   function refreshRoles() {
     return listRoles()
-      .then(setRoles)
-      .catch(() => setRoles(null));
+      .then((list) => {
+        setRoles(list);
+        setRolesError('');
+      })
+      .catch((err) => {
+        setRoles(null);
+        setRolesError(
+          err?.code === 'permission-denied'
+            ? 'O Firebase recusou a leitura dos cargos. Publique as regras de firestore-privacidade.rules e recarregue: sem elas, ninguém fica PRO.'
+            : 'Não consegui ler os cargos. Recarregue a página.'
+        );
+      });
   }
 
   useEffect(() => {
@@ -51,19 +76,35 @@ export default function PrivacyTools() {
     }
   }
 
+  function choose(found) {
+    setPerson(found);
+    setMatches([]);
+    setDraft(roles?.find((r) => r.uid === found.uid)?.role || {});
+  }
+
   function handleFind(e) {
     e.preventDefault();
+    if (!term.trim()) return;
     run(async () => {
-      const found = await findUser(term);
-      setPerson(found);
-      setDraft(roles?.find((r) => r.uid === found?.uid)?.role || {});
-      if (!found) toast.error('Não achei essa conta.');
+      setPerson(null);
+      setMatches([]);
+      const exact = await findUser(term);
+      if (exact) return choose(exact);
+      const wanted = plain(term.trim());
+      const people = (await listRecentUsers(SEARCH_POOL)).filter((p) => plain(p.displayName).includes(wanted));
+      if (people.length) setMatches(people.slice(0, MAX_MATCHES));
+      else toast.error('Não achei essa conta.');
     }, 'Não consegui buscar.');
   }
 
   function handleSave() {
     run(async () => {
       await saveRole(person.uid, draft);
+      // O próprio cargo é lido ao abrir o site: recarrega pra ele valer já.
+      if (person.uid === user.uid) {
+        window.location.reload();
+        return;
+      }
       await refreshRoles();
       setPerson(null);
       setTerm('');
@@ -90,13 +131,32 @@ export default function PrivacyTools() {
             className={styles.toolInput}
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            placeholder="@usuário, uid ou e-mail"
+            placeholder="Nome, @usuário ou uid"
             aria-label="Conta"
           />
           <button type="submit" className={styles.refresh} disabled={busy}>
             Buscar
           </button>
+          <button
+            type="button"
+            className={styles.refresh}
+            disabled={busy || !roles}
+            onClick={() => choose({ uid: user.uid, displayName: user.displayName })}
+          >
+            Minha conta
+          </button>
         </form>
+
+        {matches.length > 0 && (
+          <div className={styles.toolRow}>
+            {matches.map((p) => (
+              <button key={p.uid} type="button" className={styles.refresh} onClick={() => choose(p)}>
+                {safeName(p.displayName)}
+                {p.username && ` @${p.username}`}
+              </button>
+            ))}
+          </div>
+        )}
 
         {person && (
           <div className={styles.toolRow}>
@@ -131,6 +191,7 @@ export default function PrivacyTools() {
             {safeName(r.displayName, r.uid)}: {roleLabel(r.role)}
           </p>
         ))}
+        {rolesError && <p role="alert">{rolesError}</p>}
         {roles?.length === 0 && <p className={styles.muted}>Ninguém tem cargo ainda.</p>}
         <p className={styles.footnote}>
           O cargo ADM muda só o visual e o menu. Quem abre este painel é definido na função isAdmin() das

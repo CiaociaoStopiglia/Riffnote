@@ -594,6 +594,7 @@ export default function Home() {
           <Link href="/comunidade">Comunidade</Link>
           <Link href="/noticias">Notícias</Link>
           <Link href="/descobrir">Descobrir</Link>
+          <Link href="/riffos">Riffos</Link>
         </nav>
         <button
           type="button"
@@ -662,6 +663,7 @@ export default function Home() {
             <Link href="/comunidade" onClick={() => setMobileMenuOpen(false)}>Comunidade</Link>
             <Link href="/noticias" onClick={() => setMobileMenuOpen(false)}>Notícias</Link>
             <Link href="/descobrir" onClick={() => setMobileMenuOpen(false)}>Descobrir</Link>
+            <Link href="/riffos" onClick={() => setMobileMenuOpen(false)}>Riffos</Link>
           </motion.nav>
         )}
       </AnimatePresence>

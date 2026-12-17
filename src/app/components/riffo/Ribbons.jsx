@@ -1,4 +1,4 @@
-// src/app/components/mascot/Ribbons.jsx
+// src/app/components/riffo/Ribbons.jsx
 import styles from './Ribbons.module.css';
 
 const ELLIPSE = 'M-84 0A84 34 0 1 1 84 0A84 34 0 1 1 -84 0';
@@ -12,7 +12,7 @@ const RIBBONS = [
 ];
 
 /**
- * Fitas coloridas girando em volta do mascote (quando ele comemora). Cada fita
+ * Fitas coloridas girando em volta do riffoe (quando ele comemora). Cada fita
  * é desenhada duas vezes: inteira atrás dele e só a metade de baixo na frente.
  * Como as duas andam juntas, parece que a fita dá a volta no corpo.
  */
@@ -24,16 +24,16 @@ export default function Ribbons({ layer, color }) {
       overflow="visible"
       aria-hidden="true"
       className={styles.ribbons}
-      style={{ '--mascot-color': color }}
+      style={{ '--riffo-color': color }}
     >
       {front && (
-        <clipPath id="mascot-ribbon-front">
+        <clipPath id="riffo-ribbon-front">
           <rect x="-100" y="0" width="200" height="60" />
         </clipPath>
       )}
       {RIBBONS.map((r) => (
         <g key={r.tilt} transform={`rotate(${r.tilt})`}>
-          <g clipPath={front ? 'url(#mascot-ribbon-front)' : undefined}>
+          <g clipPath={front ? 'url(#riffo-ribbon-front)' : undefined}>
             <path
               d={ELLIPSE}
               pathLength="100"

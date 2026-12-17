@@ -188,7 +188,7 @@ export default function PrivacyPage() {
         <h2>8. Estatísticas e armazenamento no navegador</h2>
         <p>
           Usamos o armazenamento local do navegador pra manter você conectado, lembrar o tema
-          claro/escuro e o seu mascote, lembrar que sua idade foi confirmada, guardar os últimos artistas que
+          claro/escuro e o seu Riffo, lembrar que sua idade foi confirmada, guardar os últimos artistas que
           você abriu e o código aleatório das estatísticas. Não usamos cookies de publicidade. Você pode desligar as estatísticas aqui,
           mesmo sem ter conta:
         </p>

@@ -26,7 +26,8 @@ async function fetchRole(uid) {
     const snap = await Promise.race([getDoc(doc(db, 'roles', uid)), timeout]);
     const role = snap.exists() ? snap.data() : EMPTY;
     cache.set(uid, role);
-  } catch {
+  } catch (err) {
+    console.warn('Não consegui ler o cargo da conta', err?.code || err);
     // Sem permissão/offline: a pessoa aparece sem selo e a próxima tela tenta
     // de novo. Selo nunca pode travar o login nem a página.
     cache.delete(uid);
@@ -44,6 +45,12 @@ export async function loadRoles(uids) {
       return cache.get(uid);
     })
   );
+}
+
+/** Cargo da própria conta: tenta de novo uma vez, pra um tropeço de rede não tirar o PRO. */
+export async function loadOwnRole(uid) {
+  await loadRoles([uid]);
+  if (!cache.has(uid)) await loadRoles([uid]);
 }
 
 /** Cargo já carregado, ou vazio. Aceita o usuário logado ou um perfil com uid. */

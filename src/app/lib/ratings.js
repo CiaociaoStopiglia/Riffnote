@@ -16,8 +16,8 @@ import {
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { logActivity } from './activity';
-import { reactMascot } from './mascots';
 import { isProUser } from './pro';
+import { reactRiffo } from './riffos';
 import { loadRoles } from './roles';
 
 /**
@@ -110,7 +110,7 @@ export async function rateAlbum(uid, album, rating, review = '') {
     }
   });
 
-  reactMascot('done'); // o mascote comemora
+  reactRiffo('done'); // o Riffo comemora
   logActivity(uid, {
     type: 'rated',
     albumId: album.id,

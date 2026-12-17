@@ -15,7 +15,7 @@ import {
 import { deleteDoc, deleteField, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { rememberAge } from '../lib/age';
 import { auth, db } from '../lib/firebase';
-import { loadRoles } from '../lib/roles';
+import { loadOwnRole } from '../lib/roles';
 import { facebookProvider, googleProvider, isFacebookPhoto } from '../lib/socialLogin';
 
 const AuthContext = createContext(null);
@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       // O cargo (PRO, admin…) precisa chegar antes do usuário: as telas
       // perguntam isProUser(user) já no primeiro render.
-      if (firebaseUser) await loadRoles([firebaseUser.uid]);
+      if (firebaseUser) await loadOwnRole(firebaseUser.uid);
       // Saiu ou trocou de conta enquanto carregava: o próximo evento resolve.
       if (auth.currentUser?.uid !== firebaseUser?.uid) return;
       setUser(firebaseUser);
