@@ -718,7 +718,6 @@ export default function AdminPage() {
                   <thead>
                     <tr>
                       <th>Quando</th>
-                      <th>Quem</th>
                       <th>Aparelho</th>
                       <th>Navegador / SO</th>
                       <th>Idioma</th>
@@ -729,9 +728,6 @@ export default function AdminPage() {
                     {(tops?.visitors || []).map((v) => (
                       <tr key={v.id}>
                         <td>{formatTs(v.lastSeen)}</td>
-                        <td>
-                          {v.name || (v.uid ? 'Usuário logado' : 'Anônimo')}
-                        </td>
                         <td>{v.device}</td>
                         <td>
                           {v.browser} / {v.os}

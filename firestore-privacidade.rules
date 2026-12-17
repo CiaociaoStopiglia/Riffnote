@@ -13,6 +13,10 @@
 //   Coleção: notifications | Campo: fromUid | Escopo: Grupo de coleções, Crescente
 // Sem ele, a exclusão de conta para em "notificações enviadas".
 
+// PRAZO DAS ESTATÍSTICAS (uma vez só): Firestore > TTL (vida útil) > Criar política
+//   Grupo de coleções: analyticsVisitors | Campo de carimbo de data/hora: expireAt
+// Apaga sozinho quem não volta há 12 meses, como promete a Política de Privacidade.
+
 function isSelf(uid) {
   return request.auth != null && request.auth.uid == uid;
 }
@@ -34,6 +38,10 @@ match /users/{uid} {
   allow read: if isAdmin();
   allow update: if isAdmin() && onlyChanges(['email']);
   allow delete: if isSelf(uid);
+}
+// A faxina também tira nome e uid das visitas antigas.
+match /analyticsVisitors/{visitorId} {
+  allow read, update: if isAdmin();
 }
 match /communityComments/{id} {
   allow update: if isAdmin() && onlyChanges(['authorName']);

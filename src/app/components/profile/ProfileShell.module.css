@@ -5,8 +5,6 @@
    vermelho de selo de vinil e verde-musgo.
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
-
 .shell {
   --bg-void: #0b0a0d;
   --bg-surface: #17151a;
@@ -18,8 +16,8 @@
   --accent: #c9432b;
   --accent-soft: #e06a4d;
   --moss: #8a9a5b;
-  --font-display: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --font-display: var(--ff-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--ff-space-mono), ui-monospace, monospace;
 
   max-width: 1120px;
   margin: 0 auto;

@@ -8,6 +8,7 @@ import { Input, Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { Disc3, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { ageFrom, MIN_AGE } from '../lib/age';
 import styles from './page.module.css';
 
 function translateAuthError(code) {
@@ -43,6 +44,7 @@ function LoginPageContent() {
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [birthDate, setBirthDate] = useState('');
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -52,6 +54,17 @@ function LoginPageContent() {
       if (tab === 'signup') {
         if (!displayName.trim()) {
           setError('Digite seu nome.');
+          setLoading(false);
+          return;
+        }
+        // Confere antes de criar a conta: de quem não tem idade, não guardamos nada.
+        const age = ageFrom(birthDate);
+        if (age === null || age < MIN_AGE) {
+          setError(
+            age === null
+              ? 'Confere a data de nascimento.'
+              : `Pra criar uma conta é preciso ter ${MIN_AGE} anos ou mais.`
+          );
           setLoading(false);
           return;
         }
@@ -156,6 +169,22 @@ function LoginPageContent() {
               required
             />
           </div>
+
+          {tab === 'signup' && (
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="signup-birth">
+                Data de nascimento
+              </label>
+              <Input
+                id="signup-birth"
+                type="date"
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+                required
+              />
+              <span className={styles.label}>Só pra conferir a idade mínima. Não é enviada nem guardada.</span>
+            </div>
+          )}
 
           {error && <span className={styles.errorText}>{error}</span>}
 

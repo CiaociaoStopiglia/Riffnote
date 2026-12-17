@@ -19,7 +19,7 @@
   min-height: 100vh;
   background: var(--bg-void);
   color: var(--ink);
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--ff-inter), ui-sans-serif, system-ui, sans-serif;
   padding: 60px 32px 80px;
 }
 
@@ -39,7 +39,7 @@
 }
 
 .eyebrow {
-  font-family: 'Space Mono', monospace;
+  font-family: var(--ff-space-mono), monospace;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -49,7 +49,7 @@
 }
 
 .title {
-  font-family: 'Inter Tight', 'Inter', sans-serif;
+  font-family: var(--ff-inter-tight), var(--ff-inter), sans-serif;
   font-weight: 800;
   font-size: clamp(1.7rem, 3.4vw, 2.4rem);
   letter-spacing: -0.02em;
@@ -73,7 +73,7 @@
 .progressLabel {
   display: flex;
   justify-content: space-between;
-  font-family: 'Space Mono', monospace;
+  font-family: var(--ff-space-mono), monospace;
   font-size: 0.74rem;
   color: var(--ink-muted);
   margin-bottom: 8px;

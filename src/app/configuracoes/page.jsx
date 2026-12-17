@@ -25,6 +25,8 @@ import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { updateProfile as updateAuthProfile } from 'firebase/auth';
 import { db, auth } from '../lib/firebase';
 import { changeEmail, changePassword, deleteAccount } from '../lib/account';
+import { downloadMyData } from '../lib/exportData';
+import StatsToggle from '../components/StatsToggle';
 import { useAuth } from '../context/AuthContext';
 import AvatarFrame, { AVATAR_FRAMES } from '../components/AvatarFrame';
 import { isProUser } from '../lib/pro';
@@ -119,6 +121,8 @@ export default function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
+
+  const [downloadingData, setDownloadingData] = useState(false);
 
   // --- excluir conta ---
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -301,6 +305,19 @@ export default function SettingsPage() {
 
   const isGoogleAccount = !!user?.providerData.some((p) => p.providerId === 'google.com');
   const isPro = isProUser(user);
+
+  async function handleDownloadData() {
+    setDownloadingData(true);
+    try {
+      const missing = await downloadMyData(user);
+      if (missing.length) toast.error(`O arquivo saiu incompleto. Faltou: ${missing.join(', ')}.`);
+      else toast.success('Seus dados foram baixados.');
+    } catch (err) {
+      toast.error('Não consegui juntar seus dados. Tenta de novo.');
+    } finally {
+      setDownloadingData(false);
+    }
+  }
 
   async function handleDeleteAccount() {
     setDeleteError('');
@@ -725,6 +742,23 @@ export default function SettingsPage() {
                 )}
               </div>
 
+              <div className={styles.card}>
+                <div className={styles.cardTitle}>Baixar meus dados</div>
+                <div className={styles.cardSub}>
+                  Um arquivo JSON com tudo que o Riffnote guarda sobre você: conta, perfil, avaliações,
+                  resenhas, listas, comentários, seguidores e histórico. É grátis pra todo mundo.
+                </div>
+                <button
+                  type="button"
+                  className={styles.saveBtn}
+                  onClick={handleDownloadData}
+                  disabled={downloadingData}
+                >
+                  <Download size={15} />
+                  {downloadingData ? 'Juntando seus dados…' : 'Baixar meus dados'}
+                </button>
+              </div>
+
               <div className={`${styles.card} ${styles.dangerCard}`}>
                 <div className={styles.cardTitle}>
                   <AlertTriangle size={16} style={{ display: 'inline', verticalAlign: '-3px', marginRight: 6 }} />
@@ -757,6 +791,14 @@ export default function SettingsPage() {
 
           {/* ---------------- PRIVACIDADE ---------------- */}
           {section === 'privacidade' && (
+            <>
+            <div className={styles.card}>
+              <div className={styles.cardTitle}>Estatísticas de uso</div>
+              <div className={styles.cardSub}>
+                Contamos páginas visitadas e tipo de aparelho pra melhorar o site, sem ligar isso ao seu nome.
+              </div>
+              <StatsToggle />
+            </div>
             <div className={styles.card}>
               <div className={styles.cardTitle}>Quem pode responder seu conteúdo</div>
               <div className={styles.cardSub}>
@@ -796,6 +838,7 @@ export default function SettingsPage() {
                 {savingPrivacy ? 'Salvando…' : 'Salvar preferências'}
               </button>
             </div>
+            </>
           )}
 
           {/* ---------------- CARTÃO GITHUB ---------------- */}

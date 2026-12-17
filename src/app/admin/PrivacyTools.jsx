@@ -72,7 +72,7 @@ export default function PrivacyTools() {
   }
 
   function handleClean(apply) {
-    if (apply && !window.confirm('Apagar do banco os e-mails expostos? Não dá pra desfazer.')) return;
+    if (apply && !window.confirm('Apagar do banco os dados expostos? Não dá pra desfazer.')) return;
     run(async () => {
       const result = await cleanExposedEmails({ apply });
       setReport({ apply, result });
@@ -139,10 +139,11 @@ export default function PrivacyTools() {
       </section>
 
       <section className={`${styles.card} ${styles.wide}`}>
-        <h2 className={styles.cardTitle}>E-mails expostos no banco</h2>
+        <h2 className={styles.cardTitle}>Dados pessoais expostos no banco</h2>
         <p className={styles.muted}>
           Remove e-mails gravados por versões antigas do site em perfis, comentários, perguntas, respostas,
-          tier lists e notificações. O login de ninguém é afetado.
+          tier lists e notificações, e o nome que ficava ligado às estatísticas de visita. O login de ninguém é
+          afetado.
         </p>
         <div className={styles.toolRow}>
           <button type="button" className={styles.refresh} onClick={() => handleClean(false)} disabled={busy}>

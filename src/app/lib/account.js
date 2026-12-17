@@ -16,13 +16,12 @@ import {
   getDocs,
   increment,
   query,
-  setDoc,
   updateDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { getVisitorId } from './analytics';
+import { unlinkVisitor } from './analytics';
 
 /**
  * O Firebase exige que a pessoa tenha logado "recentemente" pra fazer
@@ -85,7 +84,7 @@ async function deleteMatching(source) {
   await deleteRefs(snap.docs.map((d) => d.ref));
 }
 
-const ownedBy = (name, field, uid) => query(collection(db, name), where(field, '==', uid));
+export const ownedBy = (name, field, uid) => query(collection(db, name), where(field, '==', uid));
 
 // Apaga os dois lados da relação. Os contadores da outra pessoa são "melhor
 // esforço": ela pode nem existir mais, e isso não pode segurar a exclusão.
@@ -123,13 +122,8 @@ async function deletePhotos() {
   if (!res.ok) throw new Error(`fotos: ${res.status}`);
 }
 
-// Desliga este navegador da pessoa. Grava null em vez de apagar o doc porque
-// a regra de analyticsVisitors já permite isso.
-async function anonymizeVisitor() {
-  await setDoc(doc(db, 'analyticsVisitors', getVisitorId()), { uid: null, name: null }, { merge: true });
-}
-
-const OWN_SUBCOLLECTIONS = [
+// Também usado por exportData.js: o que se apaga é o que se pode baixar.
+export const OWN_SUBCOLLECTIONS = [
   'ratings',
   'trackRatings',
   'activity',
@@ -168,7 +162,7 @@ export async function deleteAccountData(uid) {
         for (const name of OWN_SUBCOLLECTIONS) await deleteMatching(collection(db, 'users', uid, name));
       },
     ],
-    ['dados de visita', anonymizeVisitor],
+    ['dados de visita', unlinkVisitor],
     ['selos', () => deleteDoc(doc(db, 'roles', uid))],
   ];
 

@@ -1,6 +1,7 @@
 // src/app/regras/page.jsx
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { MIN_AGE } from '../lib/age';
 import styles from './page.module.css';
 
 export const metadata = {
@@ -33,7 +34,7 @@ const SECTIONS = [
     rules: [
       ['Tolerância zero com exploração sexual de menores.', 'Qualquer conteúdo que sexualize menores de 18 anos, inclusive desenho, montagem ou imagem feita por IA, leva a banimento permanente e denúncia às autoridades.'],
       ['Não aborde menores com intenção sexual.', 'Também é proibido pedir fotos, contato privado ou encontro a um menor com esse objetivo.'],
-      ['Você precisa ter 13 anos ou mais.', 'Contas de menores de 13 anos são excluídas. Quem tem menos de 18 deve usar o site com o conhecimento dos responsáveis.'],
+      [`Você precisa ter ${MIN_AGE} anos ou mais.`, `Contas de menores de ${MIN_AGE} anos são excluídas. Quem tem menos de 18 deve usar o site com o conhecimento dos responsáveis.`],
     ],
   },
   {

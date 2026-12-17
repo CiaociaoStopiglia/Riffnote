@@ -1,10 +1,11 @@
 // src/app/lib/privacyCleanup.js
 //
-// Faxina de e-mails antigos no Firestore, usada pelo painel /admin. O site
+// Faxina de dados pessoais antigos no Firestore, usada pelo painel /admin. O site
 // parou de gravar e-mail no perfil e de usá-lo como nome; isto limpa o que já
 // tinha sido gravado. Dá pra rodar quantas vezes quiser.
 // Regras necessárias: firestore-privacidade.rules.
-import { collection, collectionGroup, deleteField, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, collectionGroup, deleteField, getDocs, Timestamp, writeBatch } from 'firebase/firestore';
+import { VISITOR_TTL_MS } from './analytics';
 import { db } from './firebase';
 import { safeName } from './names';
 
@@ -18,6 +19,16 @@ const SOURCES = [
     label: 'Perfis com e-mail',
     ref: () => collection(db, 'users'),
     fix: (data) => ('email' in data ? { email: deleteField() } : null),
+  },
+  {
+    // Estatística não pode dizer quem é a pessoa; e toda visita tem prazo.
+    label: 'Visitas identificadas ou sem prazo',
+    ref: () => collection(db, 'analyticsVisitors'),
+    fix: (data) => {
+      if (!('uid' in data || 'name' in data) && data.expireAt) return null;
+      const lastSeen = data.lastSeen?.toMillis?.() ?? Date.now();
+      return { uid: deleteField(), name: deleteField(), expireAt: Timestamp.fromMillis(lastSeen + VISITOR_TTL_MS) };
+    },
   },
   { label: 'Comentários', ref: () => collection(db, 'communityComments'), fix: nameFix('authorName', 'Sem nome') },
   { label: 'Perguntas', ref: () => collection(db, 'communityQuestions'), fix: nameFix('authorName', 'Sem nome') },

@@ -9,7 +9,7 @@ function csvCell(value) {
   return `"${String(value ?? '').replace(/"/g, '""')}"`;
 }
 
-function download(filename, content, mime) {
+export function downloadFile(filename, content, mime) {
   // BOM no CSV pra o Excel abrir acentos corretamente
   const blob = new Blob([mime === 'text/csv' ? '﻿' + content : content], { type: `${mime};charset=utf-8` });
   const url = URL.createObjectURL(blob);
@@ -25,7 +25,7 @@ export function exportRatingsCsv(albums) {
   const rows = albums.map((a) =>
     [a.albumTitle, a.albumArtist, a.rating, ratingDate(a), (a.tags || []).join('; '), a.review].map(csvCell).join(',')
   );
-  download('riffnote-avaliacoes.csv', [header.map(csvCell).join(','), ...rows].join('\n'), 'text/csv');
+  downloadFile('riffnote-avaliacoes.csv', [header.map(csvCell).join(','), ...rows].join('\n'), 'text/csv');
 }
 
 // Markdown pronto pra colar em blog/newsletter: maiores notas primeiro, resenhas como citação.
@@ -41,5 +41,5 @@ export function exportRatingsMarkdown(albums) {
     lines.push('');
   }
 
-  download('riffnote-avaliacoes.md', lines.join('\n'), 'text/markdown');
+  downloadFile('riffnote-avaliacoes.md', lines.join('\n'), 'text/markdown');
 }

@@ -1,9 +1,10 @@
 // src/app/context/AuthContext.jsx
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
   signInWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
@@ -12,11 +13,13 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { deleteField, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { deleteDoc, deleteField, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { rememberAge } from '../lib/age';
 import { auth, db } from '../lib/firebase';
 import { loadRoles } from '../lib/roles';
 
 const AuthContext = createContext(null);
+const NEW_ACCOUNT_MS = 10 * 60_000;
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -52,10 +55,16 @@ export function AuthProvider({ children }) {
     );
   }
 
+  // A tela de cadastro já conferiu a idade antes de chamar isto.
   async function signUp(email, password, displayName) {
     const credential = await createUserWithEmailAndPassword(auth, email, password);
+    rememberAge(credential.user.uid);
     await updateProfile(credential.user, { displayName });
-    await upsertUserDoc(credential.user, { displayName, createdAt: serverTimestamp() });
+    await upsertUserDoc(credential.user, {
+      displayName,
+      createdAt: serverTimestamp(),
+      ageConfirmedAt: serverTimestamp(),
+    });
     return credential.user;
   }
 
@@ -76,7 +85,58 @@ export function AuthProvider({ children }) {
     await signOut(auth);
   }
 
-  const value = { user, loadingUser, signUp, signIn, signInWithGoogle, logOut };
+  /** Esta conta ainda não confirmou a idade? Na dúvida (offline), não trava ninguém. */
+  const needsAgeCheck = useCallback(async (firebaseUser) => {
+    try {
+      const snap = await getDoc(doc(db, 'users', firebaseUser.uid));
+      if (!snap.data()?.ageConfirmedAt) return true;
+      rememberAge(firebaseUser.uid);
+      return false;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  async function confirmAge(firebaseUser) {
+    rememberAge(firebaseUser.uid);
+    await setDoc(
+      doc(db, 'users', firebaseUser.uid),
+      { ageConfirmedAt: serverTimestamp() },
+      { merge: true }
+    ).catch((err) => console.error('Não consegui registrar a confirmação de idade', err));
+  }
+
+  /**
+   * Abaixo da idade mínima. Conta recém-criada ainda está vazia: apaga na hora
+   * ('deleted'). Conta antiga pode ser erro de digitação, então só sai
+   * ('blocked') e a pergunta volta no próximo login.
+   */
+  async function rejectUnderage(firebaseUser) {
+    const isNew = Date.now() - new Date(firebaseUser.metadata.creationTime).getTime() < NEW_ACCOUNT_MS;
+    if (isNew) {
+      try {
+        await deleteDoc(doc(db, 'users', firebaseUser.uid));
+        await deleteUser(firebaseUser);
+        return 'deleted';
+      } catch (err) {
+        console.error('Não consegui apagar a conta de menor de idade', err);
+      }
+    }
+    await signOut(auth);
+    return 'blocked';
+  }
+
+  const value = {
+    user,
+    loadingUser,
+    signUp,
+    signIn,
+    signInWithGoogle,
+    logOut,
+    needsAgeCheck,
+    confirmAge,
+    rejectUnderage,
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

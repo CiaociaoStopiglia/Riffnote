@@ -6,8 +6,10 @@
 // grava agregados por dia, com increment():
 //   analyticsDaily/{YYYY-MM-DD}  -> visitas, pageviews, sessões, APIs, erros…
 //   analyticsVisitors/{visitorId} -> 1 doc por navegador (última visita, aparelho…)
+// Nada aqui diz QUEM é a pessoa: o visitorId é aleatório e nunca vai junto do
+// uid ou do nome. Dá pra desligar em /privacidade e nas Configurações.
 // Isso mantém o custo de escrita baixo (~1 escrita por minuto de uso ativo).
-import { doc, setDoc, increment, serverTimestamp } from 'firebase/firestore';
+import { deleteField, doc, setDoc, increment, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { db } from './firebase';
 
 const TZ = 'America/Sao_Paulo';
@@ -15,6 +17,8 @@ const FLUSH_MS = 60_000;
 const SESSION_GAP_MS = 30 * 60_000;
 const VISITOR_WRITE_MS = 3 * 60_000;
 const IDLE_LIMIT_MS = 60_000;
+// Visitante sem voltar por este tempo é apagado (TTL do Firestore em expireAt).
+export const VISITOR_TTL_MS = 365 * 86_400_000;
 
 export function dayKey(date = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -92,6 +96,11 @@ function lsGet(key) {
     return null;
   }
 }
+function lsRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+}
 function lsSet(key, value) {
   try {
     localStorage.setItem(key, value);
@@ -102,8 +111,36 @@ function lsSet(key, value) {
 // contar infla o painel e gasta escrita do Firestore à toa.
 const BOT_UA = /bot\b|crawl|spider|slurp|headless|lighthouse|phantom|puppeteer|playwright|selenium/i;
 
+const OPT_OUT_KEY = 'rn_no_stats';
+
+/** O navegador pede pra não rastrear? (Global Privacy Control ou Do Not Track) */
+export function browserAsksNoTracking() {
+  return navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
+}
+
+export function isStatsAllowed() {
+  return !browserAsksNoTracking() && lsGet(OPT_OUT_KEY) !== '1';
+}
+
+/** Liga/desliga neste navegador. Desligar também esquece o visitorId. */
+export function setStatsAllowed(allowed) {
+  if (allowed) {
+    lsRemove(OPT_OUT_KEY);
+    return;
+  }
+  lsSet(OPT_OUT_KEY, '1');
+  for (const key of ['rn_vid', 'rn_session_last', 'rn_last_day']) lsRemove(key);
+  visitorId = null;
+  pending = emptyPending();
+  dirty = false;
+}
+
 function isBot() {
   return navigator.webdriver === true || BOT_UA.test(navigator.userAgent);
+}
+
+function shouldTrack() {
+  return !isBot() && isStatsAllowed();
 }
 
 // ---- estado em memória ----
@@ -145,9 +182,7 @@ function bump(target, key, n = 1) {
   dirty = true;
 }
 
-// Exportado só pra lib/account.js apagar o doc de analytics desta pessoa
-// ao excluir a conta (ver firestore-account.rules pra regra necessária).
-export function getVisitorId() {
+function getVisitorId() {
   if (visitorId) return visitorId;
   let id = lsGet('rn_vid');
   if (!id) {
@@ -185,8 +220,10 @@ async function writeVisitor(force = false) {
     browser: ua.browser,
     os: ua.os,
     lang: navigator.language || '',
-    uid: currentUser?.uid || null,
-    name: currentUser?.displayName || null,
+    expireAt: Timestamp.fromMillis(now + VISITOR_TTL_MS),
+    // Versões antigas gravavam quem era; isto apaga.
+    uid: deleteField(),
+    name: deleteField(),
   };
   if (visitorIsNew) {
     data.firstSeen = serverTimestamp();
@@ -197,8 +234,15 @@ async function writeVisitor(force = false) {
   } catch {}
 }
 
+/** Ao excluir a conta: tira deste navegador qualquer ligação antiga com a pessoa. */
+export async function unlinkVisitor() {
+  const id = lsGet('rn_vid');
+  if (!id) return;
+  await setDoc(doc(db, 'analyticsVisitors', id), { uid: deleteField(), name: deleteField() }, { merge: true });
+}
+
 async function flush() {
-  if (!dirty) return;
+  if (!dirty || !isStatsAllowed()) return;
   const snapshot = pending;
   pending = emptyPending();
   dirty = false;
@@ -232,7 +276,7 @@ export function setTrackedUser(user) {
 }
 
 export function trackPageView(pathname) {
-  if (isBot()) return;
+  if (!shouldTrack()) return;
   const path = normalizePath(pathname);
   if (path.startsWith('/admin')) return; // o próprio painel não conta como tráfego
   lastPathSeen = path;

@@ -4,7 +4,7 @@
   background: var(--bg-void);
   background-image: radial-gradient(circle at top, rgba(201, 67, 43, 0.06), transparent 45%);
   color: var(--ink);
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--ff-inter), ui-sans-serif, system-ui, sans-serif;
   padding: 0 28px 100px;
   max-width: 1320px;
   margin: 0 auto;
