@@ -6,6 +6,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import AgeGate from './components/AgeGate';
 import AnalyticsTracker from './components/AnalyticsTracker';
+import MascotCompanion from './components/mascot/MascotCompanion';
 import { ThemeProvider, THEME_BOOT_SCRIPT } from './context/ThemeContext';
 
 // Baixadas no build e servidas pelo próprio site: o navegador de quem visita
@@ -44,6 +45,7 @@ export default function RootLayout({ children }) {
                         <ThemeProvider>
                             {children}
                             <AgeGate />
+                            <MascotCompanion />
                         </ThemeProvider>
                     </AntdRegistry>
                     <Toaster />

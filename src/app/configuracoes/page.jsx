@@ -26,7 +26,9 @@ import { updateProfile as updateAuthProfile } from 'firebase/auth';
 import { db, auth } from '../lib/firebase';
 import { changeEmail, changePassword, deleteAccount } from '../lib/account';
 import { downloadMyData } from '../lib/exportData';
+import { hasPassword, socialLoginName } from '../lib/socialLogin';
 import StatsToggle from '../components/StatsToggle';
+import MascotToggle from '../components/mascot/MascotToggle';
 import { useAuth } from '../context/AuthContext';
 import AvatarFrame, { AVATAR_FRAMES } from '../components/AvatarFrame';
 import { isProUser } from '../lib/pro';
@@ -303,7 +305,8 @@ export default function SettingsPage() {
     }
   }
 
-  const isGoogleAccount = !!user?.providerData.some((p) => p.providerId === 'google.com');
+  const socialLogin = socialLoginName(user); // 'Google', 'Facebook' ou null
+  const canUsePassword = hasPassword(user);
   const isPro = isProUser(user);
 
   async function handleDownloadData() {
@@ -325,7 +328,7 @@ export default function SettingsPage() {
       setDeleteError('Digite EXCLUIR pra confirmar.');
       return;
     }
-    if (!isGoogleAccount && !deletePassword) {
+    if (!socialLogin && !deletePassword) {
       setDeleteError('Confirma sua senha atual.');
       return;
     }
@@ -340,7 +343,9 @@ export default function SettingsPage() {
         'auth/wrong-password': 'Senha atual incorreta.',
         'auth/invalid-credential': 'Senha atual incorreta.',
         'auth/requires-recent-login': 'Por segurança, saia e entre de novo antes de excluir a conta.',
-        'auth/popup-closed-by-user': 'Você fechou a janela de confirmação do Google antes de terminar.',
+        'auth/popup-closed-by-user': 'Você fechou a janela de confirmação antes de terminar.',
+        'auth/popup-blocked': 'O navegador bloqueou a janela de confirmação. Libera os pop-ups e tenta de novo.',
+        'auth/user-mismatch': `Essa não é a conta ${socialLogin} que você usa no Riffnote. Escolhe a mesma do login.`,
       };
       if (err.code === 'account/partial') {
         setDeleteError(
@@ -442,6 +447,15 @@ export default function SettingsPage() {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className={styles.card}>
+                <div className={styles.cardTitle}>Mascote</div>
+                <div className={styles.cardSub}>
+                  Ele fica com você pelo site: passe o mouse de um lado pro outro pra fazer cócegas, segure e
+                  jogue pra onde quiser. Pra trocar o bicho ou a cor, use o botão de paleta em cima dele.
+                </div>
+                <MascotToggle />
               </div>
 
               <div className={styles.card}>
@@ -641,17 +655,21 @@ export default function SettingsPage() {
                 <div className={styles.cardSub}>Usado pra login e recuperação de conta.</div>
 
                 <div className={styles.currentValue}>
-                  {user.email}
+                  {user.email || 'Nenhum e-mail cadastrado'}
                   {user.emailVerified && <span className={styles.verifiedBadge}>verificado</span>}
                 </div>
 
-                <button
-                  type="button"
-                  className={styles.toggleLink}
-                  onClick={() => setEmailFormOpen((v) => !v)}
-                >
-                  {emailFormOpen ? 'Cancelar' : 'Trocar e-mail'}
-                </button>
+                {canUsePassword ? (
+                  <button
+                    type="button"
+                    className={styles.toggleLink}
+                    onClick={() => setEmailFormOpen((v) => !v)}
+                  >
+                    {emailFormOpen ? 'Cancelar' : 'Trocar e-mail'}
+                  </button>
+                ) : (
+                  <p className={styles.helpText}>Você entra com {socialLogin}, então o e-mail vem de lá.</p>
+                )}
 
                 {emailFormOpen && (
                   <div className={styles.subForm}>
@@ -689,58 +707,60 @@ export default function SettingsPage() {
                 )}
               </div>
 
-              <div className={styles.card}>
-                <div className={styles.cardTitle}>
-                  <KeyRound size={16} style={{ display: 'inline', verticalAlign: '-3px', marginRight: 6 }} />
-                  Senha
-                </div>
-                <div className={styles.cardSub}>Recomendado trocar periodicamente.</div>
-
-                <button
-                  type="button"
-                  className={styles.toggleLink}
-                  onClick={() => setPasswordFormOpen((v) => !v)}
-                >
-                  {passwordFormOpen ? 'Cancelar' : 'Trocar senha'}
-                </button>
-
-                {passwordFormOpen && (
-                  <div className={styles.subForm}>
-                    <div className={styles.field}>
-                      <label className={styles.label}>Senha atual</label>
-                      <Input.Password
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>Nova senha</label>
-                      <Input.Password
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="mínimo 6 caracteres"
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>Confirma a nova senha</label>
-                      <Input.Password
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                      />
-                    </div>
-                    {passwordError && <div className={styles.errorText}>{passwordError}</div>}
-                    <button
-                      type="button"
-                      className={styles.saveBtn}
-                      onClick={handleChangePassword}
-                      disabled={savingPassword}
-                    >
-                      <KeyRound size={15} />
-                      {savingPassword ? 'Salvando…' : 'Trocar senha'}
-                    </button>
+              {canUsePassword && (
+                <div className={styles.card}>
+                  <div className={styles.cardTitle}>
+                    <KeyRound size={16} style={{ display: 'inline', verticalAlign: '-3px', marginRight: 6 }} />
+                    Senha
                   </div>
-                )}
-              </div>
+                  <div className={styles.cardSub}>Recomendado trocar periodicamente.</div>
+
+                  <button
+                    type="button"
+                    className={styles.toggleLink}
+                    onClick={() => setPasswordFormOpen((v) => !v)}
+                  >
+                    {passwordFormOpen ? 'Cancelar' : 'Trocar senha'}
+                  </button>
+
+                  {passwordFormOpen && (
+                    <div className={styles.subForm}>
+                      <div className={styles.field}>
+                        <label className={styles.label}>Senha atual</label>
+                        <Input.Password
+                          value={currentPassword}
+                          onChange={(e) => setCurrentPassword(e.target.value)}
+                        />
+                      </div>
+                      <div className={styles.field}>
+                        <label className={styles.label}>Nova senha</label>
+                        <Input.Password
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          placeholder="mínimo 6 caracteres"
+                        />
+                      </div>
+                      <div className={styles.field}>
+                        <label className={styles.label}>Confirma a nova senha</label>
+                        <Input.Password
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                        />
+                      </div>
+                      {passwordError && <div className={styles.errorText}>{passwordError}</div>}
+                      <button
+                        type="button"
+                        className={styles.saveBtn}
+                        onClick={handleChangePassword}
+                        disabled={savingPassword}
+                      >
+                        <KeyRound size={15} />
+                        {savingPassword ? 'Salvando…' : 'Trocar senha'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className={styles.card}>
                 <div className={styles.cardTitle}>Baixar meus dados</div>
@@ -889,7 +909,7 @@ export default function SettingsPage() {
           respostas, curtidas e relações de seguir — permanentemente. Não dá pra desfazer.
         </p>
 
-        {!isGoogleAccount && (
+        {!socialLogin && (
           <div className={styles.field}>
             <label className={styles.label}>Confirma sua senha atual</label>
             <Input.Password value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} />
@@ -915,8 +935,8 @@ export default function SettingsPage() {
           <Trash2 size={15} />
           {deletingAccount
             ? 'Excluindo…'
-            : isGoogleAccount
-              ? 'Confirmar com o Google e excluir'
+            : socialLogin
+              ? `Confirmar com ${socialLogin} e excluir`
               : 'Excluir minha conta pra sempre'}
         </button>
       </Modal>

@@ -7,7 +7,6 @@ import {
   deleteUser,
   signInWithEmailAndPassword,
   signInWithPopup,
-  GoogleAuthProvider,
   getAdditionalUserInfo,
   onAuthStateChanged,
   signOut,
@@ -17,6 +16,7 @@ import { deleteDoc, deleteField, doc, getDoc, setDoc, serverTimestamp } from 'fi
 import { rememberAge } from '../lib/age';
 import { auth, db } from '../lib/firebase';
 import { loadRoles } from '../lib/roles';
+import { facebookProvider, googleProvider, isFacebookPhoto } from '../lib/socialLogin';
 
 const AuthContext = createContext(null);
 const NEW_ACCOUNT_MS = 10 * 60_000;
@@ -73,13 +73,22 @@ export function AuthProvider({ children }) {
     return credential.user;
   }
 
-  async function signInWithGoogle() {
-    const provider = new GoogleAuthProvider();
+  async function signInWithProvider(provider) {
     const credential = await signInWithPopup(auth, provider);
     const isNewUser = !!getAdditionalUserInfo(credential)?.isNewUser;
-    await upsertUserDoc(credential.user, { createdAt: serverTimestamp() });
+    if (isFacebookPhoto(credential.user.photoURL)) {
+      await updateProfile(credential.user, { photoURL: '' });
+    }
+    // Data real de criação da conta: isto roda a cada login, então "agora"
+    // trocaria a data de cadastro toda vez.
+    await upsertUserDoc(credential.user, {
+      createdAt: new Date(credential.user.metadata.creationTime),
+    });
     return { user: credential.user, isNewUser };
   }
+
+  const signInWithGoogle = () => signInWithProvider(googleProvider());
+  const signInWithFacebook = () => signInWithProvider(facebookProvider());
 
   async function logOut() {
     await signOut(auth);
@@ -132,6 +141,7 @@ export function AuthProvider({ children }) {
     signUp,
     signIn,
     signInWithGoogle,
+    signInWithFacebook,
     logOut,
     needsAgeCheck,
     confirmAge,

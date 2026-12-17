@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import StatsToggle from '../components/StatsToggle';
 import { MIN_AGE } from '../lib/age';
+import { FACEBOOK_ENABLED } from '../lib/socialLogin';
 import styles from './page.module.css';
 
 export const metadata = {
@@ -68,7 +69,8 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Dados de conta:</strong> nome, e-mail e foto de perfil, vindos do seu cadastro
-            (e-mail/senha ou login com Google).
+            (e-mail/senha ou login com Google{FACEBOOK_ENABLED && ' ou Facebook'}).{' '}
+            {FACEBOOK_ENABLED && 'Do Facebook usamos só nome e e-mail, sem a foto.'}
           </li>
           <li>
             <strong>Dados de perfil que você escolhe preencher:</strong> @usuário, pronomes,
@@ -152,8 +154,8 @@ export default function PrivacyPage() {
             origem, que também recebe seu endereço IP.
           </li>
           <li>
-            <strong>Google:</strong> se você entra com a conta Google, ele sabe que você usou o
-            Riffnote.
+            <strong>Google{FACEBOOK_ENABLED && ' e Facebook (Meta)'}:</strong> se você entra com a conta de lá, a
+            empresa sabe que você usou o Riffnote.
           </li>
         </ul>
         <p>
@@ -186,7 +188,7 @@ export default function PrivacyPage() {
         <h2>8. Estatísticas e armazenamento no navegador</h2>
         <p>
           Usamos o armazenamento local do navegador pra manter você conectado, lembrar o tema
-          claro/escuro, lembrar que sua idade foi confirmada, guardar os últimos artistas que
+          claro/escuro e o seu mascote, lembrar que sua idade foi confirmada, guardar os últimos artistas que
           você abriu e o código aleatório das estatísticas. Não usamos cookies de publicidade. Você pode desligar as estatísticas aqui,
           mesmo sem ter conta:
         </p>

@@ -1,0 +1,188 @@
+/* src/app/components/mascot/MascotCompanion.module.css */
+/* Fica abaixo das janelas do Ant Design (z-index 1000). */
+.root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 900;
+  width: 76px;
+  height: 76px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: none;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+.body:focus-visible,
+.edit:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 3px;
+}
+
+.lean,
+.gesture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+
+.lean {
+  transform: rotate(var(--lean, 0deg));
+  transition: transform 180ms ease-out;
+}
+
+.root[data-walking] .lean {
+  animation: walk 0.36s ease-in-out infinite;
+}
+
+@keyframes walk {
+  0%, 100% { transform: rotate(-7deg); }
+  25%, 75% { transform: translateY(-7px); }
+  50% { transform: rotate(7deg); }
+}
+
+/* ---------------- gestos ---------------- */
+.arrive { animation: arrive 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.hop { animation: hop 0.8s ease-out; }
+.tilt { animation: tilt 1.5s ease-in-out; }
+.wiggle { animation: wiggle 0.7s ease-in-out; }
+.stretch { animation: stretch 1.4s ease-in-out; }
+
+@keyframes arrive {
+  from { transform: scale(0); }
+}
+@keyframes hop {
+  0%, 100% { transform: none; }
+  12% { transform: scale(1.12, 0.84); }
+  40% { transform: translateY(-22%) scale(0.94, 1.1); }
+  65% { transform: scale(1.08, 0.9); }
+}
+@keyframes tilt {
+  0%, 100% { transform: none; }
+  20%, 75% { transform: rotate(-12deg); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: none; }
+  20% { transform: rotate(9deg); }
+  45% { transform: rotate(-9deg); }
+  70% { transform: rotate(6deg); }
+}
+@keyframes stretch {
+  0%, 100% { transform: none; }
+  30%, 70% { transform: scale(0.9, 1.16); }
+  85% { transform: scale(1.05, 0.94); }
+}
+
+/* ---------------- fala e sono ---------------- */
+.bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-surface-raised);
+  color: var(--ink);
+  font-family: var(--ff-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  transform: translateX(-50%);
+  animation: say 0.2s ease-out;
+}
+
+.root[data-top] .bubble {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+@keyframes say {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.85); }
+}
+
+.zzz i {
+  position: absolute;
+  top: -4px;
+  right: 2px;
+  color: var(--ink-muted);
+  font-family: var(--ff-space-mono), monospace;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  opacity: 0;
+  animation: zzz 2.4s ease-out infinite;
+}
+.zzz i:nth-child(2) { font-size: 15px; animation-delay: 0.8s; }
+.zzz i:nth-child(3) { font-size: 18px; animation-delay: 1.6s; }
+
+@keyframes zzz {
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(10px, -28px); }
+}
+
+/* ---------------- botão de trocar ---------------- */
+.edit {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg-surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.root:hover .edit,
+.root:focus-within .edit {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none), (max-width: 640px) {
+  .root {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gesture,
+  .bubble,
+  .zzz i,
+  .root[data-walking] .lean {
+    animation: none;
+  }
+}
+
+@media print {
+  .root {
+    display: none;
+  }
+}

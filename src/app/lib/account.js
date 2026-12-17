@@ -1,7 +1,6 @@
 // src/app/lib/account.js
 import {
   EmailAuthProvider,
-  GoogleAuthProvider,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
   verifyBeforeUpdateEmail,
@@ -22,6 +21,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { unlinkVisitor } from './analytics';
+import { facebookProvider, googleProvider, socialLoginName } from './socialLogin';
 
 /**
  * O Firebase exige que a pessoa tenha logado "recentemente" pra fazer
@@ -52,18 +52,17 @@ export async function changePassword(currentPassword, newPassword) {
 
 // ---------------- excluir conta (LGPD, art. 18 IX) ----------------
 
-function isGoogleAccount(user) {
-  return user.providerData.some((p) => p.providerId === 'google.com');
-}
-
 /**
  * Mesma exigência de "login recente" das outras alterações sensíveis.
- * Conta Google reautentica com popup; conta e-mail/senha pede a senha.
+ * Conta Google ou Facebook reautentica com popup; conta e-mail/senha pede a senha.
  */
 export async function reauthenticateForDeletion(currentPassword) {
   const user = auth.currentUser;
-  if (isGoogleAccount(user)) {
-    await reauthenticateWithPopup(user, new GoogleAuthProvider());
+  const social = socialLoginName(user);
+  if (social === 'Google') {
+    await reauthenticateWithPopup(user, googleProvider());
+  } else if (social === 'Facebook') {
+    await reauthenticateWithPopup(user, facebookProvider());
   } else {
     await reauthenticate(currentPassword);
   }

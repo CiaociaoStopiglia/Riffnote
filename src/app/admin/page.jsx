@@ -704,9 +704,9 @@ export default function AdminPage() {
                 </table>
               </div>
               <p className={styles.footnote}>
-                Usuários que entram com Google podem ter a data de cadastro
-                sobrescrita a cada login (o AuthContext regrava{' '}
-                <code>createdAt</code>).
+                Contas Google antigas podem mostrar a data do último login no
+                lugar da de cadastro. A data certa volta quando a pessoa entrar
+                de novo.
               </p>
             </Card>
 
