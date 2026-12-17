@@ -1,0 +1,78 @@
+// Regras do Firestore para privacidade (LGPD): cargos, exclusão completa de
+// conta e faxina de e-mails.
+//
+// COMO USAR: no console do Firebase > Firestore Database > Regras, cole o
+// conteúdo abaixo DENTRO do bloco `match /databases/{database}/documents { ... }`
+// que já existe, junto com as regras atuais, e publique ANTES de publicar o
+// site. Elas só acrescentam permissões: nada que já funciona para.
+//
+// Usa a função isAdmin() de firestore-analytics.rules, que já está publicada.
+// Este arquivo NÃO é lido automaticamente pelo projeto: é só a referência.
+//
+// ÍNDICE (uma vez só): Firestore > Índices > Campo único > Adicionar isenção
+//   Coleção: notifications | Campo: fromUid | Escopo: Grupo de coleções, Crescente
+// Sem ele, a exclusão de conta para em "notificações enviadas".
+
+function isSelf(uid) {
+  return request.auth != null && request.auth.uid == uid;
+}
+
+// Só estes campos mudaram nesta escrita?
+function onlyChanges(fields) {
+  return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+}
+
+// ---- cargos e selos (src/app/lib/roles.js) ----
+match /roles/{uid} {
+  allow read: if request.auth != null;
+  allow create, update: if isAdmin();
+  allow delete: if isAdmin() || isSelf(uid);
+}
+
+// ---- faxina de e-mails (src/app/lib/privacyCleanup.js) ----
+match /users/{uid} {
+  allow read: if isAdmin();
+  allow update: if isAdmin() && onlyChanges(['email']);
+  allow delete: if isSelf(uid);
+}
+match /communityComments/{id} {
+  allow update: if isAdmin() && onlyChanges(['authorName']);
+  allow delete: if isSelf(resource.data.authorId);
+}
+match /communityQuestions/{questionId} {
+  allow update: if isAdmin() && onlyChanges(['authorName']);
+  allow delete: if isSelf(resource.data.authorId);
+}
+match /communityQuestions/{questionId}/answers/{id} {
+  // Quem respondeu apaga a própria; quem perguntou apaga as da sua pergunta.
+  allow delete: if isSelf(resource.data.authorId)
+    || isSelf(get(/databases/$(database)/documents/communityQuestions/$(questionId)).data.authorId);
+}
+match /{path=**}/answers/{id} {
+  allow read: if isAdmin();
+  allow update: if isAdmin() && onlyChanges(['authorName']);
+}
+match /tierLists/{id} {
+  allow update: if isAdmin() && onlyChanges(['ownerName']);
+  allow delete: if isSelf(resource.data.ownerId);
+}
+
+// Quem mandou a notificação pode achar e apagar (ela guarda nome e foto).
+match /{path=**}/notifications/{id} {
+  allow read: if isAdmin() || isSelf(resource.data.fromUid);
+  allow update: if isAdmin() && onlyChanges(['fromName']);
+  allow delete: if isSelf(resource.data.fromUid);
+}
+
+// ---- exclusão de conta (src/app/lib/account.js) ----
+// Remove a própria pessoa das listas de seguir dos outros.
+match /users/{uid}/following/{targetUid} {
+  allow delete: if isSelf(uid) || isSelf(targetUid);
+}
+match /users/{uid}/followers/{followerUid} {
+  allow delete: if isSelf(uid) || isSelf(followerUid);
+}
+// Tudo que é da própria pessoa.
+match /users/{uid}/{sub}/{id} {
+  allow read, delete: if isSelf(uid);
+}

@@ -12,6 +12,7 @@ import { db } from '../../lib/firebase';
 import { getList, reorderListItems, removeAlbumFromList, deleteList } from '../../lib/lists';
 import { useAuth } from '../../context/AuthContext';
 import { profileHref } from '../../lib/profileFields';
+import { safeName } from '../../lib/names';
 import styles from './page.module.css';
 
 export default function ListPage() {
@@ -170,7 +171,7 @@ export default function ListPage() {
             </h1>
             {owner && (
               <Link href={profileHref(owner)} prefetch={false} className={styles.owner}>
-                por {owner.displayName || owner.email}
+                por {safeName(owner.displayName)}
               </Link>
             )}
             <div className={styles.count}>{items.length} álbuns</div>

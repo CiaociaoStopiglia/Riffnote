@@ -11,6 +11,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { publicName } from './names';
 import { createNotification } from './notifications';
 
 // communityQuestions/{id} -> pergunta sobre um álbum específico
@@ -24,7 +25,7 @@ export async function createQuestion(user, album, questionText) {
     artwork: album.artwork || null,
     question: questionText,
     authorId: user.uid,
-    authorName: user.displayName || user.email,
+    authorName: publicName(user),
     createdAt: serverTimestamp(),
   });
   return ref.id;
@@ -45,7 +46,7 @@ export async function addAnswer(questionId, user, text) {
   await addDoc(collection(db, 'communityQuestions', questionId, 'answers'), {
     text,
     authorId: user.uid,
-    authorName: user.displayName || user.email,
+    authorName: publicName(user),
     createdAt: serverTimestamp(),
   });
 
@@ -55,7 +56,7 @@ export async function addAnswer(questionId, user, text) {
     createNotification(question.authorId, {
       type: 'answer',
       fromUid: user.uid,
-      fromName: user.displayName || user.email,
+      fromName: publicName(user, 'alguém'),
       fromPhoto: user.photoURL || null,
       questionId,
       albumTitle: question.albumTitle,

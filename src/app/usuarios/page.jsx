@@ -10,11 +10,12 @@ import { searchUsers, listRecentUsers } from '../lib/users';
 import { followUser, unfollowUser, isFollowing } from '../lib/social';
 import { profileHref } from '../lib/profileFields';
 import { useAuth } from '../context/AuthContext';
+import { safeName } from '../lib/names';
 import styles from './page.module.css';
 
 function UserCard({ person, currentUser, following, onToggleFollow }) {
   const isSelf = currentUser && currentUser.uid === person.uid;
-  const initial = (person.displayName || person.email || '?').charAt(0).toUpperCase();
+  const initial = safeName(person.displayName, '?').charAt(0).toUpperCase();
 
   return (
     <article className={styles.card}>
@@ -28,7 +29,7 @@ function UserCard({ person, currentUser, following, onToggleFollow }) {
             )}
           </div>
         </div>
-        <div className={styles.userName}>{person.displayName || 'Sem nome'}</div>
+        <div className={styles.userName}>{safeName(person.displayName)}</div>
         {person.bio ? (
           <p className={styles.userBio}>{person.bio}</p>
         ) : (
@@ -112,7 +113,6 @@ export default function UsuariosPage() {
       } else {
         await followUser(currentUser.uid, person.uid, {
           displayName: currentUser.displayName,
-          email: currentUser.email,
           photoURL: currentUser.photoURL,
         });
         toast.success(`Você começou a seguir ${person.displayName || 'essa pessoa'}.`);

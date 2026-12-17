@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { X } from 'lucide-react';
 import { listFollowing, listFollowers } from '../lib/social';
 import { profileHref } from '../lib/profileFields';
+import { safeName } from '../lib/names';
 import styles from './FollowListModal.module.css';
 
 // mode: 'following' | 'followers'
@@ -52,10 +53,10 @@ export default function FollowListModal({ open, onClose, uid, mode }) {
                   {u.photoURL ? (
                     <img src={u.photoURL} alt={u.displayName} />
                   ) : (
-                    (u.displayName || u.email || '?').charAt(0).toUpperCase()
+                    safeName(u.displayName, '?').charAt(0).toUpperCase()
                   )}
                 </div>
-                <span className={styles.name}>{u.displayName || u.email}</span>
+                <span className={styles.name}>{safeName(u.displayName)}</span>
               </Link>
             ))}
           </div>

@@ -4,7 +4,9 @@
 import {
   collection,
   collectionGroup,
+  doc,
   documentId,
+  getDoc,
   getCountFromServer,
   getDocs,
   limit,
@@ -32,6 +34,44 @@ export async function loadDaily(startKey) {
   );
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ day: d.id, ...d.data() }));
+}
+
+/** A conta logada é admin? Tenta ler algo que a regra só libera pro admin. */
+export async function hasAdminAccess() {
+  try {
+    await getDocs(query(collection(db, 'analyticsDaily'), limit(1)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Acha um usuário por uid, @usuário ou (só antes da faxina) e-mail. */
+export async function findUser(term) {
+  const clean = term.trim();
+  if (!clean || clean.includes('/')) return null;
+  const users = collection(db, 'users');
+  const first = async (field, value) => {
+    const snap = await getDocs(query(users, where(field, '==', value), limit(1)));
+    return snap.empty ? null : { uid: snap.docs[0].id, ...snap.docs[0].data() };
+  };
+
+  if (clean.indexOf('@') > 0) return first('email', clean);
+  const byName = await first('username', clean.replace(/^@/, '').toLowerCase());
+  if (byName) return byName;
+  const byId = await getDoc(doc(db, 'users', clean));
+  return byId.exists() ? { uid: byId.id, ...byId.data() } : null;
+}
+
+/** Todas as contas com cargo, com o nome de cada uma. */
+export async function listRoles() {
+  const snap = await getDocs(collection(db, 'roles'));
+  return Promise.all(
+    snap.docs.map(async (d) => {
+      const user = await getDoc(doc(db, 'users', d.id));
+      return { uid: d.id, role: d.data(), ...(user.exists() ? user.data() : {}) };
+    })
+  );
 }
 
 async function countWhere(collRef, ...constraints) {

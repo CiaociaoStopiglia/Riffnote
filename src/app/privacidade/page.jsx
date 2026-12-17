@@ -86,9 +86,11 @@ export default function PrivacyPage() {
 
         <h2>5. Por quanto tempo guardamos</h2>
         <p>
-          Enquanto sua conta existir. Se você excluir sua conta, apagamos seu perfil, avaliações,
-          resenhas, listas e relações de seguir de forma permanente, pelo recurso disponível em{' '}
-          <Link href="/configuracoes">Configurações → Conta</Link>.
+          Enquanto sua conta existir. Se você excluir sua conta, apagamos seu perfil, fotos,
+          avaliações, resenhas, listas, tier lists, comentários, perguntas, respostas e relações de
+          seguir de forma permanente, pelo recurso disponível em{' '}
+          <Link href="/configuracoes">Configurações → Conta</Link>. Ficam só números somados com
+          os de outras pessoas, como a média de um álbum, sem ligação com o seu nome.
         </p>
 
         <h2>6. Seus direitos</h2>

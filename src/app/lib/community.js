@@ -9,13 +9,14 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { publicName } from './names';
 
 // communityComments/{id} -> feed global, não é por álbum — é o mural da comunidade.
 
 export async function postComment(user, text) {
   await addDoc(collection(db, 'communityComments'), {
     authorId: user.uid,
-    authorName: user.displayName || user.email,
+    authorName: publicName(user),
     authorPhoto: user.photoURL || null,
     text,
     createdAt: serverTimestamp(),

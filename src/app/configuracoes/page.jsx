@@ -325,6 +325,13 @@ export default function SettingsPage() {
         'auth/requires-recent-login': 'Por segurança, saia e entre de novo antes de excluir a conta.',
         'auth/popup-closed-by-user': 'Você fechou a janela de confirmação do Google antes de terminar.',
       };
+      if (err.code === 'account/partial') {
+        setDeleteError(
+          `Parte dos seus dados foi apagada, mas faltou: ${err.failed.join(', ')}. Sua conta ainda existe. ` +
+            'Tenta de novo; se continuar, fala com a gente pelo contato da Política de Privacidade.'
+        );
+        return;
+      }
       setDeleteError(map[err.code] || 'Não consegui excluir sua conta. Tenta de novo.');
     } finally {
       setDeletingAccount(false);
@@ -724,7 +731,8 @@ export default function SettingsPage() {
                   Excluir conta
                 </div>
                 <div className={styles.cardSub}>
-                  Apaga seu perfil, avaliações, listas, resenhas, curtidas, seguidores e seguindo.
+                  Apaga seu perfil, fotos, avaliações, resenhas, listas, tier lists, comentários, perguntas,
+                  respostas, curtidas, seguidores e seguindo.
                   Não tem como desfazer. Veja a{' '}
                   <Link href="/privacidade" style={{ color: 'var(--accent)' }}>Política de Privacidade</Link> pra
                   mais detalhes sobre o que guardamos.
@@ -834,8 +842,8 @@ export default function SettingsPage() {
         title="Excluir sua conta"
       >
         <p className={styles.cardSub} style={{ marginTop: 0 }}>
-          Isso apaga seu perfil, avaliações, resenhas, listas, curtidas e relações de seguir —
-          permanentemente. Não dá pra desfazer.
+          Isso apaga seu perfil, fotos, avaliações, resenhas, listas, tier lists, comentários, perguntas,
+          respostas, curtidas e relações de seguir — permanentemente. Não dá pra desfazer.
         </p>
 
         {!isGoogleAccount && (

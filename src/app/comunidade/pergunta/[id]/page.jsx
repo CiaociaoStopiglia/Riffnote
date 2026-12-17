@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { ArrowLeft, Send } from 'lucide-react';
 import { getQuestion, listAnswers, addAnswer } from '../../../lib/qa';
 import { useAuth } from '../../../context/AuthContext';
+import { publicName, safeName } from '../../../lib/names';
 import styles from './page.module.css';
 
 function timeAgo(timestamp) {
@@ -65,7 +66,7 @@ export default function QuestionPage() {
       await addAnswer(id, user, clean);
       setAnswers((prev) => [
         ...prev,
-        { id: `local-${Date.now()}`, authorName: user.displayName || user.email, text: clean, createdAt: { seconds: Date.now() / 1000 } },
+        { id: `local-${Date.now()}`, authorName: publicName(user), text: clean, createdAt: { seconds: Date.now() / 1000 } },
       ]);
       setText('');
     } catch (err) {
@@ -114,7 +115,7 @@ export default function QuestionPage() {
           </Link>
           <div className={styles.questionText}>{question.question}</div>
           <div className={styles.questionMeta}>
-            perguntado por {question.authorName} · {timeAgo(question.createdAt)}
+            perguntado por {safeName(question.authorName)} · {timeAgo(question.createdAt)}
           </div>
         </div>
       </div>
@@ -142,7 +143,7 @@ export default function QuestionPage() {
             {answers.map((a) => (
               <div key={a.id} className={styles.answerRow}>
                 <div className={styles.answerHead}>
-                  <span className={styles.answerName}>{a.authorName}</span>
+                  <span className={styles.answerName}>{safeName(a.authorName)}</span>
                   <span className={styles.answerTime}>{timeAgo(a.createdAt)}</span>
                 </div>
                 <p className={styles.answerText}>{a.text}</p>

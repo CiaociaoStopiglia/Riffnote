@@ -12,6 +12,7 @@ import { createQuestion, listQuestions } from '../lib/qa';
 import { listPublicTierLists, createTierList } from '../lib/tierlists';
 import { fetchTopAlbums, fetchNewReleases, searchAlbums } from '../lib/musicApi';
 import { useRouter } from 'next/navigation';
+import { publicName, safeName } from '../lib/names';
 import styles from './page.module.css';
 
 const TABS = [
@@ -104,7 +105,7 @@ function CommentsTab({ user }) {
     try {
       await postComment(user, clean);
       setComments((prev) => [
-        { id: `local-${Date.now()}`, authorId: user.uid, authorName: user.displayName || user.email, authorPhoto: user.photoURL, text: clean, createdAt: { seconds: Date.now() / 1000 } },
+        { id: `local-${Date.now()}`, authorId: user.uid, authorName: publicName(user), authorPhoto: user.photoURL, text: clean, createdAt: { seconds: Date.now() / 1000 } },
         ...prev,
       ]);
       setText('');
@@ -142,11 +143,11 @@ function CommentsTab({ user }) {
           {comments.map((c) => (
             <div key={c.id} className={styles.commentRow}>
               <div className={styles.commentAvatar}>
-                {c.authorPhoto ? <img src={c.authorPhoto} alt="" /> : (c.authorName || '?').charAt(0).toUpperCase()}
+                {c.authorPhoto ? <img src={c.authorPhoto} alt="" /> : safeName(c.authorName, '?').charAt(0).toUpperCase()}
               </div>
               <div className={styles.commentBody}>
                 <div className={styles.commentHead}>
-                  <span className={styles.commentName}>{c.authorName}</span>
+                  <span className={styles.commentName}>{safeName(c.authorName)}</span>
                   <span className={styles.commentTime}>{timeAgo(c.createdAt)}</span>
                 </div>
                 <p className={styles.commentText}>{c.text}</p>
@@ -305,7 +306,7 @@ function QATab({ user, router }) {
                 <div className={styles.qaCardAlbum}>{q.albumTitle} · {q.albumArtist}</div>
                 <div className={styles.qaCardQuestion}>{q.question}</div>
                 <div className={styles.qaCardMeta}>
-                  {q.authorName} · {timeAgo(q.createdAt)}
+                  {safeName(q.authorName)} · {timeAgo(q.createdAt)}
                 </div>
               </div>
             </Link>
@@ -507,7 +508,7 @@ function TierListTab({ user, router }) {
               <Link key={t.id} href={`/tierlist/${t.id}`} prefetch={false} className={styles.tierCard}>
                 <Trophy size={16} color="#e8963c" />
                 <div className={styles.tierCardTitle} style={{ marginTop: 8 }}>{t.title}</div>
-                <div className={styles.tierCardOwner}>por {t.ownerName} · {totalAlbums} álbuns</div>
+                <div className={styles.tierCardOwner}>por {safeName(t.ownerName)} · {totalAlbums} álbuns</div>
                 <div className={styles.tierCardPreview}>
                   {t.tiers.slice(0, 3).map((tier) => (
                     <div key={tier.id} className={styles.tierCardPreviewRow}>

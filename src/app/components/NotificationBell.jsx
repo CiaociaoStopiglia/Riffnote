@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Bell, UserPlus, MessageCircleReply, Layers, Disc3, ThumbsUp } from 'lucide-react';
 import { listNotifications, markNotificationRead, markAllRead } from '../lib/notifications';
 import { ensureRetrospectiveNotification, periodLabel } from '../lib/retrospective';
+import { safeName } from '../lib/names';
 import styles from './NotificationBell.module.css';
 
 function timeAgo(timestamp) {
@@ -20,10 +21,10 @@ function timeAgo(timestamp) {
 }
 
 function notificationText(n) {
-  if (n.type === 'follow') return <><strong>{n.fromName}</strong> começou a te seguir</>;
-  if (n.type === 'answer') return <><strong>{n.fromName}</strong> respondeu sua pergunta sobre {n.albumTitle}</>;
-  if (n.type === 'tierlist_clone') return <><strong>{n.fromName}</strong> fez a versão dela da sua tier list "{n.tierListTitle}"</>;
-  if (n.type === 'review_like') return <><strong>{n.fromName}</strong> curtiu sua review de {n.albumTitle || 'um álbum'}</>;
+  if (n.type === 'follow') return <><strong>{safeName(n.fromName, 'alguém')}</strong> começou a te seguir</>;
+  if (n.type === 'answer') return <><strong>{safeName(n.fromName, 'alguém')}</strong> respondeu sua pergunta sobre {n.albumTitle}</>;
+  if (n.type === 'tierlist_clone') return <><strong>{safeName(n.fromName, 'alguém')}</strong> fez a versão dela da sua tier list "{n.tierListTitle}"</>;
+  if (n.type === 'review_like') return <><strong>{safeName(n.fromName, 'alguém')}</strong> curtiu sua review de {n.albumTitle || 'um álbum'}</>;
   if (n.type === 'retrospective') return <>Sua <strong>retrospectiva de {periodLabel(n.period).month}</strong> chegou! Vem ver como foi seu mês</>;
   return 'Nova notificação';
 }

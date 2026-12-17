@@ -17,6 +17,7 @@ import {
 import { db } from './firebase';
 import { logActivity } from './activity';
 import { isProUser } from './pro';
+import { loadRoles } from './roles';
 
 /**
  * Modelo de dados:
@@ -174,16 +175,17 @@ export async function listAlbumRatings(albumId) {
 
   const uniqueUids = [...new Set(ratings.map((r) => r.uid))];
   const profiles = {};
-  await Promise.all(
-    uniqueUids.map(async (uid) => {
+  await Promise.all([
+    loadRoles(uniqueUids),
+    ...uniqueUids.map(async (uid) => {
       try {
         const userSnap = await getDoc(doc(db, 'users', uid));
         if (userSnap.exists()) profiles[uid] = userSnap.data();
       } catch {
         // sem perfil legível: cai no "Usuário" anônimo
       }
-    })
-  );
+    }),
+  ]);
 
   const mapped = ratings.map((r) => ({
     uid: r.uid,
@@ -193,7 +195,7 @@ export async function listAlbumRatings(albumId) {
     displayName: profiles[r.uid]?.displayName || 'Usuário',
     photoURL: profiles[r.uid]?.photoURL || null,
     avatarFrame: profiles[r.uid]?.avatarFrame || 'none',
-    isPro: isProUser(profiles[r.uid]),
+    isPro: isProUser(r),
   }));
 
   // Resenha de assinante PRO fica em destaque no topo da lista.

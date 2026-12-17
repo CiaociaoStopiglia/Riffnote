@@ -22,6 +22,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { publicName } from './names';
 import { createNotification } from './notifications';
 
 export function reviewIdOf(authorUid, albumId) {
@@ -124,7 +125,7 @@ export async function voteReview({ voter, authorUid, albumId, albumTitle, value 
     createNotification(authorUid, {
       type: 'review_like',
       fromUid: voter.uid,
-      fromName: voter.displayName || voter.email || 'alguém',
+      fromName: publicName(voter, 'alguém'),
       fromPhoto: voter.photoURL || null,
       albumId: String(albumId),
       albumTitle: albumTitle || '',

@@ -6,9 +6,10 @@
 //
 // Este arquivo NÃO é lido automaticamente pelo projeto: ele é só a referência.
 
+// O e-mail real fica só no console do Firebase: este repositório é público.
 function isAdmin() {
   return request.auth != null
-    && request.auth.token.email == 'joao.stopiglia4@gmail.com'
+    && request.auth.token.email == 'SEU_EMAIL_DE_ADMIN'
     && request.auth.token.email_verified == true;
 }
 

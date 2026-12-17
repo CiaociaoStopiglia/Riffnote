@@ -179,7 +179,7 @@ export default function ProfileCard({
               <VerifiedDisc />
             </span>
           )}
-          {isProUser({ email: profile.email }) && <ProBadge email={profile.email} />}
+          {isProUser(profile) && <ProBadge person={profile} />}
           {badge && <span className={styles.profileBadgePill}>{badge}</span>}
         </h1>
 

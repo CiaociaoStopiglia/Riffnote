@@ -10,15 +10,18 @@ import {
 } from 'firebase/auth';
 import {
   collection,
+  collectionGroup,
   deleteDoc,
   doc,
   getDocs,
+  increment,
   query,
+  setDoc,
+  updateDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { listFollowing, listFollowers, unfollowUser } from './social';
 import { getVisitorId } from './analytics';
 
 /**
@@ -67,77 +70,133 @@ export async function reauthenticateForDeletion(currentPassword) {
   }
 }
 
-// Apaga todos os docs de uma subcoleção users/{uid}/{name}, em lotes de
-// 400 (limite do Firestore é 500 por batch).
-async function deleteOwnSubcollection(uid, name) {
-  try {
-    const snap = await getDocs(collection(db, 'users', uid, name));
-    for (let i = 0; i < snap.docs.length; i += 400) {
-      const batch = writeBatch(db);
-      for (const d of snap.docs.slice(i, i + 400)) batch.delete(d.ref);
-      await batch.commit();
-    }
-  } catch {
-    // Alguma subcoleção pode não existir ou a regra pode não liberar —
-    // segue apagando o resto em vez de travar a exclusão inteira.
+const BATCH = 400; // o Firestore aceita até 500 escritas por lote
+
+async function deleteRefs(refs) {
+  for (let i = 0; i < refs.length; i += BATCH) {
+    const batch = writeBatch(db);
+    for (const ref of refs.slice(i, i + BATCH)) batch.delete(ref);
+    await batch.commit();
   }
+}
+
+async function deleteMatching(source) {
+  const snap = await getDocs(source);
+  await deleteRefs(snap.docs.map((d) => d.ref));
+}
+
+const ownedBy = (name, field, uid) => query(collection(db, name), where(field, '==', uid));
+
+// Apaga os dois lados da relação. Os contadores da outra pessoa são "melhor
+// esforço": ela pode nem existir mais, e isso não pode segurar a exclusão.
+async function deleteFollows(uid) {
+  for (const [mine, theirs, counter] of [
+    ['following', 'followers', 'followersCount'],
+    ['followers', 'following', 'followingCount'],
+  ]) {
+    const snap = await getDocs(collection(db, 'users', uid, mine));
+    for (const d of snap.docs) {
+      await deleteRefs([d.ref, doc(db, 'users', d.id, theirs, uid)]);
+      await updateDoc(doc(db, 'users', d.id), { [counter]: increment(-1) }).catch(() => {});
+    }
+  }
+}
+
+// Passa pergunta por pergunta em vez de usar collectionGroup, que exigiria
+// criar mais um índice à mão no Firebase.
+async function deleteQuestionsAndAnswers(uid) {
+  const questions = await getDocs(collection(db, 'communityQuestions'));
+  for (const q of questions.docs) {
+    const answers = collection(db, 'communityQuestions', q.id, 'answers');
+    const isMine = q.data().authorId === uid;
+    // Pergunta apagada leva as respostas junto: sem ela ninguém as acharia.
+    await deleteMatching(isMine ? answers : query(answers, where('authorId', '==', uid)));
+    if (isMine) await deleteRefs([q.ref]);
+  }
+}
+
+async function deletePhotos() {
+  const res = await fetch('/api/account/photos', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
+  });
+  if (!res.ok) throw new Error(`fotos: ${res.status}`);
+}
+
+// Desliga este navegador da pessoa. Grava null em vez de apagar o doc porque
+// a regra de analyticsVisitors já permite isso.
+async function anonymizeVisitor() {
+  await setDoc(doc(db, 'analyticsVisitors', getVisitorId()), { uid: null, name: null }, { merge: true });
+}
+
+const OWN_SUBCOLLECTIONS = [
+  'ratings',
+  'trackRatings',
+  'activity',
+  'listenlist',
+  'notifications',
+  'reviewVotes',
+  'discoverDecisions',
+  'visits',
+];
+
+/**
+ * Apaga os dados ligados à conta (mas NÃO a conta em si). Uma etapa que falha
+ * não impede as outras. Devolve os nomes das que falharam; rodar de novo
+ * repete só o que sobrou.
+ *
+ * Ficam de fora os contadores somados com os de outras pessoas (albumStats,
+ * trackStats, reviewVotes): têm só números, sem nome nem e-mail.
+ *
+ * Regras e índice necessários: firestore-privacidade.rules.
+ */
+export async function deleteAccountData(uid) {
+  const steps = [
+    ['fotos', deletePhotos],
+    ['comentários', () => deleteMatching(ownedBy('communityComments', 'authorId', uid))],
+    ['perguntas e respostas', () => deleteQuestionsAndAnswers(uid)],
+    ['tier lists', () => deleteMatching(ownedBy('tierLists', 'ownerId', uid))],
+    ['listas', () => deleteMatching(ownedBy('lists', 'ownerId', uid))],
+    [
+      'notificações enviadas',
+      () => deleteMatching(query(collectionGroup(db, 'notifications'), where('fromUid', '==', uid))),
+    ],
+    ['seguidores', () => deleteFollows(uid)],
+    [
+      'avaliações e histórico',
+      async () => {
+        for (const name of OWN_SUBCOLLECTIONS) await deleteMatching(collection(db, 'users', uid, name));
+      },
+    ],
+    ['dados de visita', anonymizeVisitor],
+    ['selos', () => deleteDoc(doc(db, 'roles', uid))],
+  ];
+
+  const failed = [];
+  for (const [label, run] of steps) {
+    try {
+      await run();
+    } catch (err) {
+      console.error(`Exclusão de conta: falhou em "${label}"`, err);
+      failed.push(label);
+    }
+  }
+  return failed;
 }
 
 /**
- * Apaga os dados do Firestore ligados à conta (mas NÃO a conta em si).
- * Separado de deleteAccount() pra dar pra chamar de novo se a exclusão
- * do usuário do Auth falhar (ex.: requires-recent-login) sem duplicar
- * trabalho.
- *
- * O que fica de fora, por limitação conhecida:
- *   - albumStats/{albumId} e reviewVotes/{reviewId}: contadores agregados
- *     compartilhados com outras pessoas. Apagar só a nota desta pessoa sem
- *     recalcular doc por doc ficaria caro demais pra fazer no cliente;
- *     o viés que isso deixa é pequeno (alguns pontos numa média).
- *   - analyticsVisitors/{visitorId}: hoje a regra de referência bloqueia
- *     delete nessa coleção (allow delete: if false) — ver
- *     firestore-account.rules pra liberar a própria pessoa apagar o
- *     próprio doc, se quiser cobrir esse caso também.
+ * Apaga os dados e, só se TUDO saiu, o perfil e a conta. Se algo falhar, a
+ * conta continua existindo: sem ela a pessoa não teria mais como apagar o que
+ * sobrou. O erro leva `failed` com o que faltou, pra tela avisar.
  */
-export async function deleteAccountData(uid) {
-  // Desfaz os dois lados de cada relação de seguir (apaga o doc espelhado
-  // na outra conta e decrementa os contadores dos dois).
-  const [following, followers] = await Promise.all([listFollowing(uid), listFollowers(uid)]);
-  for (const person of following) await unfollowUser(uid, person.uid).catch(() => {});
-  for (const person of followers) await unfollowUser(person.uid, uid).catch(() => {});
-
-  // Listas criadas por essa pessoa.
-  try {
-    const listsSnap = await getDocs(query(collection(db, 'lists'), where('ownerId', '==', uid)));
-    for (const d of listsSnap.docs) await deleteDoc(d.ref).catch(() => {});
-  } catch {
-    // sem permissão de listar/apagar — segue o resto
-  }
-
-  for (const name of [
-    'ratings',
-    'trackRatings',
-    'activity',
-    'listenlist',
-    'notifications',
-    'reviewVotes',
-    'discoverDecisions',
-    'visits',
-  ]) {
-    await deleteOwnSubcollection(uid, name);
-  }
-
-  // Melhor esforço: só funciona depois que a regra de firestore-account.rules
-  // (que libera a própria pessoa apagar o próprio doc) for publicada.
-  await deleteDoc(doc(db, 'analyticsVisitors', getVisitorId())).catch(() => {});
-
-  await deleteDoc(doc(db, 'users', uid)).catch(() => {});
-}
-
-/** Apaga os dados e, por último, a conta no Firebase Auth. */
 export async function deleteAccount(currentPassword) {
   const user = auth.currentUser;
   await reauthenticateForDeletion(currentPassword);
-  await deleteAccountData(user.uid);
+
+  const failed = await deleteAccountData(user.uid);
+  if (failed.length) {
+    throw Object.assign(new Error('Exclusão incompleta'), { code: 'account/partial', failed });
+  }
+  await deleteDoc(doc(db, 'users', user.uid));
   await deleteUser(user);
 }

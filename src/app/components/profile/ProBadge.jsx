@@ -5,11 +5,11 @@ import styles from './ProfileShell.module.css';
 
 /**
  * Selo PRO evolutivo: cor muda conforme o tempo de assinatura
- * (ver PRO_TIERS em lib/pro.js). `email` é o do dono do perfil, não
- * necessariamente de quem está olhando a página.
+ * (ver PRO_TIERS em lib/pro.js). `person` é o dono do perfil, não
+ * necessariamente quem está olhando a página.
  */
-export default function ProBadge({ email }) {
-  const tier = getProTier({ email });
+export default function ProBadge({ person }) {
+  const tier = getProTier(person);
   return (
     <span
       className={styles.proBadge}

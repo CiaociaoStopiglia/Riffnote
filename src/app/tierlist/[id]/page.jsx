@@ -10,6 +10,7 @@ import { ArrowLeft, Search, Trash2, Copy } from 'lucide-react';
 import { getTierList, saveTierList, deleteTierList, cloneTierListAsChallenge } from '../../lib/tierlists';
 import { searchAlbums } from '../../lib/musicApi';
 import { useAuth } from '../../context/AuthContext';
+import { safeName } from '../../lib/names';
 import styles from './page.module.css';
 
 export default function TierListPage() {
@@ -192,7 +193,7 @@ export default function TierListPage() {
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>{tierList.title}</h1>
-          <div className={styles.owner}>por {tierList.ownerName}</div>
+          <div className={styles.owner}>por {safeName(tierList.ownerName)}</div>
           {!isOwner && <span className={styles.readOnlyBadge}>somente leitura</span>}
         </div>
 

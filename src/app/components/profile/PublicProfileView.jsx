@@ -22,7 +22,7 @@ import { listListenlist } from '../../lib/listenlist';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { profileBgStyle } from '../../lib/profileBg';
-import { getProfileBadge, isAdminEmail, isVerifiedEmail } from '../../lib/admin';
+import { getProfileBadge, isAdminUser, isVerifiedUser, loadRoles } from '../../lib/roles';
 import { isProUser } from '../../lib/pro';
 import StarRating from '../StarRating';
 import FavoriteAlbumsRow from '../FavoriteAlbumsRow';
@@ -79,7 +79,7 @@ export default function PublicProfileView({ uid }) {
   const { theme } = useTheme();
 
   const [profile, setProfile] = useState(null);
-  const profileBadge = getProfileBadge(profile?.email);
+  const profileBadge = getProfileBadge(profile);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [following, setFollowing] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
@@ -103,7 +103,7 @@ export default function PublicProfileView({ uid }) {
   useEffect(() => {
     async function load() {
       try {
-        const snap = await getDoc(doc(db, 'users', uid));
+        const [snap] = await Promise.all([getDoc(doc(db, 'users', uid)), loadRoles([uid])]);
         if (!snap.exists()) {
           toast.error('Esse perfil não existe.');
           setLoadingProfile(false);
@@ -160,7 +160,6 @@ export default function PublicProfileView({ uid }) {
       } else {
         await followUser(currentUser.uid, uid, {
           displayName: currentUser.displayName,
-          email: currentUser.email,
           photoURL: currentUser.photoURL,
         });
         setFollowing(true);
@@ -210,7 +209,7 @@ export default function PublicProfileView({ uid }) {
   ];
 
   return (
-    <div className={`${styles.page} ${isAdminEmail(profile.email) ? styles.adminBg : ''}`}>
+    <div className={`${styles.page} ${isAdminUser(profile) ? styles.adminBg : ''}`}>
       <div className={shell.shell}>
         <Link href="/" className={shell.backLink}>
           <ArrowLeft size={16} /> voltar
@@ -219,7 +218,7 @@ export default function PublicProfileView({ uid }) {
           <ProfileCard
             profile={profile}
             badge={profileBadge}
-            verified={isVerifiedEmail(profile?.email)}
+            verified={isVerifiedUser(profile)}
             following={following}
             followBusy={followBusy}
             onToggleFollow={handleToggleFollow}

@@ -1,29 +1,17 @@
 // src/app/lib/pro.js
 //
-// Liberação PRO só para testes internos, enquanto não existe assinatura de
-// verdade (sem Stripe/Mercado Pago ainda). A lista é por e-mail porque é o
-// jeito mais simples de reconhecer as duas contas de teste sem precisar de
-// um campo novo no Firestore. Quando a assinatura existir, troca isProUser
-// por uma checagem em users/{uid}.pro (ou claim do Firebase Auth) e essa
-// lista pode sumir.
-const PRO_TEST_EMAILS = ['joao.stopiglia4@gmail.com', 'gustavo.v.ferreira12@aluno.senai.br', 'rebeca.g.alves@aluno.senai.br', 'stopiglia.design@gmail.com'];
+// PRO liberado à mão, enquanto não existe assinatura de verdade (sem
+// Stripe/Mercado Pago ainda): vale pra quem tem `proSince` ('AAAA-MM-DD') em
+// roles/{uid}, definido pelo admin em /admin. Ver lib/roles.js.
+import { roleOf } from './roles';
 
-// Data em que cada conta de teste "assinou" (pro selo evolutivo, ver proTier).
-const PRO_SINCE = {
-  'joao.stopiglia4@gmail.com': '2025-01-01', // nível máximo (lenda) pra testes
-  'gustavo.v.ferreira12@aluno.senai.br': '2026-10-08',
-  'rebeca.g.alves@aluno.senai.br': '2026-10-09',
-  'stopiglia.design@gmail.com': '2025-01-01'
-};
-
-export function isProUser(user) {
-  if (!user?.email) return false;
-  return PRO_TEST_EMAILS.includes(user.email.toLowerCase());
+export function isProUser(person) {
+  return !!roleOf(person).proSince;
 }
 
-/** Dias desde que a conta virou PRO (0 se não for PRO ou não tiver data). */
-export function proDaysSince(user) {
-  const since = user?.email && PRO_SINCE[user.email.toLowerCase()];
+/** Dias desde que a conta virou PRO (0 se não for PRO). */
+export function proDaysSince(person) {
+  const since = roleOf(person).proSince;
   if (!since) return 0;
   return Math.max(0, Math.floor((Date.now() - new Date(since).getTime()) / 86400000));
 }

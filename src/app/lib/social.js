@@ -13,6 +13,7 @@ import {
   limit as fbLimit,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { publicName } from './names';
 import { createNotification } from './notifications';
 
 /**
@@ -51,7 +52,7 @@ export async function followUser(currentUid, targetUid, currentUserProfile = {})
   createNotification(targetUid, {
     type: 'follow',
     fromUid: currentUid,
-    fromName: currentUserProfile.displayName || currentUserProfile.email || 'alguém',
+    fromName: publicName(currentUserProfile, 'alguém'),
     fromPhoto: currentUserProfile.photoURL || null,
   }).catch(() => {});
 }

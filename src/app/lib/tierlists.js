@@ -13,6 +13,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { publicName } from './names';
 import { createNotification } from './notifications';
 
 const DEFAULT_TIERS = [
@@ -28,7 +29,7 @@ const DEFAULT_TIERS = [
 export async function createTierList(user, title) {
   const ref = await addDoc(collection(db, 'tierLists'), {
     ownerId: user.uid,
-    ownerName: user.displayName || user.email,
+    ownerName: publicName(user),
     title,
     pool: [],
     tiers: DEFAULT_TIERS.map((t) => ({ ...t, items: [] })),
@@ -74,7 +75,7 @@ export async function cloneTierListAsChallenge(sourceId, user) {
 
   const ref = await addDoc(collection(db, 'tierLists'), {
     ownerId: user.uid,
-    ownerName: user.displayName || user.email,
+    ownerName: publicName(user),
     title: `${source.title} (minha versão)`,
     pool: allAlbums,
     tiers: DEFAULT_TIERS.map((t) => ({ ...t, items: [] })),
@@ -86,7 +87,7 @@ export async function cloneTierListAsChallenge(sourceId, user) {
     createNotification(source.ownerId, {
       type: 'tierlist_clone',
       fromUid: user.uid,
-      fromName: user.displayName || user.email,
+      fromName: publicName(user, 'alguém'),
       fromPhoto: user.photoURL || null,
       tierListId: sourceId,
       tierListTitle: source.title,

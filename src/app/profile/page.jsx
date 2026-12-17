@@ -35,7 +35,7 @@ import { buildTastePlaylist } from '../lib/tastePlaylist';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { profileBgStyle } from '../lib/profileBg';
-import { getProfileBadge, isAdminEmail, isVerifiedEmail } from '../lib/admin';
+import { getProfileBadge, isAdminUser, isVerifiedUser } from '../lib/roles';
 import { isProUser } from '../lib/pro';
 import StarRating from '../components/StarRating';
 import FavoriteAlbumsRow from '../components/FavoriteAlbumsRow';
@@ -114,7 +114,7 @@ export default function ProfilePage() {
     avatarFrame: 'none',
     favoriteAlbums: [],
   });
-  const profileBadge = getProfileBadge(user?.email);
+  const profileBadge = getProfileBadge(user);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -364,7 +364,7 @@ export default function ProfilePage() {
 
   return (
     <div
-      className={`${styles.page} ${isAdminEmail(user.email) ? styles.adminBg : ''}`}
+      className={`${styles.page} ${isAdminUser(user) ? styles.adminBg : ''}`}
       style={profileBgStyle(profile.bgTheme, theme) || undefined}
     >
       <div className={shell.shell}>
@@ -375,7 +375,7 @@ export default function ProfilePage() {
           <ProfileCard
             profile={profile}
             badge={profileBadge}
-            verified={isVerifiedEmail(user?.email)}
+            verified={isVerifiedUser(user)}
             isOwner
             onEdit={() => setEditOpen(true)}
             onOpenFollowList={setFollowModal}
@@ -385,7 +385,7 @@ export default function ProfilePage() {
             uploadingBanner={uploadingBanner}
             menuItems={[
               { label: 'Configurações', href: '/configuracoes' },
-              ...(isAdminEmail(user.email) ? [{ label: 'Painel administrativo', href: '/admin' }] : []),
+              ...(isAdminUser(user) ? [{ label: 'Painel administrativo', href: '/admin' }] : []),
             ]}
           />
           <ProfileNav tabs={tabs} active={activeTab} onChange={setActiveTab} />

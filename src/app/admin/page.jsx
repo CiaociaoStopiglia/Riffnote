@@ -16,10 +16,10 @@ import {
   Disc3,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { isAdminEmail } from '../lib/admin';
 import { dayKey } from '../lib/analytics';
 import {
   daysAgoKey,
+  hasAdminAccess,
   loadActiveVisitors,
   loadContentTotals,
   loadDaily,
@@ -39,6 +39,8 @@ import {
   weekdayDistribution,
   withDerived,
 } from '../lib/adminAggregate';
+import { safeName } from '../lib/names';
+import PrivacyTools from './PrivacyTools';
 import styles from './page.module.css';
 
 const RANGES = [
@@ -159,7 +161,7 @@ function formatTs(ts) {
 export default function AdminPage() {
   const { user, loadingUser } = useAuth();
   const [sendingVerification, setSendingVerification] = useState(false);
-  const isAdmin = !!user && isAdminEmail(user.email) && user.emailVerified;
+  const [isAdmin, setIsAdmin] = useState(null); // null = ainda conferindo
 
   const [rangeId, setRangeId] = useState('30');
   const [granularity, setGranularity] = useState('day');
@@ -212,6 +214,17 @@ export default function AdminPage() {
     }
   }, [range]);
 
+  // Quem decide é a regra do Firestore, não uma lista no código do site.
+  useEffect(() => {
+    if (loadingUser) return;
+    let cancelled = false;
+    setIsAdmin(null);
+    (user ? hasAdminAccess() : Promise.resolve(false)).then((ok) => !cancelled && setIsAdmin(ok));
+    return () => {
+      cancelled = true;
+    };
+  }, [user, loadingUser]);
+
   useEffect(() => {
     if (isAdmin) load();
   }, [isAdmin, load]);
@@ -234,7 +247,7 @@ export default function AdminPage() {
   const routes = useMemo(() => apiRoutes(total.api), [total]);
   const hasData = total.pageViews > 0 || total.apiCount > 0;
 
-  if (loadingUser) {
+  if (loadingUser || isAdmin === null) {
     return (
       <div className={styles.center}>
         <Spin size="large" />
@@ -243,8 +256,7 @@ export default function AdminPage() {
   }
 
   if (!isAdmin) {
-    const needsVerify =
-      !!user && isAdminEmail(user.email) && !user.emailVerified;
+    const needsVerify = !!user && !user.emailVerified;
 
     async function handleSendVerification() {
       setSendingVerification(true);
@@ -268,7 +280,7 @@ export default function AdminPage() {
           <h1>Acesso restrito</h1>
           <p className={styles.muted}>
             {needsVerify
-              ? 'Verifique o e-mail desta conta pra acessar o painel.'
+              ? 'Esta área é só pra administradores. Se for o seu caso, verifique o e-mail desta conta.'
               : 'Esta área é só pra administradores.'}
           </p>
           {needsVerify && (
@@ -655,7 +667,7 @@ export default function AdminPage() {
             <Card title="Usuários mais ativos (avaliações)">
               <RankList
                 items={(tops?.users || []).map((u) => ({
-                  label: u.displayName || u.email || u.id,
+                  label: safeName(u.displayName, u.id),
                   value: u.ratingsCount || 0,
                 }))}
               />
@@ -667,7 +679,7 @@ export default function AdminPage() {
                   <thead>
                     <tr>
                       <th>Nome</th>
-                      <th>E-mail</th>
+                      <th>Usuário</th>
                       <th>Cadastro</th>
                       <th>Avaliações</th>
                     </tr>
@@ -683,7 +695,7 @@ export default function AdminPage() {
                             {u.displayName || 'Sem nome'}
                           </Link>
                         </td>
-                        <td>{u.email}</td>
+                        <td>{u.username ? `@${u.username}` : '—'}</td>
                         <td>{formatTs(u.createdAt)}</td>
                         <td>{fmtNum(u.ratingsCount)}</td>
                       </tr>
@@ -697,6 +709,8 @@ export default function AdminPage() {
                 <code>createdAt</code>).
               </p>
             </Card>
+
+            <PrivacyTools />
 
             <Card title="Visitantes recentes" wide>
               <div className={styles.tableWrap}>

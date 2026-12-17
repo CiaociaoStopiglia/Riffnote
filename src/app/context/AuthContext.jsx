@@ -12,8 +12,9 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { deleteField, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
+import { loadRoles } from '../lib/roles';
 
 const AuthContext = createContext(null);
 
@@ -22,7 +23,12 @@ export function AuthProvider({ children }) {
   const [loadingUser, setLoadingUser] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      // O cargo (PRO, admin…) precisa chegar antes do usuário: as telas
+      // perguntam isProUser(user) já no primeiro render.
+      if (firebaseUser) await loadRoles([firebaseUser.uid]);
+      // Saiu ou trocou de conta enquanto carregava: o próximo evento resolve.
+      if (auth.currentUser?.uid !== firebaseUser?.uid) return;
       setUser(firebaseUser);
       setLoadingUser(false);
     });
@@ -35,7 +41,9 @@ export function AuthProvider({ children }) {
       doc(db, 'users', firebaseUser.uid),
       {
         displayName: firebaseUser.displayName ?? extra.displayName ?? '',
-        email: firebaseUser.email,
+        // O perfil é lido por outras pessoas, então o e-mail não mora aqui (só
+        // no Firebase Auth). Isto também apaga o que versões antigas gravaram.
+        email: deleteField(),
         photoURL: firebaseUser.photoURL ?? null,
         updatedAt: serverTimestamp(),
         ...extra,

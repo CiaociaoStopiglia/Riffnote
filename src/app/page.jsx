@@ -39,7 +39,9 @@ import { useRouter } from 'next/navigation';
 import { getLastfmUsername, fetchRecentTracks } from './lib/lastfm';
 import { listFollowing } from './lib/social';
 import { listActivity } from './lib/activity';
+import { safeName } from './lib/names';
 import { isProUser } from './lib/pro';
+import { loadRoles } from './lib/roles';
 import { profileHref } from './lib/profileFields';
 
 if (typeof window !== 'undefined') {
@@ -433,6 +435,7 @@ export default function Home() {
 
         const profileMap = Object.fromEntries(following.map((f) => [f.uid, f]));
 
+        await loadRoles(following.map((f) => f.uid));
         const perUser = await Promise.all(
           following.map((f) =>
             listActivity(f.uid, 5)
@@ -908,7 +911,7 @@ export default function Home() {
                 <div className={styles.tickerBody}>
                   <div className={styles.tickerLine}>
                     <Link href={profileHref(item.author)} prefetch={false} className={styles.tickerName}>
-                      {item.author?.displayName || item.author?.email || 'alguém'}
+                      {safeName(item.author?.displayName, 'alguém')}
                     </Link>
                     <span className={styles.tickerAction}>{item.review ? 'resenhou' : 'avaliou'}</span>
                     {item.review && isProUser(item.author) && (
