@@ -95,6 +95,8 @@
 
 .actor {
   --riffo-size: 190px;
+  --riffo-on-dark: #f6f0e4;
+  --riffo-shadow: color-mix(in srgb, var(--riffo) 14%, #0e0c11);
 }
 
 .about {

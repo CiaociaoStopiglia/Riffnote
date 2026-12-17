@@ -120,6 +120,9 @@ export default function RiffoActor({
       root.style.transform = `translate3d(${margin + body.x}px, ${margin + body.y}px, 0)`;
       el.style.transform = `rotate(${body.angle}deg) scale(${1 + body.squash}, ${1 - body.squash})`;
       root.toggleAttribute('data-top', body.y < 34); // sem espaço em cima: fala embaixo
+      // No ar (na mão, voando ou caindo) a sombra some.
+      const falling = gravity > 0 && body.y < bounds().h - 3;
+      root.toggleAttribute('data-air', !!grab?.moved || falling || Math.abs(body.angle) > 2);
     }
 
     // Ponteiro em relação ao centro do Riffo.
@@ -356,6 +359,7 @@ export default function RiffoActor({
           <i>z</i>
         </span>
       )}
+      <span className={styles.shadow} aria-hidden="true" />
       {party > 0 && <Ribbons key={`back-${party}`} layer="back" color={color} />}
       <button
         ref={bodyRef}
@@ -369,7 +373,7 @@ export default function RiffoActor({
             key={`${shape}-${gesture.id}`}
             className={`${styles.gesture} ${gesture.id ? styles[gesture.name] : styles.arrive}`}
           >
-            <Riffo shape={shape} color={color} mood={mood} animated />
+            <Riffo shape={shape} color={color} mood={mood} animated shadow={false} />
           </span>
         </span>
       </button>
