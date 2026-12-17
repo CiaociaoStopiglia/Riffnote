@@ -121,7 +121,7 @@ function RatingDots({ value, max = 5 }) {
 
 function AlbumCard({ album }) {
   return (
-    <Link href={`/album/${album.id}`} className={styles.albumCard}>
+    <Link href={`/album/${album.id}`} prefetch={false} className={styles.albumCard}>
       <motion.div
         className={styles.albumSleeve}
         whileHover={{ y: -6 }}
@@ -167,7 +167,7 @@ function AlbumCarousel({ albums }) {
       </button>
       <div className={styles.carouselRow} ref={rowRef}>
         {albums.map((album) => (
-          <Link href={`/album/${album.id}`} key={album.id} className={styles.carouselCard}>
+          <Link href={`/album/${album.id}`} prefetch={false} key={album.id} className={styles.carouselCard}>
             <div className={styles.carouselCover}>
               {album.artwork ? (
                 <img src={album.artwork} alt={`Capa de ${album.title}`} loading="lazy" />
@@ -194,7 +194,7 @@ function AlbumCarousel({ albums }) {
 
 function CollectionCard({ collection, covers }) {
   return (
-    <Link href={collection.href} className={styles.collectionCard}>
+    <Link href={collection.href} prefetch={false} className={styles.collectionCard}>
       <div className={styles.collectionFan}>
         {Array.from({ length: 4 }).map((_, i) =>
           covers[i]?.artwork ? (
@@ -674,7 +674,7 @@ export default function Home() {
             return (
               <Link
                 key={album.id}
-                href={`/album/${album.id}`}
+                href={`/album/${album.id}`} prefetch={false}
                 className={styles.collageCover}
                 aria-label={`${album.title}, de ${album.artist}`}
                 onMouseEnter={() => setFeaturedId(album.id)}
@@ -692,7 +692,7 @@ export default function Home() {
           })}
 
           <Link
-            href={featured ? `/album/${featured.id}` : '/albuns'}
+            href={featured ? `/album/${featured.id}` : '/albuns'} prefetch={false}
             className={styles.collageCenter}
             data-reveal="center"
           >
@@ -895,7 +895,7 @@ export default function Home() {
                 key={`${item.authorUid}-${item.id}`}
                 className={`${styles.tickerRowFeatured} ${item.review && isProUser(item.author) ? styles.tickerRowPro : ''}`}
               >
-                <Link href={profileHref(item.author)} className={styles.tickerAvatarLink}>
+                <Link href={profileHref(item.author)} prefetch={false} className={styles.tickerAvatarLink}>
                   {item.author?.photoURL ? (
                     <img src={item.author.photoURL} alt="" className={styles.tickerAvatarBig} />
                   ) : (
@@ -907,7 +907,7 @@ export default function Home() {
                 </Link>
                 <div className={styles.tickerBody}>
                   <div className={styles.tickerLine}>
-                    <Link href={profileHref(item.author)} className={styles.tickerName}>
+                    <Link href={profileHref(item.author)} prefetch={false} className={styles.tickerName}>
                       {item.author?.displayName || item.author?.email || 'alguém'}
                     </Link>
                     <span className={styles.tickerAction}>{item.review ? 'resenhou' : 'avaliou'}</span>
@@ -916,7 +916,7 @@ export default function Home() {
                     )}
                     <span className={styles.tickerTime}>{timeAgo(item.createdAt)}</span>
                   </div>
-                  <Link href={`/album/${item.albumId}`} className={styles.tickerAlbumBig}>
+                  <Link href={`/album/${item.albumId}`} prefetch={false} className={styles.tickerAlbumBig}>
                     {item.albumTitle}
                   </Link>
                   {item.review && <p className={styles.tickerSnippet}>"{item.review}"</p>}
@@ -941,7 +941,7 @@ export default function Home() {
           </div>
           <div className={styles.artistRow}>
             {topArtists.map((artist) => (
-              <Link href={`/artista/${artist.artistId}`} key={artist.name} style={{ textDecoration: 'none', color: 'inherit' }}>
+              <Link href={`/artista/${artist.artistId}`} prefetch={false} key={artist.name} style={{ textDecoration: 'none', color: 'inherit' }}>
                 <motion.div
                   className={styles.artistAvatarRing}
                   whileHover={{ scale: 1.08 }}
@@ -995,6 +995,7 @@ export default function Home() {
         </div>
         <div className={styles.footerLegal}>
           <span>RIFFNOTE © 2026</span>
+          <Link href="/regras">Regras</Link>
           <Link href="/privacidade">Privacidade</Link>
           <span>feito por quem vive de fone no ouvido</span>
         </div>

@@ -24,7 +24,7 @@ const RESERVED_USERNAMES = [
   'admin', 'afinidade', 'album', 'albuns', 'api', 'artista', 'artistas',
   'comunidade', 'configuracoes', 'descobrir', 'enciclopedia', 'lastfm',
   'lista', 'login', 'noticias', 'onboarding', 'privacidade', 'profile',
-  'retrospectiva', 'tierlist', 'usuarios',
+  'regras', 'retrospectiva', 'robots.txt', 'tierlist', 'usuarios',
 ];
 
 export const LINK_KINDS = [

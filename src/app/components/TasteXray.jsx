@@ -204,7 +204,7 @@ export default function TasteXray({ albums, isPro = false }) {
             <span className={`${styles.label} ${styles.subLabel}`}>Suas opiniões impopulares</span>
             <div className={styles.hotList}>
               {comparison.hot.map((r) => (
-                <Link key={r.albumId} href={`/album/${r.albumId}`} className={styles.hotRow}>
+                <Link key={r.albumId} href={`/album/${r.albumId}`} prefetch={false} className={styles.hotRow}>
                   {r.artwork ? <img src={r.artwork} alt="" className={styles.hotCover} /> : <div className={styles.hotCover} />}
                   <div className={styles.hotInfo}>
                     <div className={styles.hotTitle}>{r.albumTitle}</div>
@@ -264,7 +264,7 @@ export default function TasteXray({ albums, isPro = false }) {
           </div>
           <p className={`${styles.muted} ${styles.calNote}`}>
             Sua resenha mais longa é sobre{' '}
-            <Link href={`/album/${reviewStats.longest.albumId}`} className={styles.inlineLink}>
+            <Link href={`/album/${reviewStats.longest.albumId}`} prefetch={false} className={styles.inlineLink}>
               {reviewStats.longest.albumTitle}
             </Link>{' '}
             ({reviewStats.longestWords} palavras).

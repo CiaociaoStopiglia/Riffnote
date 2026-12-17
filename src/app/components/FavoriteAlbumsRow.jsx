@@ -108,7 +108,7 @@ export default function FavoriteAlbumsRow({ uid, albums = [], editable = false, 
                   <img src={album.artwork} alt={album.title} className={styles.slotCover} />
                 </>
               ) : (
-                <Link href={`/album/${album.id}`} className={styles.slotFilled}>
+                <Link href={`/album/${album.id}`} prefetch={false} className={styles.slotFilled}>
                   <img src={album.artwork} alt={album.title} className={styles.slotCover} />
                 </Link>
               )

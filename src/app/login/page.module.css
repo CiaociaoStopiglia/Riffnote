@@ -234,6 +234,10 @@
   color: var(--ink-faint);
 }
  
+.footNote a {
+  color: var(--ink-muted);
+}
+
 .footNote button {
   background: none;
   border: none;

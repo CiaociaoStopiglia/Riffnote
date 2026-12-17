@@ -78,7 +78,7 @@ export default function AllRatedAlbumsPage() {
           <div className={styles.grid}>
             {pageAlbums.map((item) => (
               <div key={item.albumId} className={styles.cardWrap}>
-                <Link href={`/album/${item.albumId}`} className={styles.card}>
+                <Link href={`/album/${item.albumId}`} prefetch={false} className={styles.card}>
                   {item.artwork ? (
                     <img src={item.artwork} alt={item.albumTitle} className={styles.cover} />
                   ) : (

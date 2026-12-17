@@ -94,7 +94,7 @@ export default function AfinidadePage() {
         ) : (
           <>
             {(isPro ? state.matches.slice(1) : state.matches.slice(0, FREE_VISIBLE_MATCHES)).map(({ person, affinity }) => (
-              <Link key={person.uid} href={profileHref(person)} className={styles.row}>
+              <Link key={person.uid} href={profileHref(person)} prefetch={false} className={styles.row}>
                 <div className={styles.avatar}>
                   {person.photoURL ? (
                     <img src={person.photoURL} alt="" />
@@ -143,7 +143,7 @@ export default function AfinidadePage() {
 
 function TwinCard({ person, affinity }) {
   return (
-    <Link href={profileHref(person)} className={styles.twinCard}>
+    <Link href={profileHref(person)} prefetch={false} className={styles.twinCard}>
       <div className={styles.twinBadge}>
         <Sparkles size={12} /> seu gêmeo musical
       </div>

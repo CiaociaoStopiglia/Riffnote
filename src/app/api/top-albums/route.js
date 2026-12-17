@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { NextResponse } from 'next/server';
+import { guard } from '../../lib/apiGuard';
 import fallbackChart from './fallback.json';
 
 // O chart da Apple muda no máximo uma vez por dia, mas o endpoint dela é
@@ -85,7 +86,7 @@ function fallbackFor(limit) {
 
 // Essa chamada roda no servidor do Next.js, então CORS não se aplica aqui —
 // só se aplica quando o navegador chama diretamente. Por isso proxeamos.
-export async function GET(request) {
+async function handler(request) {
   const { searchParams } = new URL(request.url);
   // country e limit entram na URL da Apple e no nome do arquivo de cache,
   // então só passam valores no formato esperado.
@@ -118,3 +119,5 @@ export async function GET(request) {
   if (fresh) return NextResponse.json(fresh, { headers: CACHE_HEADERS });
   return NextResponse.json(fallbackFor(limit), { headers: { 'Cache-Control': 'no-store' } });
 }
+
+export const GET = guard('top-albums', handler, { perMinute: 60 });

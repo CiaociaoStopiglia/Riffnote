@@ -27,7 +27,7 @@ export default function AlbumCard({ album, average, href, external, badge, onCli
 
   return (
     <Link
-      href={onClick ? '#' : href || `/album/${album.id}`}
+      href={onClick ? '#' : href || `/album/${album.id}`} prefetch={false}
       className={styles.card}
       onClick={handleClick}
       {...linkProps}

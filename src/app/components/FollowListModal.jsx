@@ -47,7 +47,7 @@ export default function FollowListModal({ open, onClose, uid, mode }) {
         ) : (
           <div className={styles.list}>
             {users.map((u) => (
-              <Link key={u.uid} href={profileHref(u)} className={styles.row} onClick={onClose}>
+              <Link key={u.uid} href={profileHref(u)} prefetch={false} className={styles.row} onClick={onClose}>
                 <div className={styles.avatar}>
                   {u.photoURL ? (
                     <img src={u.photoURL} alt={u.displayName} />

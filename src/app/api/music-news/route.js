@@ -1,9 +1,11 @@
 // src/app/api/music-news/route.js
-import { NextResponse } from 'next/server';
+import { cachedJson, fetchUpstream, guard, intParam, jsonError } from '../../lib/apiGuard';
 
-export async function GET(request) {
+const TTL = 1800; // segundos na CDN
+
+async function handler(request) {
   const { searchParams } = new URL(request.url);
-  const limit = searchParams.get('limit') || '20';
+  const limit = intParam(searchParams, 'limit', 20, 1, 50);
 
   const url = new URL('https://api.currentsapi.services/v1/search');
   url.searchParams.set('keywords', 'música OR music OR álbum OR artista');
@@ -11,17 +13,14 @@ export async function GET(request) {
   url.searchParams.set('apiKey', process.env.CURRENTS_API_KEY);
 
   try {
-    const res = await fetch(url.toString(), { cache: 'no-store' });
+    const res = await fetchUpstream(url.toString());
     const data = await res.json();
 
     if (!res.ok || data.status !== 'ok') {
-      return NextResponse.json(
-        { error: data.message || 'Falha ao buscar notícias.' },
-        { status: 502 }
-      );
+      return jsonError('Falha ao buscar notícias.', 502);
     }
 
-    const news = (data.news || []).slice(0, Number(limit)).map((item) => ({
+    const news = (data.news || []).slice(0, limit).map((item) => ({
       id: item.id,
       title: item.title,
       description: item.description,
@@ -31,8 +30,10 @@ export async function GET(request) {
       publishedAt: item.published,
     }));
 
-    return NextResponse.json({ news });
+    return cachedJson({ news }, TTL);
   } catch (err) {
-    return NextResponse.json({ error: 'Falha ao buscar notícias.' }, { status: 502 });
+    return jsonError('Falha ao buscar notícias.', 502);
   }
 }
+
+export const GET = guard('music-news', handler, { perMinute: 30 });

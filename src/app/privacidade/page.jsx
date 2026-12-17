@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className={styles.title}>Política de Privacidade</h1>
-        <p className={styles.updated}>Última atualização: outubro de 2026.</p>
+        <p className={styles.updated}>Última atualização: dezembro de 2026.</p>
 
         <p>
           Esta política explica quais dados o Riffnote coleta, pra que usamos, com quem
@@ -57,6 +57,11 @@ export default function PrivacyPage() {
             Analytics, Meta Pixel nem outro rastreador de terceiros.
           </li>
           <li>
+            <strong>Endereço IP:</strong> usado pra barrar bots e ataques, limitando quantos
+            pedidos cada conexão faz por minuto. Essa contagem é temporária e não é ligada ao seu
+            perfil.
+          </li>
+          <li>
             <strong>Last.fm (opcional):</strong> se você conectar sua conta do Last.fm, lemos as
             músicas que você ouviu recentemente pra sugerir avaliações.
           </li>
@@ -72,7 +77,9 @@ export default function PrivacyPage() {
         <h2>4. Com quem compartilhamos</h2>
         <p>
           Seus dados ficam hospedados no Firebase (Google Cloud), que atua só como infraestrutura
-          — não usa seus dados pra fins próprios. Buscas de álbuns e artistas passam por APIs de
+          — não usa seus dados pra fins próprios. O site é servido pela Vercel, que processa o
+          endereço IP e os dados técnicos de cada acesso pra entregar as páginas e bloquear
+          ataques. Buscas de álbuns e artistas passam por APIs de
           música (iTunes, Deezer, Discogs, Last.fm), mas só o termo da busca é enviado a elas,
           nunca seus dados pessoais.
         </p>

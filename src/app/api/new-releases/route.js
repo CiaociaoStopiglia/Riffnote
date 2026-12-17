@@ -1,23 +1,29 @@
 // src/app/api/new-releases/route.js
-import { NextResponse } from 'next/server';
+import { cachedJson, fetchUpstream, guard, intParam, jsonError } from '../../lib/apiGuard';
 
-export async function GET(request) {
+const TTL = 3600; // segundos na CDN
+
+async function handler(request) {
   const { searchParams } = new URL(request.url);
-  const country = searchParams.get('country') || 'us';
-  const limit = searchParams.get('limit') || '20';
+  // Os dois entram no caminho da URL da Apple, então só passa formato válido.
+  const countryParam = (searchParams.get('country') || 'us').toLowerCase();
+  const country = /^[a-z]{2}$/.test(countryParam) ? countryParam : 'us';
+  const limit = intParam(searchParams, 'limit', 20, 1, 100);
 
   // 'non-explicit' filtra capa/conteúdo marcado como impróprio direto na
   // Apple — não é só estético, evita mostrar isso sem a pessoa pedir.
   const url = `https://rss.itunes.apple.com/api/v1/${country}/itunes-music/recent-releases/${limit}/non-explicit.json`;
 
   try {
-    const res = await fetch(url, { cache: 'no-store' });
+    const res = await fetchUpstream(url);
     if (!res.ok) {
-      return NextResponse.json({ error: `Apple respondeu ${res.status}` }, { status: 502 });
+      return jsonError(`Apple respondeu ${res.status}`, 502);
     }
     const data = await res.json();
-    return NextResponse.json(data);
+    return cachedJson(data, TTL);
   } catch (err) {
-    return NextResponse.json({ error: 'Falha ao buscar lançamentos recentes.' }, { status: 502 });
+    return jsonError('Falha ao buscar lançamentos recentes.', 502);
   }
 }
+
+export const GET = guard('new-releases', handler, { perMinute: 60 });

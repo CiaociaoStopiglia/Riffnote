@@ -18,7 +18,7 @@ function UserCard({ person, currentUser, following, onToggleFollow }) {
 
   return (
     <article className={styles.card}>
-      <Link href={profileHref(person)} className={styles.cardMain}>
+      <Link href={profileHref(person)} prefetch={false} className={styles.cardMain}>
         <div className={styles.avatarRing}>
           <div className={styles.avatar}>
             {person.photoURL ? (

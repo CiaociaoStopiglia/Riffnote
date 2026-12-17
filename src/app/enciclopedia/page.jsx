@@ -212,7 +212,7 @@ export default function EnciclopediaPage() {
                             {results.map((album) => (
                                 <Link
                                     key={album.id}
-                                    href={`/album/${album.id}`}
+                                    href={`/album/${album.id}`} prefetch={false}
                                     className={styles.card}>
                                     {album.artwork ? (
                                         <img

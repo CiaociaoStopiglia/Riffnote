@@ -1,33 +1,32 @@
 // src/app/api/discogs-search/route.js
-import { NextResponse } from 'next/server';
+import { cachedJson, fetchUpstream, guard, intParam, jsonError, textParam } from '../../lib/apiGuard';
+
+const TTL = 21600; // segundos na CDN
 
 // A API do iTunes (usada no resto do site) não tem filtro nenhum por
 // década/gênero/país — só busca por texto livre. Pra esses filtros de
 // verdade a gente usa a Discogs, que tem facetas nativas (year, genre,
 // country) e ordena por popularidade real da comunidade (campo "have").
 
-export async function GET(request) {
+async function handler(request) {
   const token = process.env.DISCOGS_TOKEN;
   if (!token) {
-    return NextResponse.json(
-      { error: 'DISCOGS_TOKEN não configurado no servidor.' },
-      { status: 500 }
-    );
+    return jsonError('DISCOGS_TOKEN não configurado no servidor.', 500);
   }
 
   const { searchParams } = new URL(request.url);
-  const decade = searchParams.get('decade'); // ex: "1990-1999"
-  const genre = searchParams.get('genre');
-  const style = searchParams.get('style');
-  const country = searchParams.get('country');
-  const q = searchParams.get('q');
-  const page = searchParams.get('page') || '1';
-  const perPage = Math.min(Number(searchParams.get('per_page')) || 100, 100);
+  const decade = textParam(searchParams, 'decade'); // ex: "1990-1999"
+  const genre = textParam(searchParams, 'genre');
+  const style = textParam(searchParams, 'style');
+  const country = textParam(searchParams, 'country');
+  const q = textParam(searchParams, 'q');
+  const page = intParam(searchParams, 'page', 1, 1, 100);
+  const perPage = intParam(searchParams, 'per_page', 100, 1, 100);
 
   const discogsUrl = new URL('https://api.discogs.com/database/search');
   discogsUrl.searchParams.set('type', 'master');
   discogsUrl.searchParams.set('per_page', String(perPage));
-  discogsUrl.searchParams.set('page', page);
+  discogsUrl.searchParams.set('page', String(page));
   discogsUrl.searchParams.set('sort', 'have');
   discogsUrl.searchParams.set('sort_order', 'desc');
   if (decade) discogsUrl.searchParams.set('year', decade);
@@ -37,16 +36,15 @@ export async function GET(request) {
   if (q) discogsUrl.searchParams.set('q', q);
 
   try {
-    const res = await fetch(discogsUrl.toString(), {
+    const res = await fetchUpstream(discogsUrl.toString(), {
       headers: {
         Authorization: `Discogs token=${token}`,
         'User-Agent': 'Riffnote/1.0 +https://www.riffnote.com.br',
       },
-      cache: 'no-store',
     });
 
     if (!res.ok) {
-      return NextResponse.json({ error: `Discogs respondeu ${res.status}` }, { status: 502 });
+      return jsonError(`Discogs respondeu ${res.status}`, 502);
     }
 
     const data = await res.json();
@@ -71,13 +69,15 @@ export async function GET(request) {
       };
     });
 
-    return NextResponse.json({
+    return cachedJson({
       results,
       page: data.pagination?.page || 1,
       pages: data.pagination?.pages || 1,
       total: data.pagination?.items || 0,
-    });
+    }, TTL);
   } catch (err) {
-    return NextResponse.json({ error: 'Falha ao buscar na Discogs.' }, { status: 502 });
+    return jsonError('Falha ao buscar na Discogs.', 502);
   }
 }
+
+export const GET = guard('discogs-search', handler, { perMinute: 40 });

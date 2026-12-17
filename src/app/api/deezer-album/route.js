@@ -1,26 +1,31 @@
 // src/app/api/deezer-album/route.js
-import { NextResponse } from 'next/server';
+import { cachedJson, fetchUpstream, guard, jsonError } from '../../lib/apiGuard';
+
+// As prévias da Deezer são links assinados que vencem: cache curto.
+const TTL = 300; // segundos na CDN
 
 // Detalhes de um álbum da Deezer (já inclui a lista de faixas).
-export async function GET(request) {
+async function handler(request) {
   const { searchParams } = new URL(request.url);
   const id = searchParams.get('id');
 
-  if (!id || !/^\d+$/.test(id)) {
-    return NextResponse.json({ error: 'Parâmetro "id" inválido.' }, { status: 400 });
+  if (!id || !/^\d{1,15}$/.test(id)) {
+    return jsonError('Parâmetro "id" inválido.', 400);
   }
 
   try {
-    const res = await fetch(`https://api.deezer.com/album/${id}`, { cache: 'no-store' });
+    const res = await fetchUpstream(`https://api.deezer.com/album/${id}`);
     if (!res.ok) {
-      return NextResponse.json({ error: `Deezer respondeu ${res.status}` }, { status: 502 });
+      return jsonError(`Deezer respondeu ${res.status}`, 502);
     }
     const data = await res.json();
     if (data?.error) {
-      return NextResponse.json({ error: 'Álbum não encontrado.' }, { status: 404 });
+      return jsonError('Álbum não encontrado.', 404);
     }
-    return NextResponse.json(data);
+    return cachedJson(data, TTL, 0);
   } catch (err) {
-    return NextResponse.json({ error: 'Falha ao buscar na Deezer.' }, { status: 502 });
+    return jsonError('Falha ao buscar na Deezer.', 502);
   }
 }
+
+export const GET = guard('deezer-album', handler, { perMinute: 120 });

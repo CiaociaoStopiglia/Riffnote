@@ -132,7 +132,7 @@ export default function NotificationBell({ uid }) {
             notifications.map((n) => (
               <Link
                 key={n.id}
-                href={notificationHref(n)}
+                href={notificationHref(n)} prefetch={false}
                 className={`${styles.item} ${!n.read ? styles.itemUnread : ''}`}
                 onClick={() => handleItemClick(n)}
               >

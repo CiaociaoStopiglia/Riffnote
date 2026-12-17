@@ -88,7 +88,7 @@ export default function ArtistPage() {
           <h2 className={styles.sectionTitle}>Artistas semelhantes</h2>
           <div className={styles.artistGrid}>
             {similar.map((a) => (
-              <Link key={a.artistId} href={`/artista/${a.artistId}`} className={styles.artistCard}>
+              <Link key={a.artistId} href={`/artista/${a.artistId}`} prefetch={false} className={styles.artistCard}>
                 <div className={styles.artistAvatar}>
                   {a.artwork ? <img src={a.artwork} alt={a.name} /> : a.name.charAt(0)}
                 </div>

@@ -39,14 +39,14 @@ function ReviewCard({ item, votes, onVote, onReact, isPro, readOnly }) {
 
   return (
     <article className={styles.card}>
-      <Link href={`/album/${item.albumId}`} className={styles.cover}>
+      <Link href={`/album/${item.albumId}`} prefetch={false} className={styles.cover}>
         {item.artwork ? <img src={item.artwork} alt={item.albumTitle} /> : <span className={styles.coverFallback} />}
       </Link>
 
       <div className={styles.body}>
         <div className={styles.head}>
           <div className={styles.titles}>
-            <Link href={`/album/${item.albumId}`} className={styles.title}>
+            <Link href={`/album/${item.albumId}`} prefetch={false} className={styles.title}>
               {item.albumTitle}
             </Link>
             <span className={styles.artist}>{item.albumArtist}</span>

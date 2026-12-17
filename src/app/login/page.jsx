@@ -171,6 +171,11 @@ function LoginPageContent() {
         </button>
 
         <p className={styles.footNote}>
+          Ao continuar, você aceita as <Link href="/regras">Regras da Comunidade</Link> e a{' '}
+          <Link href="/privacidade">Política de Privacidade</Link>.
+        </p>
+
+        <p className={styles.footNote}>
           {tab === 'signup' ? (
             <>
               Já tem conta?{' '}

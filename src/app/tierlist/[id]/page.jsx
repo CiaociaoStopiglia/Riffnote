@@ -260,7 +260,7 @@ export default function TierListPage() {
                   draggable={isOwner}
                   onDragStart={() => handleDragStart(item.id, tier.id)}
                 >
-                  <Link href={`/album/${item.id}`} onClick={(e) => draggingId && e.preventDefault()}>
+                  <Link href={`/album/${item.id}`} prefetch={false} onClick={(e) => draggingId && e.preventDefault()}>
                     {item.artwork ? (
                       <img src={item.artwork} alt={item.title} className={styles.itemCover} />
                     ) : (

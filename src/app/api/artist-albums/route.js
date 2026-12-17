@@ -1,28 +1,32 @@
 // src/app/api/artist-albums/route.js
-import { NextResponse } from 'next/server';
+import { cachedJson, fetchUpstream, guard, intParam, jsonError } from '../../lib/apiGuard';
 
-export async function GET(request) {
+const TTL = 86400; // segundos na CDN
+
+async function handler(request) {
   const { searchParams } = new URL(request.url);
   const artistId = searchParams.get('artistId');
-  const limit = searchParams.get('limit') || '50';
+  const limit = intParam(searchParams, 'limit', 50, 1, 200);
 
-  if (!artistId) {
-    return NextResponse.json({ error: 'Parâmetro "artistId" é obrigatório.' }, { status: 400 });
+  if (!/^\d{1,15}$/.test(artistId || '')) {
+    return jsonError('Parâmetro "artistId" inválido.', 400);
   }
 
   const url = new URL('https://itunes.apple.com/lookup');
   url.searchParams.set('id', artistId);
   url.searchParams.set('entity', 'album');
-  url.searchParams.set('limit', limit);
+  url.searchParams.set('limit', String(limit));
 
   try {
-    const res = await fetch(url.toString(), { cache: 'no-store' });
+    const res = await fetchUpstream(url.toString());
     if (!res.ok) {
-      return NextResponse.json({ error: `iTunes respondeu ${res.status}` }, { status: 502 });
+      return jsonError(`iTunes respondeu ${res.status}`, 502);
     }
     const data = await res.json();
-    return NextResponse.json(data);
+    return cachedJson(data, TTL);
   } catch (err) {
-    return NextResponse.json({ error: 'Falha ao buscar a discografia.' }, { status: 502 });
+    return jsonError('Falha ao buscar a discografia.', 502);
   }
 }
+
+export const GET = guard('artist-albums', handler, { perMinute: 120 });

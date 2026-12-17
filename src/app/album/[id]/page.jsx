@@ -376,7 +376,7 @@ export default function AlbumPage() {
           <span className={styles.eyebrow}>Álbum</span>
           <h1 className={styles.title}>{album.title}</h1>
           {album.artistId ? (
-            <Link href={`/artista/${album.artistId}`} className={styles.artistLink}>
+            <Link href={`/artista/${album.artistId}`} prefetch={false} className={styles.artistLink}>
               {album.artist}
             </Link>
           ) : (

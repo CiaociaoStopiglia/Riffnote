@@ -109,7 +109,7 @@ export default function QuestionPage() {
           <div className={styles.cover} />
         )}
         <div>
-          <Link href={`/album/${question.albumId}`} className={styles.albumLine}>
+          <Link href={`/album/${question.albumId}`} prefetch={false} className={styles.albumLine}>
             {question.albumTitle} · {question.albumArtist}
           </Link>
           <div className={styles.questionText}>{question.question}</div>

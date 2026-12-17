@@ -52,6 +52,7 @@ export default function ComunidadePage() {
         <p className={styles.pageSub}>
           Converse, tire dúvidas, jogue e monte tier lists com outras pessoas do Riffnote.
         </p>
+        <Link href="/regras" className={styles.rulesLink}>Regras da comunidade</Link>
       </div>
 
       <div className={styles.tabsBar}>
@@ -298,7 +299,7 @@ function QATab({ user, router }) {
       ) : (
         <div className={styles.qaList}>
           {questions.map((q) => (
-            <Link key={q.id} href={`/comunidade/pergunta/${q.id}`} className={styles.qaCard}>
+            <Link key={q.id} href={`/comunidade/pergunta/${q.id}`} prefetch={false} className={styles.qaCard}>
               {q.artwork ? <img src={q.artwork} alt="" className={styles.qaCover} /> : <div className={styles.qaCover} />}
               <div className={styles.qaCardBody}>
                 <div className={styles.qaCardAlbum}>{q.albumTitle} · {q.albumArtist}</div>
@@ -503,7 +504,7 @@ function TierListTab({ user, router }) {
           {tierLists.map((t) => {
             const totalAlbums = t.pool.length + t.tiers.reduce((sum, tier) => sum + tier.items.length, 0);
             return (
-              <Link key={t.id} href={`/tierlist/${t.id}`} className={styles.tierCard}>
+              <Link key={t.id} href={`/tierlist/${t.id}`} prefetch={false} className={styles.tierCard}>
                 <Trophy size={16} color="#e8963c" />
                 <div className={styles.tierCardTitle} style={{ marginTop: 8 }}>{t.title}</div>
                 <div className={styles.tierCardOwner}>por {t.ownerName} · {totalAlbums} álbuns</div>

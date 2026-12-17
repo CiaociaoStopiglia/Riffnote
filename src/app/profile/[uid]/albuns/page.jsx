@@ -62,7 +62,7 @@ export default function PublicRatedAlbumsPage() {
 
   return (
     <div className={styles.page}>
-      <Link href={`/profile/${uid}`} className={styles.backLink}>
+      <Link href={`/profile/${uid}`} prefetch={false} className={styles.backLink}>
         <ArrowLeft size={16} /> voltar pro perfil
       </Link>
 
@@ -80,7 +80,7 @@ export default function PublicRatedAlbumsPage() {
           <div className={styles.grid}>
             {pageAlbums.map((item) => (
               <div key={item.albumId} className={styles.cardWrap}>
-                <Link href={`/album/${item.albumId}`} className={styles.card}>
+                <Link href={`/album/${item.albumId}`} prefetch={false} className={styles.card}>
                   {item.artwork ? (
                     <img src={item.artwork} alt={item.albumTitle} className={styles.cover} />
                   ) : (

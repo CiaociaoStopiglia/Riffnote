@@ -98,6 +98,14 @@ function lsSet(key, value) {
   } catch {}
 }
 
+// Robô que executa JavaScript (Googlebot, navegador automatizado…) não é visita:
+// contar infla o painel e gasta escrita do Firestore à toa.
+const BOT_UA = /bot\b|crawl|spider|slurp|headless|lighthouse|phantom|puppeteer|playwright|selenium/i;
+
+function isBot() {
+  return navigator.webdriver === true || BOT_UA.test(navigator.userAgent);
+}
+
 // ---- estado em memória ----
 function emptyPending() {
   return {
@@ -224,6 +232,7 @@ export function setTrackedUser(user) {
 }
 
 export function trackPageView(pathname) {
+  if (isBot()) return;
   const path = normalizePath(pathname);
   if (path.startsWith('/admin')) return; // o próprio painel não conta como tráfego
   lastPathSeen = path;
@@ -301,6 +310,7 @@ function patchFetch() {
 }
 
 export function startTracking() {
+  if (isBot()) return;
   patchFetch();
 
   const onInteract = () => {

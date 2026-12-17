@@ -153,7 +153,7 @@ export default function ListPage() {
 
   return (
     <div className={styles.page}>
-      <Link href={owner ? profileHref(owner) : '/'} className={styles.backLink}>
+      <Link href={owner ? profileHref(owner) : '/'} prefetch={false} className={styles.backLink}>
         <ArrowLeft size={16} /> voltar pro perfil
       </Link>
 
@@ -169,7 +169,7 @@ export default function ListPage() {
               )}
             </h1>
             {owner && (
-              <Link href={profileHref(owner)} className={styles.owner}>
+              <Link href={profileHref(owner)} prefetch={false} className={styles.owner}>
                 por {owner.displayName || owner.email}
               </Link>
             )}
@@ -219,7 +219,7 @@ export default function ListPage() {
                 ) : (
                   <div className={styles.itemCover} />
                 )}
-                <Link href={`/album/${item.id}`} className={styles.itemInfo}>
+                <Link href={`/album/${item.id}`} prefetch={false} className={styles.itemInfo}>
                   <div className={styles.itemTitle}>{item.title}</div>
                   <div className={styles.itemArtist}>{item.artist}</div>
                 </Link>

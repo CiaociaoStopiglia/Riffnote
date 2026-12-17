@@ -19,7 +19,7 @@ import styles from './page.module.css';
 function ArtistCard({ artist, onVisit }) {
   return (
     <Link
-      href={`/artista/${artist.artistId}`}
+      href={`/artista/${artist.artistId}`} prefetch={false}
       className={styles.artistCard}
       onClick={() => onVisit?.(artist)}
     >

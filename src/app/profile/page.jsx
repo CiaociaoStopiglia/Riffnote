@@ -444,7 +444,7 @@ export default function ProfilePage() {
                         >
                           <X size={13} />
                         </button>
-                        <Link href={`/album/${item.albumId}`} className={styles.ratedCard}>
+                        <Link href={`/album/${item.albumId}`} prefetch={false} className={styles.ratedCard}>
                           {item.artwork ? (
                             <img src={item.artwork} alt={item.albumTitle} className={styles.ratedCover} />
                           ) : (
@@ -490,7 +490,7 @@ export default function ProfilePage() {
               ) : (
                 <div className={styles.listsGrid} style={{ marginTop: 14 }}>
                   {lists.slice(0, 4).map((list) => (
-                    <Link key={list.id} href={`/lista/${list.id}`} className={styles.listCard}>
+                    <Link key={list.id} href={`/lista/${list.id}`} prefetch={false} className={styles.listCard}>
                       <div className={styles.listCardCovers}>
                         {list.items.slice(0, 4).map((item, i) =>
                           item.artwork ? (
@@ -531,7 +531,7 @@ export default function ProfilePage() {
                       <div key={item.albumId} className={styles.sulcoEntry}>
                         <span className={styles.sulcoDay}>{formatDay(item.updatedAt)}</span>
                         <span className={styles.sulcoDot} />
-                        <Link href={`/album/${item.albumId}`} className={styles.sulcoCover}>
+                        <Link href={`/album/${item.albumId}`} prefetch={false} className={styles.sulcoCover}>
                           {item.artwork ? (
                             <img src={item.artwork} alt={item.albumTitle} />
                           ) : (
@@ -539,7 +539,7 @@ export default function ProfilePage() {
                           )}
                         </Link>
                         <div className={styles.sulcoBody}>
-                          <Link href={`/album/${item.albumId}`} className={styles.sulcoTitle}>
+                          <Link href={`/album/${item.albumId}`} prefetch={false} className={styles.sulcoTitle}>
                             {item.albumTitle}
                           </Link>
                           <div className={styles.sulcoArtist}>{item.albumArtist}</div>
@@ -591,7 +591,7 @@ export default function ProfilePage() {
                       {item.type === 'rated' && (
                         <>
                           <div className={styles.activityText}>
-                            Avaliou <Link href={`/album/${item.albumId}`}>{item.albumTitle}</Link> com{' '}
+                            Avaliou <Link href={`/album/${item.albumId}`} prefetch={false}>{item.albumTitle}</Link> com{' '}
                             {item.rating} estrela{item.rating > 1 ? 's' : ''}
                           </div>
                           {item.review && <p className={styles.activityReview}>"{item.review}"</p>}
@@ -599,18 +599,18 @@ export default function ProfilePage() {
                       )}
                       {item.type === 'list_created' && (
                         <div className={styles.activityText}>
-                          Criou a lista <Link href={`/lista/${item.listId}`}>{item.title}</Link>
+                          Criou a lista <Link href={`/lista/${item.listId}`} prefetch={false}>{item.title}</Link>
                         </div>
                       )}
                       {item.type === 'listenlist_added' && (
                         <div className={styles.activityText}>
-                          Adicionou <Link href={`/album/${item.albumId}`}>{item.albumTitle}</Link> à Listenlist
+                          Adicionou <Link href={`/album/${item.albumId}`} prefetch={false}>{item.albumTitle}</Link> à Listenlist
                         </div>
                       )}
                       {item.type === 'rated_track' && (
                         <div className={styles.activityText}>
                           Avaliou a faixa "{item.trackTitle}" de{' '}
-                          <Link href={`/album/${item.albumId}`}>{item.albumTitle}</Link> com {item.rating} estrela
+                          <Link href={`/album/${item.albumId}`} prefetch={false}>{item.albumTitle}</Link> com {item.rating} estrela
                           {item.rating > 1 ? 's' : ''}
                         </div>
                       )}
@@ -678,7 +678,7 @@ export default function ProfilePage() {
             ) : (
               <div className={styles.listsGrid} style={{ marginTop: 16 }}>
                 {lists.map((list) => (
-                  <Link key={list.id} href={`/lista/${list.id}`} className={styles.listCard}>
+                  <Link key={list.id} href={`/lista/${list.id}`} prefetch={false} className={styles.listCard}>
                     <div className={styles.listCardCovers}>
                       {list.items.slice(0, 4).map((item, i) =>
                         item.artwork ? (
@@ -725,7 +725,7 @@ export default function ProfilePage() {
                     >
                       <X size={13} />
                     </button>
-                    <Link href={`/album/${item.albumId}`} className={styles.ratedCard}>
+                    <Link href={`/album/${item.albumId}`} prefetch={false} className={styles.ratedCard}>
                       {item.artwork ? (
                         <img src={item.artwork} alt={item.albumTitle} className={styles.ratedCover} />
                       ) : (
@@ -775,7 +775,7 @@ export default function ProfilePage() {
               ) : (
                 <div className={styles.ratedGrid}>
                   {discoverLiked.map((item) => (
-                    <Link key={item.albumId} href={`/album/${item.albumId}`} className={styles.ratedCard}>
+                    <Link key={item.albumId} href={`/album/${item.albumId}`} prefetch={false} className={styles.ratedCard}>
                       {item.artwork ? (
                         <img src={item.artwork} alt={item.albumTitle} className={styles.ratedCover} />
                       ) : (
@@ -796,7 +796,7 @@ export default function ProfilePage() {
                 {discoverSkipped.map((item) => (
                   <Link
                     key={item.albumId}
-                    href={`/album/${item.albumId}`}
+                    href={`/album/${item.albumId}`} prefetch={false}
                     className={styles.ratedCard}
                     style={{ opacity: 0.55 }}
                   >

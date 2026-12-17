@@ -6,7 +6,7 @@ import styles from './TrackResultRow.module.css';
 // track: { trackId, trackTitle, albumId, albumTitle, artist, artwork }
 export default function TrackResultRow({ track }) {
   return (
-    <Link href={`/album/${track.albumId}`} className={styles.row}>
+    <Link href={`/album/${track.albumId}`} prefetch={false} className={styles.row}>
       {track.artwork ? (
         <img src={track.artwork} alt={track.trackTitle} className={styles.cover} />
       ) : (

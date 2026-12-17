@@ -46,6 +46,15 @@
   padding: 0 32px;
 }
 
+.rulesLink {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.rulesLink:hover {
+  color: var(--ink);
+}
+
 .pageTitle {
   font-weight: 800;
   font-size: 1.9rem;
