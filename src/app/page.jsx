@@ -32,6 +32,7 @@ import { useAuth } from './context/AuthContext';
 import TrackResultRow from './components/TrackResultRow';
 import AvatarFrame from './components/AvatarFrame';
 import NotificationBell from './components/NotificationBell';
+import RiffoIcon from './components/riffo/RiffoIcon';
 import ThemeToggle from './components/ThemeToggle';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from './lib/firebase';
@@ -608,6 +609,9 @@ export default function Home() {
           <ThemeToggle className={styles.ghostBtn} />
           {user ? (
             <>
+              <Link href="/riffos" className={styles.ghostBtn} title="Riffos" aria-label="Riffos">
+                <RiffoIcon size={18} />
+              </Link>
               <NotificationBell uid={user.uid} />
               <Link href="/profile" className={styles.navAvatarLink}>
                 <AvatarFrame frame={avatarFrame}>

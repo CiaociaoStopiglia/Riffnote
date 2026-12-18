@@ -163,3 +163,23 @@
     animation: none;
   }
 }
+
+/* Aviso de "foi pra casa", com o botão de desfazer. */
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toast button {
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}

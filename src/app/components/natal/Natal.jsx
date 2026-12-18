@@ -78,7 +78,7 @@ export default function Natal() {
   const timers = useRef([]);
 
   useEffect(() => {
-    setFlakes(makeFlakes(28, false));
+    setFlakes(makeFlakes(14, false));
     const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
 
     // Feliz Natal em 24 e 25/12, uma vez por ano.

@@ -2,12 +2,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import toast from 'react-hot-toast';
 import { usePathname } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { isProUser } from '../../lib/pro';
 import { albumLinkAt, saveAlbumById } from '../../lib/riffoHelp';
-import { getRiffo, setRiffo, subscribeRiffo } from '../../lib/riffos';
+import { activeRiffo, getRiffo, RIFFO_SIZES, riffoName, setRiffo, subscribeRiffo } from '../../lib/riffos';
 import RiffoActor from './RiffoActor';
 import RiffoMenu from './RiffoMenu';
 import styles from './RiffoActor.module.css';
@@ -22,8 +23,31 @@ export default function RiffoCompanion() {
   const pathname = usePathname();
   const { user } = useAuth();
   const riffo = useSyncExternalStore(subscribeRiffo, getRiffo, () => null);
-  if (!riffo?.visible || !isProUser(user) || HIDDEN_ON.test(pathname)) return null;
-  return <Companion riffo={riffo} uid={user.uid} pathname={pathname} />;
+  const isPro = isProUser(user);
+  useShortcut(isPro);
+  if (!riffo?.visible || !isPro || HIDDEN_ON.test(pathname)) return null;
+  return <Companion riffo={activeRiffo(riffo)} uid={user.uid} pathname={pathname} />;
+}
+
+function isTyping(el) {
+  return el && (el.isContentEditable || /^(input|textarea|select)$/i.test(el.tagName));
+}
+
+/** Shift + R, fora de campo de texto: manda o Riffo pra casa ou chama de volta. */
+function useShortcut(enabled) {
+  useEffect(() => {
+    if (!enabled) return;
+    const onKey = (e) => {
+      if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.code !== 'KeyR' || isTyping(e.target)) return;
+      const riffo = getRiffo();
+      setRiffo({ visible: !riffo.visible });
+      toast(riffo.visible ? `${riffoName(riffo)} foi pra casa. Shift + R chama de volta.` : `${riffoName(riffo)} voltou!`, {
+        id: 'riffo-toggle',
+      });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enabled]);
 }
 
 function Companion({ riffo, uid, pathname }) {
@@ -56,6 +80,7 @@ function Companion({ riffo, uid, pathname }) {
         api?.say(`${album.title} já está na sua Listenlist`, { ms: 3000, always: true });
         return;
       }
+      setRiffo({ saves: getRiffo().saves + 1 });
       api?.celebrate();
       api?.say(`Guardei ${album.title} na Listenlist!`, { ms: 3000, always: true });
     } catch (err) {
@@ -94,7 +119,7 @@ function Companion({ riffo, uid, pathname }) {
   }
 
   return (
-    <>
+    <div style={{ display: 'contents', '--riffo-size': `${RIFFO_SIZES[riffo.size].px}px` }}>
       <RiffoActor
         shape={riffo.shape}
         color={riffo.color}
@@ -114,6 +139,6 @@ function Companion({ riffo, uid, pathname }) {
       </RiffoActor>
 
       {menu && <RiffoMenu riffo={riffo} uid={uid} style={menu} onClose={closeMenu} />}
-    </>
+    </div>
   );
 }

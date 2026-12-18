@@ -383,6 +383,10 @@ const KEY = 'rn_riffo';
 // x e y são frações do espaço livre da tela: o lugar vale em qualquer tamanho.
 const DEFAULTS = { shape: 'chiado', visible: true, follow: false, voice: true, x: 1, y: 1 };
 
+/** Tamanhos do Riffo que anda pelo site, em px. */
+export const RIFFO_SIZES = { p: { label: 'Pequeno', px: 64 }, m: { label: 'Médio', px: 84 }, g: { label: 'Grande', px: 108 } };
+export const NICK_MAX = 18;
+
 const fraction = (n, fallback) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : fallback);
 
 /** O que está salvo pode ser antigo ou ter sido mexido: só passa o que é válido. */
@@ -395,6 +399,10 @@ export function sanitizeRiffo(raw) {
     visible: v.visible !== false,
     follow: v.follow === true,
     voice: v.voice !== false,
+    daily: v.daily === true,
+    size: Object.hasOwn(RIFFO_SIZES, v.size) ? v.size : 'm',
+    nick: typeof v.nick === 'string' ? v.nick.replace(/\s+/g, ' ').trim().slice(0, NICK_MAX).trim() : '',
+    saves: Number.isInteger(v.saves) && v.saves > 0 ? v.saves : 0,
     x: fraction(v.x, DEFAULTS.x),
     y: fraction(v.y, DEFAULTS.y),
   };
@@ -425,6 +433,24 @@ export function setRiffo(patch) {
 export function subscribeRiffo(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** O nome que aparece: o apelido, se a pessoa deu um. */
+export function riffoName(riffo) {
+  return riffo.nick || RIFFOS[riffo.shape].name;
+}
+
+/** Surpresa do dia: um Riffo e uma cor que mudam à meia-noite, iguais o dia todo. */
+export function dailyRiffo(date = new Date()) {
+  const ids = Object.keys(RIFFOS);
+  const day = date.getFullYear() * 372 + date.getMonth() * 31 + date.getDate();
+  const hash = Math.imul(day, 2654435761) >>> 0;
+  return { shape: ids[hash % ids.length], color: RIFFO_COLORS[(hash >>> 8) % RIFFO_COLORS.length] };
+}
+
+/** O Riffo que de fato aparece: com a surpresa ligada, o do dia. */
+export function activeRiffo(riffo) {
+  return riffo.daily ? { ...riffo, ...dailyRiffo() } : riffo;
 }
 
 // ---------------- reações a coisas do site ----------------

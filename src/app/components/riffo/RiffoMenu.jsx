@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Search, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { searchAlbums } from '../../lib/musicApi';
-import { RIFFOS, setRiffo } from '../../lib/riffos';
+import { riffoName, setRiffo } from '../../lib/riffos';
 import Suggestion from './Suggestion';
 import styles from './RiffoMenu.module.css';
 
@@ -47,13 +47,29 @@ export default function RiffoMenu({ riffo, uid, style, onClose }) {
 
   function turnOff() {
     setRiffo({ visible: false });
-    toast(`${RIFFOS[riffo.shape].name} foi pra casa. Pra chamar de volta, abra Riffos.`);
+    toast(
+      (t) => (
+        <span className={styles.toast}>
+          {riffoName(riffo)} foi pra casa.
+          <button
+            type="button"
+            onClick={() => {
+              setRiffo({ visible: true });
+              toast.dismiss(t.id);
+            }}
+          >
+            Chamar de volta
+          </button>
+        </span>
+      ),
+      { id: 'riffo-toggle', duration: 6000 }
+    );
   }
 
   return (
     <div ref={panelRef} role="dialog" aria-label="Ajuda do Riffo" tabIndex={-1} className={styles.panel} style={style}>
       <div className={styles.header}>
-        <span className={styles.title}>{RIFFOS[riffo.shape].name} tá ouvindo</span>
+        <span className={styles.title}>{riffoName(riffo)} tá ouvindo</span>
         <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="Fechar">
           <X size={16} />
         </button>
