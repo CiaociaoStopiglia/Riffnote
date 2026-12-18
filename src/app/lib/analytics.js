@@ -39,8 +39,6 @@ const DYNAMIC_ROUTES = [
   [/^\/album\/[^/]+$/, '/album/:id'],
   [/^\/artista\/[^/]+$/, '/artista/:id'],
   [/^\/lista\/[^/]+$/, '/lista/:id'],
-  [/^\/tierlist\/[^/]+$/, '/tierlist/:id'],
-  [/^\/comunidade\/pergunta\/[^/]+$/, '/comunidade/pergunta/:id'],
   [/^\/profile\/[^/]+\/albuns$/, '/profile/:uid/albuns'],
   [/^\/profile\/(?!albuns$)[^/]+$/, '/profile/:uid'],
 ];

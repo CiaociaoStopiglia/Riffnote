@@ -31,8 +31,7 @@ function notificationText(n) {
 
 function notificationHref(n) {
   if (n.type === 'follow') return `/profile/${n.fromUid}`;
-  if (n.type === 'answer') return `/comunidade/pergunta/${n.questionId}`;
-  if (n.type === 'tierlist_clone') return `/tierlist/${n.tierListId}`;
+  // 'answer' e 'tierlist_clone' eram da Comunidade, que saiu do site: vão pra home.
   if (n.type === 'review_like') return `/album/${n.albumId}`;
   if (n.type === 'retrospective') return `/retrospectiva/${n.period}`;
   return '/';

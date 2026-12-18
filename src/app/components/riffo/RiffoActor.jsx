@@ -28,6 +28,7 @@ const between = (min, max) => min + Math.random() * (max - min);
 export default function RiffoActor({
   shape,
   color,
+  outfit = null,
   start,
   areaRef,
   margin = 12,
@@ -373,7 +374,7 @@ export default function RiffoActor({
             key={`${shape}-${gesture.id}`}
             className={`${styles.gesture} ${gesture.id ? styles[gesture.name] : styles.arrive}`}
           >
-            <Riffo shape={shape} color={color} mood={mood} animated shadow={false} />
+            <Riffo shape={shape} color={color} outfit={outfit} mood={mood} animated shadow={false} />
           </span>
         </span>
       </button>

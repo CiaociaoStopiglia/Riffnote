@@ -20,6 +20,7 @@ import { optimizeCloudinaryUrl } from '../../lib/cloudinary';
 import { cardThemeStyle } from '../../lib/cardThemes';
 import { LINK_KINDS, buildLinkUrl, websiteLabel, profileHref } from '../../lib/profileFields';
 import { isProUser } from '../../lib/pro';
+import { profileFlair } from '../../lib/rewards';
 import { BRAND_ICONS } from './BrandIcons';
 import ProBadge from './ProBadge';
 import VerifiedDisc from './VerifiedDisc';
@@ -56,6 +57,7 @@ export default function ProfileCard({
   const website = buildLinkUrl('website', links.website);
   const hasConnections = website || socials.length > 0;
   const themeStyle = cardThemeStyle(profile.cardTheme);
+  const flair = profileFlair(profile); // título e tag ganhos em Rewards
 
   function copyProfileLink() {
     const url = `${window.location.origin}${profileHref(profile)}`;
@@ -168,6 +170,7 @@ export default function ProfileCard({
       </div>
 
       <div className={styles.cardBody}>
+        {flair.title && <p className={styles.flairTitle}>{flair.title.text}</p>}
         <h1 className={styles.cardName}>
           <span>{name}</span>
           {verified && (
@@ -181,6 +184,11 @@ export default function ProfileCard({
           )}
           {isProUser(profile) && <ProBadge person={profile} />}
           {badge && <span className={styles.profileBadgePill}>{badge}</span>}
+          {flair.tag && (
+            <span className={styles.flairTag} title="Ganho em Rewards">
+              {flair.tag.text}
+            </span>
+          )}
         </h1>
 
         <div className={styles.cardHandle}>

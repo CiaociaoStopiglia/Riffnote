@@ -4,6 +4,8 @@
 // Aqui ficam só os dados e a escolha da pessoa. A "vida" está em
 // components/riffo/, a física em riffoPhysics.js e a ajuda em riffoHelp.js.
 
+import { sanitizeOutfit } from './riffoOutfits';
+
 const oval = (cx, cy, rx, ry = rx) =>
   `M${cx - rx} ${cy}A${rx} ${ry} 0 1 1 ${cx + rx} ${cy}A${rx} ${ry} 0 1 1 ${cx - rx} ${cy}Z`;
 const box = (x, y, w, h, r) =>
@@ -400,9 +402,10 @@ export function sanitizeRiffo(raw) {
     follow: v.follow === true,
     voice: v.voice !== false,
     daily: v.daily === true,
-    size: Object.hasOwn(RIFFO_SIZES, v.size) ? v.size : 'm',
+    size: Object.hasOwn(RIFFO_SIZES, v.size) ? v.size : 'p',
     nick: typeof v.nick === 'string' ? v.nick.replace(/\s+/g, ' ').trim().slice(0, NICK_MAX).trim() : '',
     saves: Number.isInteger(v.saves) && v.saves > 0 ? v.saves : 0,
+    outfit: sanitizeOutfit(v.outfit),
     x: fraction(v.x, DEFAULTS.x),
     y: fraction(v.y, DEFAULTS.y),
   };

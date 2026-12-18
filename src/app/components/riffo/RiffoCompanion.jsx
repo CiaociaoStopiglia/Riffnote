@@ -7,15 +7,23 @@ import { usePathname } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { isProUser } from '../../lib/pro';
+import { RESERVED_USERNAMES } from '../../lib/profileFields';
 import { albumLinkAt, saveAlbumById } from '../../lib/riffoHelp';
 import { activeRiffo, getRiffo, RIFFO_SIZES, riffoName, setRiffo, subscribeRiffo } from '../../lib/riffos';
 import RiffoActor from './RiffoActor';
 import RiffoMenu from './RiffoMenu';
 import styles from './RiffoActor.module.css';
 
-// Telas em que ele atrapalharia (login, admin, retrospectiva em tela cheia) e a
-// casa dos Riffos, onde ele já está no palco.
-const HIDDEN_ON = /^\/(login|admin|retrospectiva|riffos)(\/|$)/;
+// Telas em que ele atrapalharia (login, admin, retrospectiva em tela cheia),
+// a casa dos Riffos, onde ele já está no palco, e as telas que ficam sóbrias:
+// a home e os perfis (/profile e riffnote.com.br/{username}).
+const HIDDEN_ON = /^\/(login|admin|retrospectiva|riffos|profile)(\/|$)/;
+
+function hiddenOn(pathname) {
+  if (pathname === '/' || HIDDEN_ON.test(pathname)) return true;
+  const parts = pathname.split('/').filter(Boolean);
+  return parts.length === 1 && !RESERVED_USERNAMES.includes(parts[0]);
+}
 const TARGET = 'data-riffo-target';
 
 /** O Riffo que acompanha quem é PRO pelo site, se não estiver desligado. */
@@ -25,7 +33,7 @@ export default function RiffoCompanion() {
   const riffo = useSyncExternalStore(subscribeRiffo, getRiffo, () => null);
   const isPro = isProUser(user);
   useShortcut(isPro);
-  if (!riffo?.visible || !isPro || HIDDEN_ON.test(pathname)) return null;
+  if (!riffo?.visible || !isPro || hiddenOn(pathname)) return null;
   return <Companion riffo={activeRiffo(riffo)} uid={user.uid} pathname={pathname} />;
 }
 
@@ -123,6 +131,7 @@ function Companion({ riffo, uid, pathname }) {
       <RiffoActor
         shape={riffo.shape}
         color={riffo.color}
+        outfit={riffo.outfit}
         start={riffo}
         follow={riffo.follow && !menu}
         voice={riffo.voice}

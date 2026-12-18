@@ -8,7 +8,7 @@ import styles from './RiffoSettings.module.css';
 
 const OPTIONS = [
   { key: 'visible', label: 'Andar comigo pelo site', hint: 'Desligado, ele só aparece na tela dos Riffos.' },
-  { key: 'voice', label: 'Falar', hint: 'Gracinhas e reações. Avisos de álbum guardado aparecem sempre.' },
+  { key: 'voice', label: 'Falar', hint: 'Comentários curtos. Os avisos de álbum guardado aparecem sempre.' },
   { key: 'follow', label: 'Seguir o mouse', hint: 'Ele vem andando atrás, em vez de só olhar.', mouseOnly: true },
   { key: 'daily', label: 'Surpresa do dia', hint: 'Todo dia aparece um Riffo diferente, de outra cor.' },
 ];

@@ -961,3 +961,31 @@ html[data-theme='light'] .themeSwatchLine {
     gap: 5px;
   }
 }
+
+/* Título e tag ganhos em Rewards (lib/rewards.js). */
+.flairTitle {
+  margin: 0 0 2px;
+  color: var(--ct-ring, #d9b15c);
+  font-family: var(--ff-space-mono), monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.flairTag {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgb(217 177 92 / 0.5);
+  background: none;
+  color: var(--ct-ring, #d9b15c);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: default;
+}

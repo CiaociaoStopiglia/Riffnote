@@ -16,6 +16,14 @@ const nextConfig = {
   turbopack: {
     root: fileURLToPath(new URL('.', import.meta.url)),
   },
+  // A Comunidade (mural, perguntas, jogo e tier lists) saiu do site: links
+  // antigos caem na home em vez de dar página não encontrada.
+  async redirects() {
+    return [
+      { source: '/comunidade/:path*', destination: '/', permanent: false },
+      { source: '/tierlist/:path*', destination: '/', permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

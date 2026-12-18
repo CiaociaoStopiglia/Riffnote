@@ -9,6 +9,7 @@ import { CARD_THEMES, DEFAULT_CARD_THEME, cardThemeStyle } from '../../lib/cardT
 import { PROFILE_BG_THEMES, DEFAULT_PROFILE_BG } from '../../lib/profileBg';
 import { FIELD_MAX, LINK_KINDS, saveProfileFields } from '../../lib/profileFields';
 import { isProUser } from '../../lib/pro';
+import { rewardsOf } from '../../lib/rewards';
 import { useAuth } from '../../context/AuthContext';
 import { BRAND_ICONS } from './BrandIcons';
 import styles from './ProfileShell.module.css';
@@ -41,6 +42,14 @@ const THEMES_INITIAL_COUNT = 5;
 export default function EditProfileModal({ open, uid, profile, onClose, onSaved }) {
   const { user } = useAuth();
   const isPro = isProUser(user);
+  // Temas de prêmio: só os que a pessoa pegou, na frente dos outros.
+  const { owned } = rewardsOf(profile);
+  const visible = (list) => [
+    ...list.filter((t) => t.reward && owned.includes(t.reward)),
+    ...list.filter((t) => !t.reward),
+  ];
+  const cardThemes = visible(CARD_THEMES);
+  const bgThemes = visible(PROFILE_BG_THEMES);
   const [values, setValues] = useState(() => initialValues(profile));
   const [saving, setSaving] = useState(false);
   const [showAllThemes, setShowAllThemes] = useState(false);
@@ -153,7 +162,7 @@ export default function EditProfileModal({ open, uid, profile, onClose, onSaved 
           {!isPro && <span className={styles.proHint}><Sparkles size={11} /> alguns são PRO</span>}
         </div>
         <div className={styles.themeGrid}>
-          {(showAllThemes ? CARD_THEMES : CARD_THEMES.slice(0, THEMES_INITIAL_COUNT)).map((t) => {
+          {(showAllThemes ? cardThemes : cardThemes.slice(0, THEMES_INITIAL_COUNT)).map((t) => {
             const selected = values.cardTheme === t.id;
             const locked = t.pro && !isPro;
             return (
@@ -198,7 +207,7 @@ export default function EditProfileModal({ open, uid, profile, onClose, onSaved 
           })}
         </div>
 
-        {CARD_THEMES.length > THEMES_INITIAL_COUNT && (
+        {cardThemes.length > THEMES_INITIAL_COUNT && (
           <button
             type="button"
             className={styles.themesToggleBtn}
@@ -210,7 +219,7 @@ export default function EditProfileModal({ open, uid, profile, onClose, onSaved 
               </>
             ) : (
               <>
-                <ChevronDown size={13} /> ver mais temas ({CARD_THEMES.length - THEMES_INITIAL_COUNT})
+                <ChevronDown size={13} /> ver mais temas ({cardThemes.length - THEMES_INITIAL_COUNT})
               </>
             )}
           </button>
@@ -224,7 +233,7 @@ export default function EditProfileModal({ open, uid, profile, onClose, onSaved 
           A cor de fundo da sua página é independente do tema do card — mistura como quiser.
         </p>
         <div className={styles.bgGrid}>
-          {PROFILE_BG_THEMES.map((bg) => {
+          {bgThemes.map((bg) => {
             const selected = values.bgTheme === bg.id;
             const locked = bg.pro && !isPro;
             return (

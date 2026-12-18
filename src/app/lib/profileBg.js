@@ -71,6 +71,18 @@ export const PROFILE_BG_THEMES = [
     darkGradient: 'linear-gradient(135deg, #04161c 0%, #0a2a30 50%, #142a3a 100%)',
     lightGradient: 'linear-gradient(135deg, #dcf0f0 0%, #d8ecf5 50%, #e0eaf7 100%)',
   },
+
+  // -- prêmios (lib/rewards.js): só aparecem pra quem pegou --
+  {
+    id: 'noitefeliz',
+    name: 'Noite Feliz',
+    reward: 'natal26-tema',
+    gradient: true,
+    dark: '#0d1a13',
+    light: '#f1e6e2',
+    darkGradient: 'linear-gradient(160deg, #2a0d17 0%, #160f14 45%, #0b1f15 100%)',
+    lightGradient: 'linear-gradient(160deg, #f4dfe2 0%, #f2ece4 45%, #dfeadf 100%)',
+  },
 ];
 
 export const PROFILE_BG_IDS = PROFILE_BG_THEMES.map((t) => t.id);

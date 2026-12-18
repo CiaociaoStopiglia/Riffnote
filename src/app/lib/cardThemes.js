@@ -6,6 +6,7 @@
 //   ring      -> borda colorida em volta do card
 //   accent    -> botões, hover e destaques dentro do card
 //   pro       -> true = só quem é PRO pode escolher (ver lib/pro.js)
+//   reward    -> id do prêmio que libera o tema (ver lib/rewards.js)
 // 'palco' é o visual padrão do Riffnote (sem tema).
 
 export const DEFAULT_CARD_THEME = 'palco';
@@ -47,6 +48,9 @@ export const CARD_THEMES = [
   { id: 'realeza', name: 'Realeza', from: '#3a1550', to: '#4a1030', ring: '#b05fd0', accent: '#c070d8', pro: true },
   { id: 'melancia', name: 'Melancia', from: '#1f4a22', to: '#4a1018', ring: '#5fcf6f', accent: '#ef5c6f', pro: true },
   { id: 'tropical', name: 'Tropical', from: '#0f4a3a', to: '#0a1f4a', ring: '#3fd0c0', accent: '#4fa0f0', pro: true },
+
+  // -- prêmios (lib/rewards.js): só aparecem pra quem pegou --
+  { id: 'noitefeliz', name: 'Noite Feliz', from: '#4a1424', to: '#0f2a1c', ring: '#d9b15c', accent: '#e0586f', reward: 'natal26-tema' },
 ];
 
 export const CARD_THEME_IDS = CARD_THEMES.map((t) => t.id);

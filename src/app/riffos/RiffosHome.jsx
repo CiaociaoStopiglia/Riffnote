@@ -56,7 +56,6 @@ export default function RiffosHome() {
   function choose(shape) {
     if (shape === riffo.shape && !mine?.daily) return;
     update({ shape, color: RIFFOS[shape].color });
-    actorRef.current?.celebrate();
     // No celular o elenco fica abaixo do palco: mostra quem entrou.
     stageRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
@@ -64,14 +63,11 @@ export default function RiffosHome() {
   function toggleWalk() {
     const visible = !saved.visible;
     setRiffo({ visible });
-    actorRef.current?.say(visible ? 'bora passear!' : 'fico em casa', { always: true });
-    if (visible) actorRef.current?.celebrate();
   }
 
   function saveNick(value) {
     if (value.trim() === (saved?.nick ?? '')) return;
     setRiffo({ nick: value });
-    actorRef.current?.say(value.trim() ? `agora sou ${value.trim()}!` : `voltei a ser ${name}`, { always: true });
   }
 
   return (
@@ -85,7 +81,7 @@ export default function RiffosHome() {
           <h1 className={styles.title}>
             Riffos <span className={styles.proTag}>PRO</span>
           </h1>
-          <p className={styles.sub}>Criaturas feitas de música que andam com você pelo Riffnote.</p>
+          <p className={styles.sub}>Um assistente que acompanha você pelo site: guarda álbuns, busca e sugere o que ouvir.</p>
         </div>
 
         {mine && (
@@ -98,8 +94,8 @@ export default function RiffosHome() {
           >
             <span className={styles.walkDot} aria-hidden="true" />
             <span>
-              <strong>{saved.visible ? `${shown} passeia com você` : `${shown} está em casa`}</strong>
-              <small>{saved.visible ? 'Clique pra deixar em casa' : 'Clique pra chamar de volta'}</small>
+              <strong>{saved.visible ? 'Ativo no site' : 'Desativado'}</strong>
+              <small>{saved.visible ? 'Clique pra desativar' : 'Clique pra ativar'}</small>
             </span>
           </button>
         )}
@@ -107,13 +103,11 @@ export default function RiffosHome() {
 
       <div className={styles.hero}>
         <section ref={stageRef} className={styles.stage} style={{ '--riffo': riffo.color }} aria-label="Palco">
-          <span key={shown} className={styles.bigName} style={{ '--letters': shown.length }} aria-hidden="true">
-            {shown}
-          </span>
           <RiffoActor
             key={loadingUser ? 'loading' : 'ready'}
             shape={riffo.shape}
             color={riffo.color}
+            outfit={mine ? saved.outfit : null}
             start={CENTER}
             areaRef={stageRef}
             gravity={2400}
@@ -206,7 +200,7 @@ export default function RiffosHome() {
       </div>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Escolha o seu</h2>
+        <h2 className={styles.sectionTitle}>Personagem</h2>
         <div className={styles.cast}>
           {Object.entries(RIFFOS).map(([id, r]) => (
             <button

@@ -99,12 +99,6 @@ const COLLECTIONS = [
     desc: 'Um álbum por vez: arrasta pra direita pra curtir, pra esquerda pra pular.',
   },
   {
-    key: 'community',
-    href: '/comunidade',
-    title: 'Comunidade',
-    desc: 'Converse, tire dúvidas, jogue e monte tier lists com outras pessoas do Riffnote.',
-  },
-  {
     key: 'news',
     href: '/noticias',
     title: 'Notícias',
@@ -592,10 +586,9 @@ export default function Home() {
           <Link href="/albuns">Álbuns</Link>
           <Link href="/artistas">Artistas</Link>
           <Link href="/usuarios">Pessoas</Link>
-          <Link href="/comunidade">Comunidade</Link>
           <Link href="/noticias">Notícias</Link>
           <Link href="/descobrir">Descobrir</Link>
-          <Link href="/riffos">Riffos</Link>
+          <Link href="/rewards">Rewards</Link>
         </nav>
         <button
           type="button"
@@ -664,10 +657,9 @@ export default function Home() {
             <Link href="/albuns" onClick={() => setMobileMenuOpen(false)}>Álbuns</Link>
             <Link href="/artistas" onClick={() => setMobileMenuOpen(false)}>Artistas</Link>
             <Link href="/usuarios" onClick={() => setMobileMenuOpen(false)}>Pessoas</Link>
-            <Link href="/comunidade" onClick={() => setMobileMenuOpen(false)}>Comunidade</Link>
             <Link href="/noticias" onClick={() => setMobileMenuOpen(false)}>Notícias</Link>
             <Link href="/descobrir" onClick={() => setMobileMenuOpen(false)}>Descobrir</Link>
-            <Link href="/riffos" onClick={() => setMobileMenuOpen(false)}>Riffos</Link>
+            <Link href="/rewards" onClick={() => setMobileMenuOpen(false)}>Rewards</Link>
           </motion.nav>
         )}
       </AnimatePresence>
@@ -996,7 +988,6 @@ export default function Home() {
               <span className={styles.footerLabel}>Participar</span>
               <div className={styles.footerLinks}>
                 <Link href="/usuarios">Pessoas</Link>
-                <Link href="/comunidade">Comunidade</Link>
                 <Link href="/noticias">Notícias</Link>
               </div>
             </div>

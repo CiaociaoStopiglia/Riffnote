@@ -158,6 +158,17 @@ html[data-season='natal'][data-theme='light'] [data-theme-lock='dark'] * {
     --ink-rgb: 242 234 220;
 }
 
+/* Filete fino no topo: vinho, dourado e verde. */
+html[data-season='natal'] body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 2px;
+    background: linear-gradient(90deg, #b0243d, #d9b15c 50%, #4f9a63);
+    pointer-events: none;
+}
+
 /* Um brilho vinho no alto e verde embaixo, atrás de tudo. */
 html[data-season='natal'] body {
     background:

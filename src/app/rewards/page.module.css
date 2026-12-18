@@ -1,0 +1,359 @@
+/* src/app/rewards/page.module.css */
+.page {
+  min-height: 100vh;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+  color: var(--ink);
+  font-family: var(--ff-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--ink);
+}
+
+.header {
+  margin: 18px 0 24px;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.sub {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+.empty {
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+}
+
+/* ---------------- drop aberto ---------------- */
+.drop {
+  padding: 26px;
+  border: 1px solid rgb(217 177 92 / 0.25);
+  border-radius: 26px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(176 36 61 / 0.32), transparent 60%),
+    radial-gradient(100% 90% at 100% 100%, rgb(79 154 99 / 0.22), transparent 60%),
+    var(--bg-surface);
+}
+
+.dropHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.dropWhen {
+  color: var(--gold, #d9b15c);
+  font-family: var(--ff-space-mono), monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dropName {
+  margin-top: 4px;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.dropBlurb {
+  margin-top: 4px;
+  max-width: 52ch;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.claimAll,
+.claim {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.claimAll {
+  padding: 11px 20px;
+  font-size: 0.9rem;
+}
+
+.claimAll:hover,
+.claim:hover {
+  filter: brightness(1.12);
+}
+
+.claimAll:active,
+.claim:active {
+  transform: scale(0.97);
+}
+
+.claimAll:disabled,
+.claim:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.allDone {
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* ---------------- itens ---------------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 12px 14px;
+  border-radius: 18px;
+  background: rgb(var(--void-rgb) / 0.55);
+  text-align: center;
+}
+
+.riffoPreview,
+.titlePreview,
+.tagPreview,
+.themePreview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 96px;
+  margin-bottom: 8px;
+}
+
+.riffoPreview svg {
+  width: 84px;
+  height: 84px;
+  overflow: visible;
+}
+
+.titlePreview {
+  color: var(--gold, #d9b15c);
+  font-family: var(--ff-space-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tagPill {
+  padding: 3px 11px;
+  border: 1px solid rgb(217 177 92 / 0.5);
+  border-radius: 999px;
+  background: none;
+  color: var(--gold, #d9b15c);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.themePreview {
+  border-radius: 12px;
+}
+
+.themeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 58%;
+  padding: 10px;
+  border: 1.5px solid var(--ct-ring);
+  border-radius: 10px;
+  background: linear-gradient(var(--ct-from), var(--ct-to));
+}
+
+.themeCard span {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.5);
+}
+
+.themeCard span + span {
+  width: 60%;
+  background: var(--ct-accent);
+}
+
+.itemKind {
+  color: var(--ink-faint);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.itemName {
+  margin-bottom: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.claim,
+.use,
+.ghost {
+  width: 100%;
+  margin-top: auto;
+  padding: 8px 0;
+  font-size: 0.84rem;
+}
+
+.use {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.use:hover {
+  border-color: var(--ink-faint);
+}
+
+.useOn {
+  border-color: var(--moss);
+  background: color-mix(in srgb, var(--moss) 18%, transparent);
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.ghost:hover {
+  color: var(--ink);
+}
+
+/* ---------------- coleção e próximas ---------------- */
+.section {
+  margin-top: 40px;
+}
+
+.sectionTitle {
+  margin-bottom: 16px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.teasers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.teasers li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+
+.teasers strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.mystery {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--ink-faint);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.note {
+  margin-top: 18px;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.backLink:focus-visible,
+.claimAll:focus-visible,
+.claim:focus-visible,
+.use:focus-visible,
+.ghost:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 18px 16px 64px;
+  }
+
+  .drop {
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .claimAll {
+    width: 100%;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

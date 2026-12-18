@@ -1,6 +1,8 @@
 // src/app/components/riffo/Riffo.jsx
 import { useId } from 'react';
 import { RIFFOS, riffoTones } from '../../lib/riffos';
+import { outfitFit } from '../../lib/riffoOutfits';
+import { FaceOutfit, HeadOutfit, NeckOutfit } from './Outfit';
 import styles from './Riffo.module.css';
 
 const EYE = 11.6;
@@ -127,12 +129,15 @@ function Eyes({ riffo, mood, tones, blinks, id }) {
 /**
  * Um Riffo parado ou animado. Os olhos acompanham as variáveis --look-x e
  * --look-y de quem o envolve (veja RiffoActor, que também faz a própria sombra).
+ * `outfit` são as roupas ganhas em Rewards: { head, face, neck }.
  */
-export default function Riffo({ shape, color, mood = 'idle', animated = false, shadow = true }) {
+export default function Riffo({ shape, color, mood = 'idle', animated = false, shadow = true, outfit = null }) {
   const id = useId();
   const riffo = RIFFOS[shape];
   const tones = riffoTones(color);
   const blinks = animated && (mood === 'idle' || mood === 'thinking');
+  // Chapéu novo tira o chapéu de sempre (o Fole e o de palha, por exemplo).
+  const front = outfit?.head && outfitFit(shape).hideFront ? [] : riffo.front;
 
   return (
     <svg
@@ -166,7 +171,10 @@ export default function Riffo({ shape, color, mood = 'idle', animated = false, s
             <Mouth at={riffo.mouth} mood={mood} tones={tones} />
           </g>
         )}
-        <Parts parts={riffo.front} tones={tones} />
+        <NeckOutfit shape={shape} outfit={outfit} clip={`url(#${id}-body)`} />
+        <FaceOutfit shape={shape} outfit={outfit} eyes={{ x: riffo.eyes[0], y: riffo.eyes[1], s: riffo.eyeScale ?? 1 }} />
+        <Parts parts={front} tones={tones} />
+        <HeadOutfit shape={shape} outfit={outfit} />
         {riffo.hands?.map(({ at: [x, y], hold }) => (
           <g key={x} transform={`translate(${x} ${y})`}>
             <g className={styles.hand}>

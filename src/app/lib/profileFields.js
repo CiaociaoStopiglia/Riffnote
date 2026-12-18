@@ -20,11 +20,11 @@ export const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
 // perfil em riffnote.com.br/{username}, porque a rota estática sempre
 // ganha da dinâmica. Bloqueado na escolha do @ pra pessoa não achar que
 // configurou um link que não funciona (ver [username]/page.jsx).
-const RESERVED_USERNAMES = [
+export const RESERVED_USERNAMES = [
   'admin', 'afinidade', 'album', 'albuns', 'api', 'artista', 'artistas',
   'comunidade', 'configuracoes', 'descobrir', 'enciclopedia', 'lastfm',
   'lista', 'login', 'noticias', 'onboarding', 'privacidade', 'profile',
-  'regras', 'retrospectiva', 'riffos', 'robots.txt', 'tierlist', 'usuarios',
+  'regras', 'retrospectiva', 'rewards', 'riffos', 'robots.txt', 'tierlist', 'usuarios',
 ];
 
 export const LINK_KINDS = [
