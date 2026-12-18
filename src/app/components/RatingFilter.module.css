@@ -33,8 +33,8 @@
 }
 
 .chipActive {
-  background: #c9432b;
-  border-color: #c9432b;
+  background: var(--accent, #c9432b);
+  border-color: var(--accent, #c9432b);
   color: var(--ink);
 }
 

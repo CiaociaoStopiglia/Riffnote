@@ -285,7 +285,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #c9432b;
+  background: var(--accent, #c9432b);
   color: #170905;
   border: none;
   border-radius: 999px;

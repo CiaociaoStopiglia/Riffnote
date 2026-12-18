@@ -8,6 +8,8 @@ import AgeGate from './components/AgeGate';
 import AnalyticsTracker from './components/AnalyticsTracker';
 import RiffoCompanion from './components/riffo/RiffoCompanion';
 import { ThemeProvider, THEME_BOOT_SCRIPT } from './context/ThemeContext';
+import Natal from './components/natal/Natal';
+import { SEASON } from './lib/season';
 
 // Baixadas no build e servidas pelo próprio site: o navegador de quem visita
 // não fala com o Google Fonts (que receberia o IP da pessoa).
@@ -30,6 +32,7 @@ export default function RootLayout({ children }) {
         <html
             lang="pt-BR"
             data-theme="dark"
+            data-season={SEASON || undefined}
             className={`${inter.variable} ${interTight.variable} ${spaceMono.variable}`}
             suppressHydrationWarning
         >
@@ -44,6 +47,7 @@ export default function RootLayout({ children }) {
                         {/* ThemeProvider também aplica o tema do Ant Design */}
                         <ThemeProvider>
                             {children}
+                            {SEASON === 'natal' && <Natal />}
                             <AgeGate />
                             <RiffoCompanion />
                         </ThemeProvider>

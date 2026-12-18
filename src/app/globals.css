@@ -89,3 +89,80 @@ body {
     outline-offset: 5px;
     border-radius: 10px;
 }
+
+/* ============================================================
+   Natal (lib/season.js liga com <html data-season="natal">).
+   Fundo verde-pinheiro bem escuro, cartões cor de vinho, detalhes em ouro.
+   Os seletores têm peso maior que os do tema normal, então vencem tanto o
+   :root quanto as variáveis que cada página redefine no .page.
+   ============================================================ */
+html[data-season='natal']:not([data-theme='light']),
+html[data-season='natal']:not([data-theme='light']) *,
+html[data-season='natal'] [data-theme-lock='dark'],
+html[data-season='natal'] [data-theme-lock='dark'] * {
+    --bg-void: #0a1410;
+    --bg-surface: #1f1117;
+    --bg-surface-raised: #2a1720;
+    --line: #34232b;
+    --ink: #f2eadc;
+    --ink-muted: #a59b8c;
+    --ink-faint: #64655a;
+    --accent: #b0243d;
+    --accent-soft: #e0586f;
+    --moss: #4f9a63;
+    --gold: #d9b15c;
+    --void-rgb: 10 20 16;
+    --surface-rgb: 31 17 23;
+    --raised-rgb: 42 23 32;
+    --ink-rgb: 242 234 220;
+    --snow: rgb(255 255 255 / 0.85);
+}
+
+html[data-season='natal'][data-theme='light'],
+html[data-season='natal'][data-theme='light'] * {
+    --bg-void: #e6e6d8;
+    --bg-surface: #f6f0e6;
+    --bg-surface-raised: #ecdcd6;
+    --line: #d6c3bd;
+    --ink: #22191c;
+    --ink-muted: #675a5c;
+    --ink-faint: #978b88;
+    --accent: #8c1c32;
+    --accent-soft: #a92942;
+    --moss: #2c6a42;
+    --gold: #a07a25;
+    --void-rgb: 230 230 216;
+    --surface-rgb: 246 240 230;
+    --raised-rgb: 236 220 214;
+    --ink-rgb: 34 25 28;
+    --snow: rgb(140 160 150 / 0.55);
+}
+
+/* Trechos sempre escuros continuam escuros no Natal claro. */
+html[data-season='natal'][data-theme='light'] [data-theme-lock='dark'],
+html[data-season='natal'][data-theme='light'] [data-theme-lock='dark'] * {
+    --bg-void: #0a1410;
+    --bg-surface: #1f1117;
+    --bg-surface-raised: #2a1720;
+    --line: #34232b;
+    --ink: #f2eadc;
+    --ink-muted: #a59b8c;
+    --ink-faint: #64655a;
+    --accent: #b0243d;
+    --accent-soft: #e0586f;
+    --moss: #4f9a63;
+    --gold: #d9b15c;
+    --void-rgb: 10 20 16;
+    --surface-rgb: 31 17 23;
+    --raised-rgb: 42 23 32;
+    --ink-rgb: 242 234 220;
+}
+
+/* Um brilho vinho no alto e verde embaixo, atrás de tudo. */
+html[data-season='natal'] body {
+    background:
+        radial-gradient(120% 60% at 50% -10%, rgb(176 36 61 / 0.14), transparent 60%),
+        radial-gradient(90% 50% at 50% 110%, rgb(79 154 99 / 0.1), transparent 60%),
+        var(--bg-void);
+    background-attachment: fixed;
+}

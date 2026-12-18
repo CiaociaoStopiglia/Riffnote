@@ -3,6 +3,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { ConfigProvider, theme as antdTheme } from 'antd';
+import { SEASON } from '../lib/season';
 
 export const THEME_KEY = 'rn_theme';
 
@@ -32,6 +33,28 @@ const ANTD_TOKENS = {
   },
 };
 
+// No Natal, as mesmas cores vinho e verde do globals.css.
+const ANTD_NATAL = {
+  dark: {
+    colorPrimary: '#b0243d',
+    colorBgContainer: '#1f1117',
+    colorBgElevated: '#1f1117',
+    colorBorder: '#34232b',
+    colorText: '#f2eadc',
+    colorTextPlaceholder: '#64655a',
+  },
+  light: {
+    colorPrimary: '#8c1c32',
+    colorBgContainer: '#f6f0e6',
+    colorBgElevated: '#f6f0e6',
+    colorBgLayout: '#e6e6d8',
+    colorBorder: '#d6c3bd',
+    colorText: '#22191c',
+    colorTextPlaceholder: '#978b88',
+  },
+};
+const TOKENS = SEASON === 'natal' ? ANTD_NATAL : ANTD_TOKENS;
+
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState('dark');
 
@@ -56,7 +79,7 @@ export function ThemeProvider({ children }) {
         theme={{
           algorithm: theme === 'light' ? antdTheme.defaultAlgorithm : antdTheme.darkAlgorithm,
           token: {
-            ...ANTD_TOKENS[theme],
+            ...TOKENS[theme],
             borderRadius: 10,
             fontFamily: "'Space Grotesk', ui-sans-serif, system-ui, sans-serif",
           },

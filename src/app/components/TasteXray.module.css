@@ -78,7 +78,7 @@
 
 .barFill {
   height: 100%;
-  background: #c9432b;
+  background: var(--accent, #c9432b);
   border-radius: 999px;
   transition: width 0.4s ease;
 }
@@ -106,7 +106,7 @@
 .personaName {
   font-size: 1.4rem;
   font-weight: 800;
-  color: #e06a4d;
+  color: var(--accent-soft, #e06a4d);
 }
 
 .hotList {
@@ -180,7 +180,7 @@
 }
 
 .down {
-  color: #c9432b;
+  color: var(--accent, #c9432b);
 }
 
 .calNote {
@@ -217,7 +217,7 @@
 
 .monthFill {
   width: 100%;
-  background: #c9432b;
+  background: var(--accent, #c9432b);
 }
 
 .monthAvg,
@@ -234,7 +234,7 @@
 }
 
 .inlineLink {
-  color: #e06a4d;
+  color: var(--accent-soft, #e06a4d);
   text-decoration: none;
 }
 
@@ -264,7 +264,7 @@
 }
 
 .exportBtn:hover {
-  border-color: #c9432b;
+  border-color: var(--accent, #c9432b);
 }
 
 .artistRanking {

@@ -78,7 +78,7 @@
 }
 
 .row:hover {
-  border-color: #c9432b;
+  border-color: var(--accent, #c9432b);
 }
 
 .avatar {
@@ -129,7 +129,7 @@
 }
 
 .disagree {
-  color: #e06a4d;
+  color: var(--accent-soft, #e06a4d);
 }
 
 .percent {

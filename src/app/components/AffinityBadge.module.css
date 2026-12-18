@@ -15,7 +15,7 @@
 .percent {
   padding: 3px 9px;
   border-radius: 999px;
-  background: #c9432b;
+  background: var(--accent, #c9432b);
   font-weight: 800;
 }
 
@@ -25,7 +25,7 @@
 }
 
 .link {
-  color: #e06a4d;
+  color: var(--accent-soft, #e06a4d);
   text-decoration: none;
 }
 

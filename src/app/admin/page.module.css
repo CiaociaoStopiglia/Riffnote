@@ -87,7 +87,7 @@
 }
 
 .refresh:hover:not(:disabled) {
-  border-color: #c9432b;
+  border-color: var(--accent, #c9432b);
   background: rgba(201, 67, 43, 0.1);
 }
 
@@ -155,7 +155,7 @@
 }
 
 .sectionHeading svg {
-  color: #c9432b;
+  color: var(--accent, #c9432b);
   flex-shrink: 0;
 }
 
@@ -245,7 +245,7 @@
 }
 
 .down {
-  color: #e06a4d;
+  color: var(--accent-soft, #e06a4d);
   font-size: 0.74rem;
   font-weight: 600;
 }
@@ -294,14 +294,14 @@
 }
 
 .chipActive {
-  background: #c9432b;
-  border-color: #c9432b;
+  background: var(--accent, #c9432b);
+  border-color: var(--accent, #c9432b);
   color: var(--ink);
 }
 
 .chipActive:hover {
   color: var(--ink);
-  border-color: #c9432b;
+  border-color: var(--accent, #c9432b);
 }
 
 /* ---------- Cards ---------- */
@@ -392,7 +392,7 @@
 
 .chartFill {
   width: 100%;
-  background: linear-gradient(to top, #c9432b, #e06a4d);
+  background: linear-gradient(to top, var(--accent, #c9432b), var(--accent-soft, #e06a4d));
   min-height: 1px;
   border-radius: 3px 3px 0 0;
   transition: opacity 0.15s ease;
@@ -445,7 +445,7 @@
 
 .rankFill {
   height: 100%;
-  background: linear-gradient(to right, #c9432b, #e06a4d);
+  background: linear-gradient(to right, var(--accent, #c9432b), var(--accent-soft, #e06a4d));
   border-radius: 999px;
 }
 
@@ -505,7 +505,7 @@
 }
 
 .link {
-  color: #e06a4d;
+  color: var(--accent-soft, #e06a4d);
   text-decoration: none;
 }
 
