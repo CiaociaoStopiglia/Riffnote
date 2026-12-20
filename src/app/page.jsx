@@ -32,7 +32,7 @@ import { useAuth } from './context/AuthContext';
 import TrackResultRow from './components/TrackResultRow';
 import AvatarFrame from './components/AvatarFrame';
 import NotificationBell from './components/NotificationBell';
-import RiffoIcon from './components/riffo/RiffoIcon';
+import { RiffoIcon } from 'riffo';
 import ThemeToggle from './components/ThemeToggle';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from './lib/firebase';

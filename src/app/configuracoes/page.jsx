@@ -29,7 +29,7 @@ import { changeEmail, changePassword, deleteAccount } from '../lib/account';
 import { downloadMyData } from '../lib/exportData';
 import { hasPassword, socialLoginName } from '../lib/socialLogin';
 import StatsToggle from '../components/StatsToggle';
-import RiffoSettings from '../components/riffo/RiffoSettings';
+import { RiffoSettings } from 'riffo';
 import { useAuth } from '../context/AuthContext';
 import AvatarFrame, { AVATAR_FRAMES } from '../components/AvatarFrame';
 import { isProUser } from '../lib/pro';

@@ -17,7 +17,7 @@ import {
 import { db } from './firebase';
 import { logActivity } from './activity';
 import { isProUser } from './pro';
-import { reactRiffo } from './riffos';
+import { reactRiffo } from 'riffo';
 import { loadRoles } from './roles';
 
 /**

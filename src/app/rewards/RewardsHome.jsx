@@ -6,7 +6,6 @@ import Link from 'next/link';
 import BackLink from '../components/BackLink';
 import { ArrowLeft, Check, Gift, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Riffo from '../components/riffo/Riffo';
 import { useAuth } from '../context/AuthContext';
 import { cardThemeStyle } from '../lib/cardThemes';
 import { getProfileBg } from '../lib/profileBg';
@@ -24,7 +23,7 @@ import {
   rewardsOf,
   TEASERS,
 } from '../lib/rewards';
-import { getRiffo, RIFFOS, setRiffo, subscribeRiffo } from '../lib/riffos';
+import { getRiffo, Riffo, RIFFOS, setRiffo, subscribeRiffo } from 'riffo';
 import styles from './page.module.css';
 
 const DEFAULT_RIFFO = { shape: 'chiado', color: RIFFOS.chiado.color, outfit: {} };

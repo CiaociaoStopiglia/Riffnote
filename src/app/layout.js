@@ -1,5 +1,6 @@
 // src/app/layout.js
 import './globals.css';
+import 'riffo/style.css';
 import { Inter, Inter_Tight, Space_Mono } from 'next/font/google';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { Toaster } from 'react-hot-toast';
@@ -7,7 +8,7 @@ import { AuthProvider } from './context/AuthContext';
 import AgeGate from './components/AgeGate';
 import { NavHistory } from './components/BackLink';
 import AnalyticsTracker from './components/AnalyticsTracker';
-import RiffoCompanion from './components/riffo/RiffoCompanion';
+import SiteRiffo from './components/SiteRiffo';
 import { ThemeProvider, THEME_BOOT_SCRIPT } from './context/ThemeContext';
 import Natal from './components/natal/Natal';
 import { SEASON } from './lib/season';
@@ -47,11 +48,11 @@ export default function RootLayout({ children }) {
                     <AntdRegistry>
                         {/* ThemeProvider também aplica o tema do Ant Design */}
                         <ThemeProvider>
-                            {children}
+                            {/* Riffo: pacote privado `riffo`, ligado ao site em SiteRiffo */}
+                            <SiteRiffo>{children}</SiteRiffo>
                             {SEASON === 'natal' && <Natal />}
                             <AgeGate />
                             <NavHistory />
-                            <RiffoCompanion />
                         </ThemeProvider>
                     </AntdRegistry>
                     <Toaster />
