@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Input, Select, Spin, Modal } from 'antd';
 import toast from 'react-hot-toast';
 import {
@@ -390,9 +391,9 @@ export default function SettingsPage() {
 
   return (
     <div className={styles.page}>
-      <Link href="/profile" className={styles.backLink}>
+      <BackLink fallback="/profile" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar pro perfil
-      </Link>
+      </BackLink>
 
       <h1 className={styles.pageTitle}>Configurações</h1>
 

@@ -1,7 +1,7 @@
 // src/app/components/ProGate.jsx
 'use client';
 
-import Link from 'next/link';
+import BackLink from './BackLink';
 import { Lock } from 'lucide-react';
 import styles from './ProGate.module.css';
 
@@ -20,9 +20,9 @@ export default function ProGate({ title, description, pageClassName }) {
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.description}>{description}</p>
         <div className={styles.proTag}>PRO</div>
-        <Link href="/profile" className={styles.backLink}>
+        <BackLink fallback="/profile" className={styles.backLink}>
           voltar pro perfil
-        </Link>
+        </BackLink>
       </div>
     </div>
   );

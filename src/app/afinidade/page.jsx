@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Spin } from 'antd';
 import { ArrowLeft, Lock, Sparkles } from 'lucide-react';
 import { listUserRatings } from '../lib/ratings';
@@ -66,9 +67,9 @@ export default function AfinidadePage() {
 
   return (
     <div className={styles.page}>
-      <Link href="/usuarios" className={styles.backLink}>
+      <BackLink fallback="/usuarios" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar
-      </Link>
+      </BackLink>
 
       <div className={styles.header}>
         <h1 className={styles.title}>Gosto parecido com o seu</h1>

@@ -3,6 +3,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { ArrowLeft, Check, Gift, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Riffo from '../components/riffo/Riffo';
@@ -201,9 +202,9 @@ export default function RewardsHome() {
 
   return (
     <div className={styles.page}>
-      <Link href="/" className={styles.backLink}>
+      <BackLink fallback="/" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar
-      </Link>
+      </BackLink>
 
       <header className={styles.header}>
         <h1 className={styles.title}>Rewards</h1>

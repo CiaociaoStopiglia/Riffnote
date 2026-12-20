@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import BackLink from '../../../components/BackLink';
 import { Spin } from 'antd';
 import { ArrowLeft } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
@@ -62,9 +63,9 @@ export default function PublicRatedAlbumsPage() {
 
   return (
     <div className={styles.page}>
-      <Link href={`/profile/${uid}`} prefetch={false} className={styles.backLink}>
+      <BackLink fallback={`/profile/${uid}`} className={styles.backLink}>
         <ArrowLeft size={16} /> voltar pro perfil
-      </Link>
+      </BackLink>
 
       <div className={styles.header}>
         <h1 className={styles.title}>Álbuns avaliados{displayName ? ` por ${displayName}` : ''}</h1>

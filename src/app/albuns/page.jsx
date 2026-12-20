@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Input, Select, Spin } from 'antd';
 import toast from 'react-hot-toast';
 import {
@@ -337,9 +337,9 @@ export default function AlbunsPage() {
 
     return (
         <div className={styles.page}>
-            <Link href="/" className={styles.backLink}>
+            <BackLink fallback="/" className={styles.backLink}>
                 <ArrowLeft size={16} /> voltar
-            </Link>
+            </BackLink>
 
             <div className={styles.pageHeader}>
                 <h1 className={styles.pageTitle}>Álbuns</h1>

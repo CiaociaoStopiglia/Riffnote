@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Input, Select, Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Search, BookOpen } from 'lucide-react';
@@ -130,9 +131,9 @@ export default function EnciclopediaPage() {
 
     return (
         <div className={styles.page}>
-            <Link href="/" className={styles.backLink}>
+            <BackLink fallback="/" className={styles.backLink}>
                 <ArrowLeft size={16} /> voltar
-            </Link>
+            </BackLink>
 
             <div className={styles.header}>
                 <h1 className={styles.title}>

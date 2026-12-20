@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import BackLink from '../../components/BackLink';
 import { Spin } from 'antd';
 import { ArrowLeft } from 'lucide-react';
 import { listUserRatings } from '../../lib/ratings';
@@ -60,9 +61,9 @@ export default function AllRatedAlbumsPage() {
 
   return (
     <div className={styles.page}>
-      <Link href="/profile" className={styles.backLink}>
+      <BackLink fallback="/profile" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar pro perfil
-      </Link>
+      </BackLink>
 
       <div className={styles.header}>
         <h1 className={styles.title}>Seus álbuns avaliados</h1>

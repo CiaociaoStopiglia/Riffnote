@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Spin } from 'antd';
 import toast from 'react-hot-toast';
 import {
@@ -34,7 +35,7 @@ import { listUserLists, createList, reorderListItems } from '../lib/lists';
 import { buildTastePlaylist } from '../lib/tastePlaylist';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { profileBgStyle } from '../lib/profileBg';
+import { profileThemeProps } from '../lib/profileBg';
 import { getProfileBadge, isAdminUser, isVerifiedUser } from '../lib/roles';
 import { isProUser } from '../lib/pro';
 import StarRating from '../components/StarRating';
@@ -365,12 +366,12 @@ export default function ProfilePage() {
   return (
     <div
       className={`${styles.page} ${isAdminUser(user) ? styles.adminBg : ''}`}
-      style={profileBgStyle(profile.bgTheme, theme) || undefined}
+      {...profileThemeProps(profile.cardTheme, profile.bgTheme, theme)}
     >
       <div className={shell.shell}>
-        <Link href="/" className={shell.backLink}>
+        <BackLink fallback="/" className={shell.backLink}>
           <ArrowLeft size={16} /> voltar
-        </Link>
+        </BackLink>
         <div className={shell.left}>
           <ProfileCard
             profile={profile}

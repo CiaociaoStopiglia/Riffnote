@@ -1,5 +1,6 @@
 // src/app/privacidade/page.jsx
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { ArrowLeft } from 'lucide-react';
 import StatsToggle from '../components/StatsToggle';
 import { MIN_AGE } from '../lib/age';
@@ -45,9 +46,9 @@ export default function PrivacyPage() {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        <Link href="/" className={styles.backLink}>
+        <BackLink fallback="/" className={styles.backLink}>
           <ArrowLeft size={16} /> voltar
-        </Link>
+        </BackLink>
 
         <h1 className={styles.title}>Política de Privacidade</h1>
         <p className={styles.updated}>Última atualização: 17 de dezembro de 2026.</p>

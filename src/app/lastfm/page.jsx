@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Input, Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Music, Radio } from 'lucide-react';
@@ -133,9 +133,9 @@ export default function LastfmPage() {
 
   return (
     <div className={styles.page}>
-      <Link href="/profile" className={styles.backLink}>
+      <BackLink fallback="/profile" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar
-      </Link>
+      </BackLink>
 
       <div className={styles.header}>
         <Radio size={22} color="#d51007" />

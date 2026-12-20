@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { sendEmailVerification } from 'firebase/auth';
@@ -312,9 +313,9 @@ export default function AdminPage() {
 
   return (
     <div className={styles.page}>
-      <Link href="/" className={styles.backLink}>
+      <BackLink fallback="/" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar
-      </Link>
+      </BackLink>
 
       <header className={styles.header}>
         <div>

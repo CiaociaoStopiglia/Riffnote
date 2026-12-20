@@ -3,6 +3,7 @@
 
 import { useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { ArrowLeft, Hand, Search, Sparkles } from 'lucide-react';
 import Riffo from '../components/riffo/Riffo';
 import RiffoActor from '../components/riffo/RiffoActor';
@@ -72,9 +73,9 @@ export default function RiffosHome() {
 
   return (
     <div className={styles.page}>
-      <Link href="/" className={styles.backLink}>
+      <BackLink fallback="/" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar
-      </Link>
+      </BackLink>
 
       <header className={styles.header}>
         <div>

@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import BackLink from '../BackLink';
 import { Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Clock, Star, ListMusic, User, Disc3, Activity, Bookmark, MessageSquareQuote } from 'lucide-react';
@@ -21,7 +22,7 @@ import { listUserLists } from '../../lib/lists';
 import { listListenlist } from '../../lib/listenlist';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { profileBgStyle } from '../../lib/profileBg';
+import { profileBgStyle, profileThemeProps } from '../../lib/profileBg';
 import { getProfileBadge, isAdminUser, isVerifiedUser, loadRoles } from '../../lib/roles';
 import { isProUser } from '../../lib/pro';
 import StarRating from '../StarRating';
@@ -184,9 +185,9 @@ export default function PublicProfileView({ uid }) {
   if (!profile) {
     return (
       <div className={styles.page} style={profileBgStyle(profile?.bgTheme, theme) || undefined}>
-        <Link href="/" className={styles.backLink}>
+        <BackLink fallback="/" className={styles.backLink}>
           <ArrowLeft size={16} /> voltar
-        </Link>
+        </BackLink>
         <div className={styles.content} style={{ paddingTop: 60 }}>
           <div className={styles.emptyState}>Esse perfil não existe ou foi removido.</div>
         </div>
@@ -209,11 +210,14 @@ export default function PublicProfileView({ uid }) {
   ];
 
   return (
-    <div className={`${styles.page} ${isAdminUser(profile) ? styles.adminBg : ''}`}>
+    <div
+      className={`${styles.page} ${isAdminUser(profile) ? styles.adminBg : ''}`}
+      {...profileThemeProps(profile.cardTheme, profile.bgTheme, theme)}
+    >
       <div className={shell.shell}>
-        <Link href="/" className={shell.backLink}>
+        <BackLink fallback="/" className={shell.backLink}>
           <ArrowLeft size={16} /> voltar
-        </Link>
+        </BackLink>
         <div className={shell.left}>
           <ProfileCard
             profile={profile}

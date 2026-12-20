@@ -43,6 +43,7 @@ export const CARD_THEMES = [
   { id: 'cereja', name: 'Cereja', from: '#4a1018', to: '#22080c', ring: '#d6314a', accent: '#ef5c74', pro: true },
   { id: 'vermelho', name: 'Vermelho', from: '#4a1210', to: '#230806', ring: '#e0392f', accent: '#ef5c4f', pro: true },
   { id: 'amarelo', name: 'Amarelo', from: '#4a3a0a', to: '#251d05', ring: '#e0c93c', accent: '#f0de5e', pro: true },
+  { id: 'girassol', name: 'Girassol', from: '#6e5306', to: '#2b2003', ring: '#ffc61a', accent: '#ffd24d', pro: true },
 
   // -- degradês de duas cores (não é só tom escuro -> claro da mesma cor) --
   { id: 'realeza', name: 'Realeza', from: '#3a1550', to: '#4a1030', ring: '#b05fd0', accent: '#c070d8', pro: true },

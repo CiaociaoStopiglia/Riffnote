@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import BackLink from '../../components/BackLink';
 import { Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { ArrowLeft } from 'lucide-react';
@@ -57,9 +58,9 @@ export default function ArtistPage() {
 
   return (
     <div className={styles.page}>
-      <Link href="/artistas" className={styles.backLink}>
+      <BackLink fallback="/artistas" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar pra artistas
-      </Link>
+      </BackLink>
 
       <div className={styles.header}>
         <span className={styles.eyebrow}>Artista</span>

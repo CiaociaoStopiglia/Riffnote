@@ -5,6 +5,7 @@ import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import AgeGate from './components/AgeGate';
+import { NavHistory } from './components/BackLink';
 import AnalyticsTracker from './components/AnalyticsTracker';
 import RiffoCompanion from './components/riffo/RiffoCompanion';
 import { ThemeProvider, THEME_BOOT_SCRIPT } from './context/ThemeContext';
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
                             {children}
                             {SEASON === 'natal' && <Natal />}
                             <AgeGate />
+                            <NavHistory />
                             <RiffoCompanion />
                         </ThemeProvider>
                     </AntdRegistry>

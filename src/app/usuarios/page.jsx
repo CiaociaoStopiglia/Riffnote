@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Input, Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Search, UserPlus, UserCheck, Sparkles, Headphones } from 'lucide-react';
@@ -129,9 +130,9 @@ export default function UsuariosPage() {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        <Link href="/" className={styles.backLink}>
+        <BackLink fallback="/" className={styles.backLink}>
           <ArrowLeft size={16} /> voltar
-        </Link>
+        </BackLink>
 
         <header className={styles.hero}>
           <div className={styles.heroBadge}>

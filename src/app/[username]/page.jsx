@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Spin } from 'antd';
 import { ArrowLeft } from 'lucide-react';
 import { getUserByUsername } from '../lib/users';
@@ -42,9 +42,9 @@ export default function ProfileByUsernamePage() {
   if (!state.uid) {
     return (
       <div className={styles.page}>
-        <Link href="/" className={styles.backLink}>
+        <BackLink fallback="/" className={styles.backLink}>
           <ArrowLeft size={16} /> voltar
-        </Link>
+        </BackLink>
         <div className={styles.content} style={{ paddingTop: 60 }}>
           <div className={styles.emptyState}>Não achei ninguém com @{username}.</div>
         </div>

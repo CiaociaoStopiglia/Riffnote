@@ -4,6 +4,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import BackLink from '../../components/BackLink';
 import { Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { ArrowLeft, GripVertical, X, Trash2, Lock } from 'lucide-react';
@@ -129,9 +130,9 @@ export default function ListPage() {
   if (!list) {
     return (
       <div className={styles.page}>
-        <Link href="/" className={styles.backLink}>
+        <BackLink fallback="/" className={styles.backLink}>
           <ArrowLeft size={16} /> voltar
-        </Link>
+        </BackLink>
         <div className={styles.section}>
           <div className={styles.emptyState}>Essa lista não existe ou foi removida.</div>
         </div>
@@ -142,9 +143,9 @@ export default function ListPage() {
   if (list.private && !isOwner) {
     return (
       <div className={styles.page}>
-        <Link href="/" className={styles.backLink}>
+        <BackLink fallback="/" className={styles.backLink}>
           <ArrowLeft size={16} /> voltar
-        </Link>
+        </BackLink>
         <div className={styles.section}>
           <div className={styles.emptyState}>Essa lista é privada.</div>
         </div>
@@ -154,9 +155,9 @@ export default function ListPage() {
 
   return (
     <div className={styles.page}>
-      <Link href={owner ? profileHref(owner) : '/'} prefetch={false} className={styles.backLink}>
+      <BackLink fallback={owner ? profileHref(owner) : '/'} className={styles.backLink}>
         <ArrowLeft size={16} /> voltar pro perfil
-      </Link>
+      </BackLink>
 
       <div className={styles.header}>
         <div className={styles.titleRow}>

@@ -177,3 +177,19 @@ html[data-season='natal'] body {
         var(--bg-void);
     background-attachment: fixed;
 }
+
+/* Perfil com tema: os blocos da página seguem as cores do tema escolhido
+   (lib/profileBg.js > profileThemeStyle, que só põe o atributo quando há
+   tema). Peso alto e no fim do arquivo pra vencer o tema do site, inclusive
+   o de Natal e o claro. */
+html:root:root [data-profile-theme],
+html:root:root [data-profile-theme] * {
+    --bg-surface: var(--pt-surface);
+    --bg-surface-raised: var(--pt-raised);
+    --line: var(--pt-line);
+}
+
+html:root:root:not([data-theme='light']) [data-profile-accent],
+html:root:root:not([data-theme='light']) [data-profile-accent] * {
+    --accent-soft: var(--pt-accent);
+}

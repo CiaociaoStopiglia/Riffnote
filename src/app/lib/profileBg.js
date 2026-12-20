@@ -6,6 +6,8 @@
 // escuro e outra pro modo claro, pensadas pra combinar com os tons dos
 // temas de card sem precisar ser a mesma paleta.
 // null/'padrao' = sem override (usa o --bg-void padrão do site).
+import { getCardTheme } from './cardThemes';
+
 export const DEFAULT_PROFILE_BG = 'padrao';
 
 export const PROFILE_BG_THEMES = [
@@ -19,6 +21,7 @@ export const PROFILE_BG_THEMES = [
   { id: 'esmeralda', name: 'Esmeralda', dark: '#06160f', light: '#dcf2e7', pro: true },
   { id: 'ferrugem', name: 'Ferrugem', dark: '#1c0e06', light: '#f5e2d6', pro: true },
   { id: 'grafite', name: 'Grafite', dark: '#121215', light: '#e6e6ea', pro: true },
+  { id: 'amarelo', name: 'Amarelo', dark: '#1c1604', light: '#f7efcf', pro: true },
 
   // -- fundos em gradiente (3 cores se misturando, não uma cor só) --
   {
@@ -62,6 +65,16 @@ export const PROFILE_BG_THEMES = [
     lightGradient: 'linear-gradient(135deg, #f7dce6 0%, #f3d8ec 50%, #e4def5 100%)',
   },
   {
+    id: 'girassol',
+    name: 'Girassol',
+    pro: true,
+    gradient: true,
+    dark: '#1c1604',
+    light: '#f7efcf',
+    darkGradient: 'linear-gradient(135deg, #2a1f04 0%, #1c1604 50%, #2a1206 100%)',
+    lightGradient: 'linear-gradient(135deg, #fbf1c8 0%, #f7efcf 50%, #f7e2c8 100%)',
+  },
+  {
     id: 'glacial',
     name: 'Glacial',
     pro: true,
@@ -101,4 +114,45 @@ export function profileBgStyle(id, theme) {
     style.background = theme === 'light' ? t.lightGradient : t.darkGradient;
   }
   return style;
+}
+
+/**
+ * Estilo da página do perfil inteira: o fundo vem do "Fundo do perfil"
+ * (acima) e os blocos (álbuns, reviews, números) vêm só do "Tema do card".
+ * Sem tema de card, os blocos ficam com as cores do site. As cores vão em --pt-*, que o globals.css aplica por cima
+ * do tema do site (inclusive o de Natal) em tudo dentro de [data-profile-theme].
+ */
+export function profileThemeStyle(cardId, bgId, theme) {
+  const style = { ...profileBgStyle(bgId, theme) };
+  const card = getCardTheme(cardId);
+  const light = theme === 'light';
+
+  if (card.from) {
+    Object.assign(
+      style,
+      light
+        ? {
+            '--pt-surface': `color-mix(in srgb, ${card.ring} 10%, #f7f2ea)`,
+            '--pt-raised': `color-mix(in srgb, ${card.ring} 18%, #eee7dc)`,
+            '--pt-line': `color-mix(in srgb, ${card.ring} 32%, #d8ccbb)`,
+          }
+        : {
+            '--pt-surface': `color-mix(in srgb, ${card.to} 82%, ${card.from})`,
+            '--pt-raised': `color-mix(in srgb, ${card.to} 55%, ${card.from})`,
+            '--pt-line': `color-mix(in srgb, ${card.ring} 22%, ${card.to})`,
+            '--pt-accent': card.accent,
+          }
+    );
+  }
+  return Object.keys(style).length ? style : undefined;
+}
+
+/** Props da página do perfil: o estilo e os atributos que ligam as cores do tema. */
+export function profileThemeProps(cardId, bgId, theme) {
+  const style = profileThemeStyle(cardId, bgId, theme);
+  return {
+    style,
+    'data-profile-theme': style?.['--pt-surface'] ? '' : undefined,
+    'data-profile-accent': style?.['--pt-accent'] ? '' : undefined,
+  };
 }

@@ -1,6 +1,7 @@
 // src/app/regras/page.jsx
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { MIN_AGE } from '../lib/age';
 import styles from './page.module.css';
 
@@ -103,9 +104,9 @@ export default function RulesPage() {
   return (
     <div className={styles.page}>
       <main className={styles.container}>
-        <Link href="/" className={styles.backLink}>
+        <BackLink fallback="/" className={styles.backLink}>
           <ArrowLeft size={16} /> voltar
-        </Link>
+        </BackLink>
 
         <h1 className={styles.title}>Regras da Comunidade</h1>
         <p className={styles.updated}>Em vigor desde 17 de dezembro de 2026.</p>

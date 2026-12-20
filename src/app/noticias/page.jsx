@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Modal, Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { motion } from 'motion/react';
@@ -35,9 +35,9 @@ export default function NoticiasPage() {
 
   return (
     <div className={styles.page}>
-      <Link href="/" className={styles.backLink}>
+      <BackLink fallback="/" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar
-      </Link>
+      </BackLink>
 
       <div className={styles.header}>
         <span className={styles.eyebrow}>

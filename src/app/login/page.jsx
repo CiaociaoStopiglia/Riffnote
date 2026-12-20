@@ -4,6 +4,7 @@
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import BackLink from '../components/BackLink';
 import { Input, Spin } from 'antd';
 import toast from 'react-hot-toast';
 import { Disc3, ArrowLeft } from 'lucide-react';
@@ -125,9 +126,9 @@ function LoginPageContent() {
 
   return (
     <div className={styles.page}>
-      <Link href="/" className={styles.backLink}>
+      <BackLink fallback="/" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar
-      </Link>
+      </BackLink>
 
       <div className={styles.card}>
         <div className={styles.logo}>
