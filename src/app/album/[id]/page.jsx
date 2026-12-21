@@ -360,7 +360,8 @@ export default function AlbumPage() {
   const releaseYear = album.releaseDate ? new Date(album.releaseDate).getFullYear() : null;
 
   return (
-    <div className={styles.page}>
+    // data-riffo-genre: o Riffo faz o passinho do gênero (e dança assim nas prévias).
+    <div className={styles.page} data-riffo-genre={album.genre || undefined}>
       <BackLink fallback="/albuns" className={styles.backLink}>
         <ArrowLeft size={16} /> voltar
       </BackLink>

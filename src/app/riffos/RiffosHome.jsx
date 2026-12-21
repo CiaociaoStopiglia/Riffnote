@@ -61,9 +61,12 @@ export default function RiffosHome() {
       locked={locked}
       outfits={outfits?.length ? outfits : null}
       back={
-        <BackLink fallback="/">
-          <ArrowLeft size={16} /> voltar
-        </BackLink>
+        <span style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
+          <BackLink fallback="/">
+            <ArrowLeft size={16} /> voltar
+          </BackLink>
+          <Link href="/riffos/historia">Como nasceram os Riffos</Link>
+        </span>
       }
     />
   );

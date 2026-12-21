@@ -9,11 +9,12 @@ import { useMemo } from 'react';
 import toast from 'react-hot-toast';
 import { RiffoCompanion, RiffoProvider } from 'riffo';
 import { useAuth } from '../context/AuthContext';
+import { fetchRecentTracks, getLastfmUsername } from '../lib/lastfm';
 import { addToListenlist, isInListenlist, listListenlist } from '../lib/listenlist';
 import { fetchAlbumFull, fetchTopAlbums, searchAlbums } from '../lib/musicApi';
 import { isProUser } from '../lib/pro';
 import { RESERVED_USERNAMES } from '../lib/profileFields';
-import { listUserRatings } from '../lib/ratings';
+import { getUserRating, listUserRatings, rateAlbum } from '../lib/ratings';
 import styles from './SiteRiffo.module.css';
 
 // Telas em que ele atrapalharia (login, admin, retrospectiva em tela cheia),
@@ -62,8 +63,20 @@ function servicesFor(uid) {
     searchAlbums: (term, { limit = 5 } = {}) => searchAlbums(term, { limit }),
     getAlbum: async (id) => (await fetchAlbumFull(id)).album ?? null,
     topAlbums: () => fetchTopAlbums({ limit: 50 }),
+    getRating: async () => null,
+    rateAlbum: async () => {
+      throw new Error('Entre na sua conta pra dar nota.');
+    },
   };
   if (!uid) return base;
+
+  // Usuário do Last.fm, buscado uma vez só (null se não conectou).
+  let lastfmUser;
+  const lastfm = () => {
+    lastfmUser ??= getLastfmUsername(uid).catch(() => null);
+    return lastfmUser;
+  };
+
   return {
     ...base,
     isSaved: (album) => isInListenlist(uid, album.id),
@@ -76,6 +89,19 @@ function servicesFor(uid) {
         artwork: a.artwork,
       })),
     listRatedIds: async () => (await listUserRatings(uid)).map((r) => r.albumId),
+    getRating: async (album) => (await getUserRating(uid, album.id))?.rating ?? null,
+    // Nota rápida: mantém a resenha que já existia (sem ela, seria apagada).
+    rateAlbum: async (album, rating) => {
+      const current = await getUserRating(uid, album.id);
+      await rateAlbum(uid, album, rating, current?.review ?? '');
+    },
+    nowPlaying: async () => {
+      const username = await lastfm();
+      if (!username) return null;
+      const [track] = await fetchRecentTracks(username, 1);
+      if (!track?.nowPlaying) return null;
+      return { title: track.title, artist: track.artist, album: track.album, artwork: track.artwork };
+    },
   };
 }
 
